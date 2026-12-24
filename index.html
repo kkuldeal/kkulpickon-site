@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿀픽온 | 알아두면 아끼는 지원금·생활정보</title>
+<meta name="description" content="정부지원금, 연말정산, 생활 세금, 마감 일정과 실무 주의사항을 공식 자료 기준으로 쉽고 정확하게 정리하는 꿀픽온입니다.">
+<style>
+  :root {
+    --bg: #F6F7F9;
+    --card: #FFFFFF;
+    --ink: #191F28;
+    --sub: #4E5968;
+    --muted: #8B95A1;
+    --line: #E5E8EB;
+    --accent: #E86A17;
+    --accent-soft: #FFF4EC;
+    --blue: #3182F6;
+    --blue-soft: #EBF3FE;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+  }
+  nav a {
+    color: var(--sub);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    margin-left: 18px;
+  }
+  nav a:hover { color: var(--accent); }
+  .hero {
+    padding: 56px 0 36px;
+  }
+  .eyebrow {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 4.5vw, 40px);
+    line-height: 1.28;
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    margin: 0;
+    font-size: 17px;
+    color: var(--sub);
+    max-width: 640px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin: 28px 0 48px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 26px;
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tag {
+    align-self: flex-start;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .tag.orange {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .card h2 {
+    margin: 4px 0 2px;
+    font-size: 20px;
+    line-height: 1.38;
+    letter-spacing: -0.02em;
+  }
+  .card p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--sub);
+  }
+  .meta {
+    margin-top: auto;
+    padding-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .section h3 {
+    margin: 0 0 10px;
+    font-size: 19px;
+  }
+  .section p {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--sub);
+  }
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 32px 0 48px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  footer a { color: var(--sub); text-decoration: none; margin-right: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">
+      <span class="brand-mark">꿀</span>
+      <span>꿀픽온</span>
+    </a>
+    <nav>
+      <a href="#guides">지원금·정보</a>
+      <a href="#about">소개</a>
+      <a href="#privacy">개인정보처리방침</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow">공식 자료 기준 정리</span>
+    <h1>알아두면 아끼는<br>지원금과 생활정보</h1>
+    <p class="lead">
+      놓치기 쉬운 마감 일정, 연말정산 기준, 정부 지원금 예외 조건을
+      법령과 공식 발표 원문으로 직접 확인해 쉽고 간결하게 정리합니다.
+    </p>
+  </section>
+
+  <section id="guides" class="grid" aria-label="최신 가이드">
+    <article class="card">
+      <span class="tag orange">연말정산 · 마감</span>
+      <h2>혼인세액공제 12월 31일 끝, 내년 혼인지원금 주의</h2>
+      <p>
+        2026년 12월 31일 혼인신고 접수분까지 1인 최대 55만 원(지방소득세 포함) 공제됩니다.
+        2027년 현금 혼인지원금은 예산 통과와 별도로 근거 법안이 심사 중입니다.
+      </p>
+      <div class="meta">확인 기준일: 2026.12.24 · 조세특례제한법 제92조</div>
+    </article>
+
+    <article class="card">
+      <span class="tag">생활 할인 · 개편</span>
+      <h2>디지털 온누리 10% 조기종료, 7% 선할인 12월 31일 마감</h2>
+      <p>
+        10% 특별할인은 12월 14일 오전 조기 종료됐습니다.
+        2027년 1월부터는 선할인 5% + 사용처별 즉시 환급(전통시장 5%, 비수도권 골목 3%, 수도권 골목 2%)으로 개편되며,
+        2026년 충전분은 추가 환급 대상에서 제외됩니다.
+      </p>
+      <div class="meta">확인 기준일: 2026.12.23 · 중소벤처기업부 발표</div>
+    </article>
+
+    <article class="card">
+      <span class="tag orange">복지 · 시행 일정</span>
+      <h2>아동수당 자동지급 1월 21일 시행, 1~20일생 신청 주의</h2>
+      <p>
+        개정 아동수당법(법률 제22101호)에 따라 2027년 1월 21일 이후 출생아는 별도 신청 없이 안내 후 지급됩니다.
+        1월 1일~20일 출생아는 기존처럼 출생일 포함 60일 이내 직접 신청해야 소급됩니다.
+      </p>
+      <div class="meta">확인 기준일: 2026.12.24 · 국가법령정보센터</div>
+    </article>
+  </section>
+
+  <section id="about" class="section">
+    <h3>꿀픽온 소개</h3>
+    <p>
+      꿀픽온(kkulpickon.com)은 일상에서 놓치기 쉬운 정부 지원금, 세금 공제,
+      소비·절약 정보를 1차 공식 출처 기준으로 검증해 정리하는 정보 사이트입니다.
+    </p>
+    <p>
+      모든 안내는 작성 시점의 공개 법령과 정부 발표를 근거로 하며,
+      시행령 개정이나 예산 소진에 따라 내용이 달라질 수 있어 확인 기준일을 함께 표기합니다.
+    </p>
+  </section>
+
+  <section id="privacy" class="section">
+    <h3>개인정보처리방침</h3>
+    <p>
+      꿀픽온은 회원가입 기능 없이 누구나 열람할 수 있는 정적 정보 사이트로,
+      방문자의 이름·연락처 등 개인정보를 별도로 수집하거나 저장하지 않습니다.
+    </p>
+    <p>
+      향후 방문 통계 분석 또는 광고 서비스(Google AdSense 등)가 도입될 경우
+      쿠키 사용 범위와 거부 방법을 본 방침에 즉시 업데이트해 안내합니다.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0 0 8px;">© 2026 꿀픽온 (kkulpickon.com). All rights reserved.</p>
+    <a href="#guides">지원금·정보</a>
+    <a href="#about">소개</a>
+    <a href="#privacy">개인정보처리방침</a>
+  </div>
+</footer>
+</body>
+</html>
