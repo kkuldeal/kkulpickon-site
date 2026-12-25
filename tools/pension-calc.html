@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연금저축·IRP 세액공제 환급액 계산기 | 꿀픽온</title>
+<meta name="description" content="올해 연금저축·IRP에 넣은 금액을 입력하면 공제 대상 금액과 예상 세액공제 환급액(지방소득세 포함), 남은 한도, 한도를 꽉 채울 때 추가로 돌려받는 금액을 바로 계산해요.">
+<meta name="theme-color" content="#F6F7F9">
+<meta name="google-site-verification" content="c9q0mPgnVYNEy0Kth0BAli4FNg-K2eduwnEeSlYm92I" />
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ERDLH362Z5"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ERDLH362Z5');
+</script>
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://kkulpickon.com/tools/pension-calc.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="꿀픽온">
+<meta property="og:title" content="연금저축·IRP 세액공제 환급액 계산기 | 꿀픽온">
+<meta property="og:description" content="올해 연금저축·IRP에 넣은 금액을 입력하면 공제 대상 금액과 예상 세액공제 환급액(지방소득세 포함), 남은 한도, 한도를 꽉 채울 때 추가로 돌려받는 금액을 바로 계산해요.">
+<meta property="og:url" content="https://kkulpickon.com/tools/pension-calc.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://kkulpickon.com/images/tool-pension-calc-thumb.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="연금저축·IRP 세액공제 환급액 계산기 | 꿀픽온">
+<meta name="twitter:description" content="올해 연금저축·IRP에 넣은 금액을 입력하면 공제 대상 금액과 예상 세액공제 환급액(지방소득세 포함), 남은 한도, 한도를 꽉 채울 때 추가로 돌려받는 금액을 바로 계산해요.">
+<meta name="twitter:image" content="https://kkulpickon.com/images/tool-pension-calc-thumb.webp">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="180x180" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "연금저축·IRP 세액공제 환급액 계산기",
+ "description": "연금저축·IRP에 넣은 금액으로 공제 대상 금액과 예상 세액공제 환급액, 남은 한도를 계산하는 계산기",
+ "url": "https://kkulpickon.com/tools/pension-calc.html",
+ "inLanguage": "ko-KR",
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "꿀픽온",
+  "url": "https://kkulpickon.com/"
+ },
+ "applicationCategory": "FinanceApplication",
+ "operatingSystem": "All",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "KRW"
+ }
+}
+</script>
+<script defer src="/assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 바로가기</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="꿀픽온 홈">
+      <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M38.06 5.5 L51.92 13.5 Q57.98 17 57.98 24 L57.98 40 Q57.98 47 51.92 50.5 L38.06 58.5 Q32 62 25.94 58.5 L12.08 50.5 Q6.02 47 6.02 40 L6.02 24 Q6.02 17 12.08 13.5 L25.94 5.5 Q32 2 38.06 5.5 Z" fill="#2563EB"/><path d="M32 18c0 0 10.5 11 10.5 18a10.5 10.5 0 0 1-21 0c0-7 10.5-18 10.5-18Z" fill="#fff"/><circle cx="26.3" cy="38.6" r="3.2" fill="#BFDBFE"/></svg>
+      <span class="brand-text"><strong>꿀픽온</strong><small>kkulpickon.com</small></span>
+    </a>
+  </div>
+  <nav class="tabs" aria-label="주제별 보기">
+    <div class="wrap tabs-inner" id="tabs">
+      <a class="tab" href="/" data-tab="all">전체</a>
+      <a class="tab" href="/?cat=welfare" data-tab="welfare">지원금·복지</a>
+      <a class="tab" href="/?cat=tax" data-tab="tax">세금·금융</a>
+      <a class="tab" href="/?cat=life" data-tab="life">생활·꿀팁</a>
+      <a class="tab active" href="/?cat=tools" data-tab="tools" aria-current="page">혜택 계산기</a>
+    </div>
+  </nav>
+</header>
+<main id="main" class="wrap">
+  <section class="view">
+    <div class="tool-sheet">
+      <a class="back" href="/?cat=tools">← 혜택 계산기 목록으로</a>
+      <span class="tag tools">혜택 계산기</span>
+      <div class="tool-head">
+        <h1>연금저축·IRP 세액공제 환급액 계산기</h1>
+        <p>올해 연금저축과 IRP·DC형 퇴직연금에 넣은 금액을 입력하면 공제 대상 금액과 예상 환급액, 남은 한도를 바로 계산해 드려요.</p>
+      </div>
+
+      <div class="field-pair">
+        <div class="tax-field">
+          <label for="pc-pension-num">연금저축 올해 납입액</label>
+          <div class="num-wrap"><input type="number" id="pc-pension-num" min="0" max="900" step="1" value="460" inputmode="numeric"><span>만 원</span></div>
+          <input type="range" id="pc-pension" min="0" max="900" step="1" value="460" aria-label="연금저축 올해 납입액 슬라이더">
+        </div>
+        <div class="tax-field">
+          <label for="pc-irp-num">IRP·DC형 추가납입액</label>
+          <div class="num-wrap"><input type="number" id="pc-irp-num" min="0" max="900" step="1" value="0" inputmode="numeric"><span>만 원</span></div>
+          <input type="range" id="pc-irp" min="0" max="900" step="1" value="0" aria-label="IRP·DC형 추가납입액 슬라이더">
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend>총급여 구간</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="pc-band" value="low" checked><span>5,500만 원 이하 (16.5%)</span></label>
+          <label class="chip"><input type="radio" name="pc-band" value="high"><span>5,500만 원 초과 (13.2%)</span></label>
+        </div>
+      </fieldset>
+
+      <div class="presets" aria-label="예시 불러오기">
+        <span class="label">예시 불러오기</span>
+        <button type="button" class="preset pc-preset" data-pension="462" data-irp="0">연금저축 462만</button>
+        <button type="button" class="preset pc-preset" data-pension="600" data-irp="300">600 + IRP 300</button>
+        <button type="button" class="preset pc-preset" data-pension="900" data-irp="0">연금저축만 900</button>
+        <button type="button" class="preset pc-preset" data-pension="0" data-irp="900">IRP만 900</button>
+      </div>
+
+      <div class="result-grid" id="pc-result"></div>
+      <div class="verdict" id="pc-verdict" aria-live="polite"></div>
+      <div class="tool-cta-single">
+        <a class="tool-cta primary" href="/posts/pension-irp-deadline-2026.html">자세한 기준 보기 →</a>
+      </div>
+      <div class="warn-box" id="pc-warn"><strong>연금저축에만 900만 원을 넣으면 300만 원은 공제에서 빠져요.</strong> 연금저축 단독 한도는 600만 원이고, IRP·DC형 본인 추가납입과 합쳐야 900만 원까지 인정돼요. 연간 일반 납입한도 1,800만 원과는 별개예요.</div>
+      <div class="tip" id="pc-tip" hidden></div>
+      <p class="calc-note">2026년 귀속 세액공제 기준이며, 다른 세액공제를 반영하기 전 결정세액이 남아 있다는 가정의 최대 금액이에요. ISA 만기 전환 추가한도와 1,800만 원 일반 납입한도는 계산에 넣지 않았어요. 실제 환급액은 홈택스 연말정산 미리보기로 확인해 주세요.</p>
+
+      <section class="calc-criteria" aria-label="계산 기준과 자주 묻는 질문">
+        <h2>계산 기준</h2>
+        <p>2026년 귀속 연금계좌 세액공제 기준이에요. 연금저축은 연 600만 원, 연금저축과 퇴직연금(IRP·DC형 본인 추가납입)을 합치면 연 900만 원까지 세액공제 대상이에요. 공제율은 소득세 15%·12%에 지방소득세 10%를 더한 16.5%·13.2%이고, 총급여 5,500만 원 이하(종합소득 4,500만 원 이하)가 16.5% 구간이에요. 다른 공제로 결정세액이 0원이면 공제 효과도 0원이고, 12월 31일 입금분까지 2026년 납입으로 인정돼요.</p>
+        <h2>자주 묻는 질문</h2>
+        <div class="faq">
+          <p class="q">Q. 연금저축에만 900만 원을 넣으면 얼마가 공제되나요?</p>
+          <p class="a">A. 연금저축 단독 한도는 600만 원이라 600만 원만 공제 대상이에요. 남은 300만 원까지 공제받으려면 IRP나 DC형 퇴직연금에 본인이 추가납입해 900만 원을 채워야 해요.</p>
+        </div>
+        <div class="faq">
+          <p class="q">Q. 여기 나온 금액이 실제로 돌려받는 환급액인가요?</p>
+          <p class="a">A. 지방소득세를 포함한 최대 예상 금액이에요. 다른 세액공제로 결정세액이 0원이면 환급도 0원이에요. 정확한 금액은 홈택스 연말정산 미리보기에서 확인해 주세요.</p>
+        </div>
+      </section>
+      <h2 class="related-head">함께 보면 도움 되는 글·계산기</h2>
+      <div class="related-cards">
+        <a class="related-card" href="/posts/pension-irp-deadline-2026.html">
+          <div class="rc-thumb"><img src="/images/pension-irp-deadline-2026-thumb.webp" alt="연금저축·IRP 12월 31일 마감과 오후 4시 전 입금 확인, 최대 148만 5천 원 환급 안내 썸네일" title="연금저축·IRP 12월 31일 마감 · 오후 4시 전 확인" width="800" height="450" loading="lazy" decoding="async"></div>
+          <div class="rc-body">
+            <span class="tag tax">세금·금융</span>
+            <h3>연금저축·IRP 12월 31일 마감, 오후 4시 전 입금 확인</h3>
+            <p>연금저축 600만 원, IRP 합산 900만 원 한도와 금융사별 입금 마감 시각을 정리했어요.</p>
+          </div>
+        </a>
+        <a class="related-card" href="/tools/marriage-calc.html">
+          <div class="rc-thumb"><img src="/images/tool-marriage-calc-thumb.webp" alt="세액공제 vs 지원금 유리한 쪽 찾기 혼인세액공제·혼인지원금 계산기 썸네일" title="혼인세액공제 vs 혼인지원금 계산기 · 유리한 쪽 찾기" width="800" height="450" loading="lazy" decoding="async"></div>
+          <div class="rc-body">
+            <span class="tag tools">혜택 계산기</span>
+            <h3>혼인세액공제 vs 혼인지원금 계산기</h3>
+            <p>본인과 배우자의 예상 산출세액을 넣으면 12월 31일 신고와 2027년 신고 중 유리한 쪽을 알려 드려요.</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand"><svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M38.06 5.5 L51.92 13.5 Q57.98 17 57.98 24 L57.98 40 Q57.98 47 51.92 50.5 L38.06 58.5 Q32 62 25.94 58.5 L12.08 50.5 Q6.02 47 6.02 40 L6.02 24 Q6.02 17 12.08 13.5 L25.94 5.5 Q32 2 38.06 5.5 Z" fill="#2563EB"/><path d="M32 18c0 0 10.5 11 10.5 18a10.5 10.5 0 0 1-21 0c0-7 10.5-18 10.5-18Z" fill="#fff"/><circle cx="26.3" cy="38.6" r="3.2" fill="#BFDBFE"/></svg> 꿀픽온</div>
+    <nav class="footer-links" aria-label="신뢰 페이지">
+      <a href="/about.html">소개</a>
+      <a href="/privacy.html">개인정보처리방침</a>
+      <a href="/contact.html">문의</a>
+    </nav>
+    <p>© 2026 꿀픽온 (kkulpickon.com). 이 사이트의 내용은 공개된 자료를 바탕으로 정리한 참고 정보이며, 최종 확인은 해당 기관에 문의해 주세요.</p>
+  </div>
+</footer>
+</body>
+</html>

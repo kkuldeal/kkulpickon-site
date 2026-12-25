@@ -108,9 +108,70 @@
     return tips.join(' ');
   }
 
+  /* 연금저축·IRP 세액공제: 연금저축 납입(만 원), IRP·DC 추가납입(만 원), band('low' 16.5% / 'high' 13.2%) */
+  function calcPension(pensionMan, irpMan, band) {
+    var pension = clampNum(pensionMan, 0, 900, 0);
+    var irp = clampNum(irpMan, 0, 900, 0);
+    var isHigh = band === 'high';
+    var rate = isHigh ? 0.132 : 0.165;
+    var pensionCounted = Math.min(pension, 600);
+    var irpCounted = Math.min(irp, 900 - pensionCounted);
+    var qualified = pensionCounted + irpCounted;
+    var credit = qualified * rate;
+    var extra = (900 - qualified) * rate;
+    var pensionLeft = Math.max(0, 600 - pension);
+    var totalLeft = Math.max(0, 900 - qualified);
+    var addPension = Math.min(pensionLeft, totalLeft);
+    var addIrp = Math.max(0, totalLeft - addPension);
+    return {
+      pension: pension, irp: irp, band: isHigh ? 'high' : 'low', rate: rate,
+      pensionCounted: pensionCounted, irpCounted: irpCounted, qualified: qualified,
+      credit: credit, extra: extra,
+      pensionLeft: pensionLeft, totalLeft: totalLeft,
+      addPension: addPension, addIrp: addIrp,
+      pensionExcess: Math.max(0, pension - pensionCounted),
+      irpExcess: Math.max(0, irp - irpCounted)
+    };
+  }
+  function pensionVerdict(r) {
+    var rateText = r.rate === 0.165 ? '16.5%' : '13.2%';
+    if (r.qualified >= 900) {
+      return '900만 원 한도를 꽉 채웠어요. 지방소득세를 포함해 세금이 약 ' + formatWon(r.credit) + ' 줄어들어요. 결정세액이 0원이면 환급은 없어요.';
+    }
+    if (r.qualified <= 0) {
+      return '아직 공제 대상 납입액이 없어요. 연금저축 600만 원, IRP를 더하면 900만 원까지 ' + rateText + '로 돌려받아요.';
+    }
+    var parts = [];
+    if (r.addPension > 0 && r.addIrp > 0) {
+      parts.push('연금저축에 ' + formatWon(r.addPension) + '을 더 넣으면 ' + formatWon(r.addPension * r.rate) + '을 더 돌려받아요.');
+      parts.push('IRP에 ' + formatWon(r.addIrp) + '을 더해 900만 원을 채우면 ' + formatWon(r.extra) + '을 더 돌려받아요.');
+    } else if (r.addIrp > 0) {
+      parts.push('IRP에 ' + formatWon(r.addIrp) + '을 더 넣어 900만 원을 채우면 ' + formatWon(r.extra) + '을 더 돌려받아요.');
+    } else if (r.addPension > 0) {
+      parts.push('연금저축에 ' + formatWon(r.addPension) + '을 더 넣어 900만 원을 채우면 ' + formatWon(r.extra) + '을 더 돌려받아요.');
+    }
+    parts.push('12월 31일 입금분까지 2026년 공제로 인정돼요.');
+    return parts.join(' ');
+  }
+  function pensionTip(r) {
+    var tips = [];
+    if (r.pensionExcess > 0) {
+      if (r.qualified >= 900) {
+        tips.push('연금저축에 600만 원을 넘겨 넣은 ' + formatWon(r.pensionExcess) + '은 세액공제 대상이 아니에요. IRP·DC 납입액과 합쳐 900만 원 한도는 이미 채웠어요.');
+      } else {
+        tips.push('연금저축에 600만 원을 넘겨 넣은 ' + formatWon(r.pensionExcess) + '은 세액공제 대상이 아니에요. 900만 원 한도를 다 채우려면 IRP·DC형 본인 추가납입으로 ' + formatWon(300 - r.irpCounted) + '을 더 넣어야 해요.');
+      }
+    } else if (r.irpExcess > 0) {
+      tips.push('IRP·DC에 넣은 금액 중 ' + formatWon(r.irpExcess) + '은 합산 한도 900만 원을 넘어 공제에서 빠져요.');
+    }
+    tips.push('12월 31일은 증시 연말 휴장일이라 ETF는 12월 30일(수)까지 살 수 있고, 세액공제는 12월 31일 입금 마감 시각 전 현금 입금만으로 인정돼요. 금융사마다 마감 시각이 달라 12월 30일 낮까지 정상입금을 확인하는 게 안전해요.');
+    return tips.join(' ');
+  }
+
   var API = {
     calcOnnuri: calcOnnuri, onnuriVerdict: onnuriVerdict,
     calcMarriage: calcMarriage, marriageVerdict: marriageVerdict, marriageTip: marriageTip,
+    calcPension: calcPension, pensionVerdict: pensionVerdict, pensionTip: pensionTip,
     formatWon: formatWon, ONNURI_PLACES: ONNURI_PLACES
   };
   root.KP = API;
@@ -311,6 +372,86 @@
       });
     });
     renderMarriage();
+  }
+
+  /* ---------- 계산기 3: 연금저축·IRP 세액공제 ---------- */
+  var pcPension = $('pc-pension'), pcPensionNum = $('pc-pension-num');
+  var pcIrp = $('pc-irp'), pcIrpNum = $('pc-irp-num');
+  var pcBands = $all('input[name="pc-band"]');
+  var pcResult = $('pc-result'), pcVerdict = $('pc-verdict'), pcTip = $('pc-tip');
+
+  function currentBand() {
+    for (var i = 0; i < pcBands.length; i++) if (pcBands[i].checked) return pcBands[i].value;
+    return 'low';
+  }
+
+  function renderPension(source) {
+    var pRaw = source === 'p-range' ? Number(pcPension.value) : Number(pcPensionNum.value);
+    var iRaw = source === 'i-range' ? Number(pcIrp.value) : Number(pcIrpNum.value);
+    if (!isFinite(pRaw)) pRaw = 0;
+    if (!isFinite(iRaw)) iRaw = 0;
+    var p = Math.round(clampNum(pRaw, 0, 900, 0));
+    var i = Math.round(clampNum(iRaw, 0, 900, 0));
+    if (source === 'p-range') pcPensionNum.value = p;
+    else {
+      pcPension.value = p;
+      if (pRaw !== p) pcPensionNum.value = p;
+    }
+    if (source === 'i-range') pcIrpNum.value = i;
+    else {
+      pcIrp.value = i;
+      if (iRaw !== i) pcIrpNum.value = i;
+    }
+
+    var r = calcPension(p, i, currentBand());
+    var rateLabel = r.rate === 0.165 ? '16.5%' : '13.2%';
+    var bandLabel = r.band === 'low' ? '총급여 5,500만 원 이하' : '총급여 5,500만 원 초과';
+
+    pcResult.innerHTML =
+      '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">공제 대상 금액</span><span class="pill blue">' + bandLabel + ' · ' + rateLabel + '</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>연금저축 인정</dt><dd>' + formatWon(r.pensionCounted) + (r.pensionExcess > 0 ? '<small>600만 원 초과 ' + formatWon(r.pensionExcess) + ' 제외</small>' : '') + '</dd></div>' +
+          '<div><dt>IRP·DC 인정</dt><dd>' + formatWon(r.irpCounted) + (r.irpExcess > 0 ? '<small>합산 한도 초과 ' + formatWon(r.irpExcess) + ' 제외</small>' : '') + '</dd></div>' +
+          '<div class="total"><dt>공제 대상 금액</dt><dd>' + formatWon(r.qualified) + '</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">연금저축 단독 600만 원 · IRP·DC 합산 900만 원</p>' +
+      '</div>' +
+      '<div class="res-card' + (r.qualified >= 900 ? ' pick' : '') + '">' +
+        '<div class="res-top"><span class="res-when">예상 세액공제(환급)</span><span class="pill purple">지방소득세 포함</span></div>' +
+        '<dl class="res-rows">' +
+          '<div class="benefit"><dt>예상 환급액</dt><dd>' + formatWon(r.credit) + '</dd></div>' +
+          '<div><dt>연금저축 남은 한도</dt><dd>' + formatWon(r.pensionLeft) + '</dd></div>' +
+          '<div><dt>IRP 합산 남은 한도</dt><dd>' + formatWon(r.totalLeft) + '</dd></div>' +
+          '<div class="total"><dt>한도 꽉 채우면 추가 환급</dt><dd>+' + formatWon(r.extra) + '</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">결정세액이 0원이면 환급도 0원 · 12월 31일 입금분까지</p>' +
+      '</div>';
+
+    var badge = r.qualified >= 900 ? '900만 원 한도 달성' : '한도 채우면 +' + formatWon(r.extra);
+    pcVerdict.innerHTML = '<span class="verdict-badge">' + badge + '</span><span>' + pensionVerdict(r) + '</span>';
+
+    var tip = pensionTip(r);
+    pcTip.hidden = !tip;
+    pcTip.textContent = tip;
+  }
+
+  if (pcPension && pcPensionNum && pcIrp && pcIrpNum && pcResult && pcVerdict && pcTip) {
+    pcPension.addEventListener('input', function () { renderPension('p-range'); });
+    pcIrp.addEventListener('input', function () { renderPension('i-range'); });
+    pcPensionNum.addEventListener('input', function () { if (pcPensionNum.value === '') return; renderPension('p-num'); });
+    pcIrpNum.addEventListener('input', function () { if (pcIrpNum.value === '') return; renderPension('i-num'); });
+    pcPensionNum.addEventListener('blur', function () { if (pcPensionNum.value === '') pcPensionNum.value = pcPension.value; renderPension('p-num'); });
+    pcIrpNum.addEventListener('blur', function () { if (pcIrpNum.value === '') pcIrpNum.value = pcIrp.value; renderPension('i-num'); });
+    pcBands.forEach(function (b) { b.addEventListener('change', function () { renderPension('band'); }); });
+    $all('.pc-preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        pcPensionNum.value = btn.getAttribute('data-pension');
+        pcIrpNum.value = btn.getAttribute('data-irp');
+        renderPension('preset');
+      });
+    });
+    renderPension('init');
   }
 
   /* ---------- 체크리스트 ---------- */

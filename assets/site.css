@@ -295,3 +295,6 @@
     .tool-cta{max-width:none}
     .tool-cta-single .tool-cta{max-width:none}
   }
+
+  /* ---------- v11 additions: article source line ---------- */
+  .article .article-source{margin:24px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
