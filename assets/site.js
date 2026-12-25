@@ -182,15 +182,37 @@
   function $(id) { return document.getElementById(id); }
   function $all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
 
-  /* ---------- 홈: ?cat= 필터 ---------- */
-  var grid = $('article-grid');
-  if (grid) {
-    var cards = $all('.card, .tool-menu-card', grid);
+  /* ---------- 홈: 전체(카테고리 섹션) / ?cat= 개별 탭 목록 + 글 더 보기 ---------- */
+  var homeSections = $('home-sections');
+  if (homeSections) {
+    var flatGrid = $('article-grid');
     var hero = $('hero');
     var sectionHead = $('section-head');
     var listTitle = $('list-title');
     var listDesc = $('list-desc');
     var tabLinks = $all('.tabs .tab');
+    var catGrids = $all('.cat-grid', homeSections);
+    var moreLinks = $all('.cat-more', homeSections);
+    var loadMoreWrap = $('load-more-wrap');
+    var loadMoreBtn = $('load-more');
+    var PAGE_SIZE = 6;
+    var SECTION_LIMIT = { welfare: 3, tax: 3, life: 3, tools: 4 };
+    var CAT_TITLE = { welfare: '지원금·복지', tax: '세금·금융', life: '생활·꿀팁', tools: '혜택 계산기' };
+
+    var entries = [];
+    catGrids.forEach(function (g) {
+      var cat = g.getAttribute('data-grid');
+      $all('.card, .tool-menu-card', g).forEach(function (el, i) {
+        entries.push({ el: el, home: g, cat: cat, idx: i });
+      });
+    });
+
+    var shown = PAGE_SIZE;
+    var currentCat = 'all';
+
+    var restoreHomes = function () {
+      entries.forEach(function (c) { c.home.appendChild(c.el); });
+    };
 
     var setActiveTab = function (cat) {
       tabLinks.forEach(function (t) {
@@ -207,20 +229,53 @@
       }
     };
 
+    var listFor = function (cat) {
+      return entries.filter(function (c) { return c.cat === cat; });
+    };
+
+    var updateLoadMore = function (total) {
+      if (!loadMoreWrap || !loadMoreBtn) return;
+      if (currentCat !== 'all' && total > shown) {
+        loadMoreWrap.hidden = false;
+        loadMoreBtn.textContent = '글 더 보기 (' + shown + ' / ' + total + ') ↓';
+        loadMoreBtn.setAttribute('aria-label', '글 더 보기, 전체 ' + total + '편 중 ' + shown + '편 표시 중');
+      } else {
+        loadMoreWrap.hidden = true;
+      }
+    };
+
+    var renderCatList = function () {
+      var list = listFor(currentCat);
+      var total = list.length;
+      list.forEach(function (c, i) { c.el.hidden = i >= shown; });
+      flatGrid.classList.toggle('single', total === 1);
+      if (listDesc) listDesc.textContent = '총 ' + total + '편 · 최신순';
+      updateLoadMore(total);
+    };
+
     var applyCat = function (cat) {
       if (TABS.indexOf(cat) === -1) cat = 'all';
-      var copy = TAB_COPY[cat] || TAB_COPY.all;
-      if (listTitle) listTitle.textContent = copy[0];
-      if (listDesc) listDesc.textContent = copy[1];
+      currentCat = cat;
+      restoreHomes();
       if (hero) hero.hidden = cat !== 'all';
-      if (sectionHead) sectionHead.hidden = cat === 'all';
-      var visible = 0;
-      cards.forEach(function (card) {
-        var show = cat === 'all' || card.getAttribute('data-cat') === cat;
-        card.hidden = !show;
-        if (show) visible += 1;
-      });
-      grid.classList.toggle('single', visible === 1);
+      if (cat === 'all') {
+        homeSections.hidden = false;
+        flatGrid.hidden = true;
+        if (sectionHead) sectionHead.hidden = true;
+        if (loadMoreWrap) loadMoreWrap.hidden = true;
+        entries.forEach(function (c) {
+          var lim = SECTION_LIMIT[c.cat] || 3;
+          c.el.hidden = c.idx >= lim;
+        });
+      } else {
+        homeSections.hidden = true;
+        flatGrid.hidden = false;
+        if (sectionHead) sectionHead.hidden = false;
+        if (listTitle) listTitle.textContent = CAT_TITLE[cat] || cat;
+        shown = PAGE_SIZE;
+        listFor(cat).forEach(function (c) { flatGrid.appendChild(c.el); });
+        renderCatList();
+      }
       setActiveTab(cat);
     };
 
@@ -229,18 +284,40 @@
       return TABS.indexOf(p) !== -1 ? p : 'all';
     };
 
+    var go = function (href) {
+      try {
+        history.pushState(null, '', href);
+      } catch (err) {}
+      applyCat(catFromLocation());
+      window.scrollTo(0, 0);
+    };
+
+    var isPlainClick = function (e) {
+      return !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.button !== undefined && e.button !== 0));
+    };
+
     tabLinks.forEach(function (t) {
       t.addEventListener('click', function (e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.button !== undefined && e.button !== 0)) return;
+        if (!isPlainClick(e)) return;
         e.preventDefault();
-        var href = t.getAttribute('href') || '/';
-        try {
-          history.pushState(null, '', href);
-        } catch (err) {}
-        applyCat(catFromLocation());
-        window.scrollTo(0, 0);
+        go(t.getAttribute('href') || '/');
       });
     });
+
+    moreLinks.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (!isPlainClick(e)) return;
+        e.preventDefault();
+        go(a.getAttribute('href') || '/');
+      });
+    });
+
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', function () {
+        shown += PAGE_SIZE;
+        renderCatList();
+      });
+    }
 
     window.addEventListener('popstate', function () { applyCat(catFromLocation()); });
     applyCat(catFromLocation());
