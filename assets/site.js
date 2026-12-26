@@ -168,11 +168,105 @@
     return tips.join(' ');
   }
 
+  /* 프리랜서 원천징수: 지급액(만 원), 업종 -> 2026년 3.3% vs 2027년 2.2%/3.3% */
+  var FREELANCER_JOBS = {
+    general: { label: '일반 인적용역', rate26: 0.033, rate27: 0.022, excluded: false },
+    insurance: { label: '보험모집인', rate26: 0.033, rate27: 0.033, excluded: true },
+    door: { label: '방문판매·후원방문판매원', rate26: 0.033, rate27: 0.033, excluded: true },
+    drink: { label: '음료품 계약배달 판매원', rate26: 0.033, rate27: 0.033, excluded: true },
+    medical: { label: '의료보건 용역', rate26: 0.033, rate27: 0.033, excluded: true }
+  };
+  function calcFreelancer(amountMan, jobKey) {
+    var amount = clampNum(amountMan, 0, 2000, 0);
+    var won = Math.round(amount * 10000);
+    var job = FREELANCER_JOBS[jobKey] || FREELANCER_JOBS.general;
+    var income26 = Math.round(won * (job.rate26 / 1.1));
+    var local26 = Math.round(income26 * 0.1);
+    var tax26 = income26 + local26;
+    var income27 = Math.round(won * (job.rate27 / 1.1));
+    var local27 = Math.round(income27 * 0.1);
+    var tax27 = income27 + local27;
+    return {
+      amountMan: amount, won: won, jobKey: jobKey, jobLabel: job.label, excluded: job.excluded,
+      rate26: job.rate26, rate27: job.rate27,
+      income26: income26, local26: local26, tax26: tax26, net26: won - tax26,
+      income27: income27, local27: local27, tax27: tax27, net27: won - tax27,
+      taxDiff: tax26 - tax27, netDiff: (won - tax27) - (won - tax26)
+    };
+  }
+  function freelancerVerdict(r) {
+    if (r.excluded) {
+      return '보험모집인·방문판매원·음료품 계약배달 판매원·의료보건 용역은 2027년에도 3.3%가 그대로예요. 원천징수도 실수령액도 달라지지 않아요.';
+    }
+    if (r.won <= 0) {
+      return '지급액을 넣으면 2026년 3.3%와 2027년 2.2% 원천징수, 실수령액 차이를 바로 계산해 드려요.';
+    }
+    return '2027년 1월 1일 이후 지급분부터 3.3%가 2.2%로 내려가 한 번 받을 때마다 ' + comma(r.taxDiff) + '원을 덜 떼고 실수령액이 그만큼 늘어요. 다만 5월 종합소득세 총 세액은 그대로이고 미리 낸 세금(기납부세액)만 줄어드는 거예요. 2028년 5월 신고 때 환급이 줄거나 추가 납부가 늘 수 있어요.';
+  }
+  function freelancerTip(r) {
+    if (r.excluded) {
+      if (r.jobKey === 'medical') {
+        return '의료보건 용역의 구체적인 범위는 대통령령(시행령)에서 정해요. 2026.12.26 기준 개정 시행령은 공포 전이라, 병·의원과 계약해 일한다면 시행령과 국세청 안내를 확인하세요.';
+      }
+      return '3.3%가 유지되는 업종은 실적에 따라 모집수당·판매수당·후원수당 등을 받는 경우예요. 외국인 직업운동가(프로스포츠구단 계약)는 소득세 20%에 지방소득세 2%로 22%가 유지돼요.';
+    }
+    return '기준은 일한 날이 아니라 지급일이에요. 2026년 12월에 일했어도 2027년 1월에 지급되면 2.2%이고, 2026년 12월 31일까지 지급되면 3.3%예요.';
+  }
+
+  /* 2027년 월급 4대보험: 세전 월급(만 원) -> 2026년 vs 2027년 본인 부담 */
+  var PENSION_CAP = 6590000;
+  var PENSION_FLOOR = 410000;
+  function floor10(n) { return Math.floor(n / 10 + 1e-6) * 10; }
+  function salaryRow(salaryWon, year) {
+    var base = Math.min(Math.max(salaryWon, PENSION_FLOOR), PENSION_CAP);
+    var pension = floor10(base * (year === 2027 ? 0.05 : 0.0475));
+    var health = floor10(salaryWon * 0.03595);
+    var ltc = floor10(health * (year === 2027 ? 0.1390 : 0.1314));
+    var emp = floor10(salaryWon * 0.009);
+    return { pension: pension, health: health, ltc: ltc, emp: emp, total: pension + health + ltc + emp, pensionBase: base };
+  }
+  function calcSalary2027(salaryMan) {
+    var man = clampNum(salaryMan, 0, 5000, 0);
+    var won = Math.round(man * 10000);
+    var y26 = salaryRow(won, 2026);
+    var y27 = salaryRow(won, 2027);
+    return {
+      salaryMan: man, salaryWon: won, y26: y26, y27: y27,
+      diff: y27.total - y26.total,
+      annualDiff: (y27.total - y26.total) * 12,
+      pensionDiff: y27.pension - y26.pension,
+      ltcDiff: y27.ltc - y26.ltc,
+      capped: won > PENSION_CAP
+    };
+  }
+  function salaryVerdict(r) {
+    if (r.salaryWon <= 0) {
+      return '세전 월급을 넣으면 2026년과 2027년 4대보험 본인 부담과 차이를 바로 계산해 드려요.';
+    }
+    if (r.diff <= 0) {
+      return '2027년에도 4대보험 본인 부담이 2026년과 같아요.';
+    }
+    var parts = [];
+    if (r.pensionDiff > 0) parts.push('국민연금 +' + comma(r.pensionDiff) + '원');
+    if (r.ltcDiff > 0) parts.push('장기요양 +' + comma(r.ltcDiff) + '원');
+    return '월급 ' + formatWon(r.salaryMan) + '이면 2027년 1월부터 4대보험 본인 부담이 월 ' + comma(r.diff) + '원(연 ' + comma(r.annualDiff) + '원) 늘어요. ' + parts.join(', ') + '이고 건강보험·고용보험은 그대로예요.';
+  }
+  function salaryTip(r) {
+    var tips = [];
+    if (r.capped) {
+      tips.push('국민연금은 기준소득월액 상한 659만 원까지만 부과돼요(2026년 7월~2027년 6월 적용). 2027년 7월분부터 새 상·하한이 고시되면 금액이 달라질 수 있어요.');
+    }
+    tips.push('고용보험 실업급여 2.0%(근로자 1.0%) 개정안은 2026.12.26 기준 공포 전이라 현행 0.9%로 계산했어요. 공포되면 월급의 0.1%만큼 고용보험료가 더 빠져요.');
+    return tips.join(' ');
+  }
+
   var API = {
     calcOnnuri: calcOnnuri, onnuriVerdict: onnuriVerdict,
     calcMarriage: calcMarriage, marriageVerdict: marriageVerdict, marriageTip: marriageTip,
     calcPension: calcPension, pensionVerdict: pensionVerdict, pensionTip: pensionTip,
-    formatWon: formatWon, ONNURI_PLACES: ONNURI_PLACES
+    calcFreelancer: calcFreelancer, freelancerVerdict: freelancerVerdict, freelancerTip: freelancerTip,
+    calcSalary2027: calcSalary2027, salaryVerdict: salaryVerdict, salaryTip: salaryTip,
+    formatWon: formatWon, ONNURI_PLACES: ONNURI_PLACES, FREELANCER_JOBS: FREELANCER_JOBS
   };
   root.KP = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
@@ -529,6 +623,147 @@
       });
     });
     renderPension('init');
+  }
+
+  /* ---------- 계산기 4: 프리랜서 원천징수(3.3%→2.2%) ---------- */
+  var fcAmount = $('fc-amount'), fcAmountNum = $('fc-amount-num');
+  var fcResult = $('fc-result'), fcVerdict = $('fc-verdict'), fcTip = $('fc-tip');
+  var fcJobs = $all('input[name="fc-job"]');
+
+  function currentFcJob() {
+    for (var i = 0; i < fcJobs.length; i++) if (fcJobs[i].checked) return fcJobs[i].value;
+    return 'general';
+  }
+
+  function renderFreelancer(source) {
+    var raw = source === 'range' ? Number(fcAmount.value) : Number(fcAmountNum.value);
+    if (!isFinite(raw)) raw = 500;
+    var amount = Math.round(clampNum(raw, 0, 2000, 500));
+    if (source === 'range') fcAmountNum.value = amount;
+    else {
+      fcAmount.value = amount;
+      if (raw !== amount) fcAmountNum.value = amount;
+    }
+
+    var r = calcFreelancer(amount, currentFcJob());
+    var d = r.netDiff;
+
+    fcResult.innerHTML =
+      '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">2026년 원천징수</span><span class="pill orange">3.3%</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>지급액</dt><dd>' + formatWon(r.amountMan) + '</dd></div>' +
+          '<div><dt>소득세 3%</dt><dd>' + comma(r.income26) + '원</dd></div>' +
+          '<div><dt>지방소득세 0.3%</dt><dd>' + comma(r.local26) + '원</dd></div>' +
+          '<div class="total"><dt>원천징수 합계</dt><dd>' + comma(r.tax26) + '원</dd></div>' +
+          '<div class="benefit"><dt>실수령액</dt><dd>' + comma(r.net26) + '원</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">2026년 12월 31일까지 지급분</p>' +
+      '</div>' +
+      '<div class="res-card' + (r.excluded ? '' : ' pick') + '">' +
+        '<div class="res-top"><span class="res-when">2027년 원천징수</span><span class="pill purple">' + (r.excluded ? '3.3% 유지' : '2.2%') + '</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>지급액</dt><dd>' + formatWon(r.amountMan) + '</dd></div>' +
+          '<div><dt>소득세 ' + (r.excluded ? '3%' : '2%') + '</dt><dd>' + comma(r.income27) + '원</dd></div>' +
+          '<div><dt>지방소득세 ' + (r.excluded ? '0.3%' : '0.2%') + '</dt><dd>' + comma(r.local27) + '원</dd></div>' +
+          '<div class="total"><dt>원천징수 합계</dt><dd>' + comma(r.tax27) + '원</dd></div>' +
+          '<div class="benefit"><dt>실수령액</dt><dd>' + comma(r.net27) + '원' + (d > 0 ? '<small>2026년보다 +' + comma(d) + '원</small>' : (r.excluded ? '<small>2026년과 같음</small>' : '')) + '</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">' + (r.excluded ? r.jobLabel + ' · 2027년에도 3.3%' : '2027년 1월 1일 이후 지급분 · 지급일 기준') + '</p>' +
+      '</div>';
+
+    var badge = r.excluded ? '3.3% 그대로' : (d > 0 ? '실수령 +' + comma(d) + '원' : '차이 없음');
+    fcVerdict.innerHTML = '<span class="verdict-badge">' + badge + '</span><span>' + freelancerVerdict(r) + '</span>';
+
+    var tip = freelancerTip(r);
+    fcTip.hidden = !tip;
+    fcTip.textContent = tip;
+  }
+
+  if (fcAmount && fcAmountNum && fcResult && fcVerdict && fcTip) {
+    fcAmount.addEventListener('input', function () { renderFreelancer('range'); });
+    fcAmountNum.addEventListener('input', function () { if (fcAmountNum.value === '') return; renderFreelancer('num'); });
+    fcAmountNum.addEventListener('blur', function () { if (fcAmountNum.value === '') fcAmountNum.value = fcAmount.value; renderFreelancer('num'); });
+    fcJobs.forEach(function (j) { j.addEventListener('change', function () { renderFreelancer('job'); }); });
+    $all('.fc-preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        fcAmountNum.value = btn.getAttribute('data-amount');
+        renderFreelancer('preset');
+      });
+    });
+    renderFreelancer('init');
+  }
+
+  /* ---------- 계산기 5: 2027년 월급 4대보험 변동 ---------- */
+  var scSalary = $('sc-salary'), scSalaryNum = $('sc-salary-num');
+  var scResult = $('sc-result'), scVerdict = $('sc-verdict'), scTip = $('sc-tip'), scCap = $('sc-cap');
+
+  function renderSalary(source) {
+    var raw = source === 'range' ? Number(scSalary.value) : Number(scSalaryNum.value);
+    if (!isFinite(raw)) raw = 300;
+    var man = Math.round(clampNum(raw, 50, 2000, 300));
+    if (source === 'range') scSalaryNum.value = man;
+    else {
+      scSalary.value = Math.min(1000, man);
+      if (raw !== man) scSalaryNum.value = man;
+    }
+
+    var r = calcSalary2027(man);
+    var d = r.diff;
+    if (scCap) {
+      scCap.hidden = !r.capped;
+      if (r.capped) scCap.textContent = '국민연금은 기준소득월액 상한 659만 원 기준으로 계산했어요.';
+    }
+
+    function line(label, a, b) {
+      var delta = b - a;
+      var small = delta === 0 ? '변동 없음' : '+' + comma(delta) + '원';
+      return '<div><dt>' + label + '</dt><dd>' + comma(b) + '원<small>' + small + '</small></dd></div>';
+    }
+
+    scResult.innerHTML =
+      '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">2026년 본인 부담</span><span class="pill orange">국민연금 4.75%</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>국민연금</dt><dd>' + comma(r.y26.pension) + '원</dd></div>' +
+          '<div><dt>건강보험</dt><dd>' + comma(r.y26.health) + '원</dd></div>' +
+          '<div><dt>장기요양보험</dt><dd>' + comma(r.y26.ltc) + '원</dd></div>' +
+          '<div><dt>고용보험</dt><dd>' + comma(r.y26.emp) + '원</dd></div>' +
+          '<div class="total"><dt>월 합계</dt><dd>' + comma(r.y26.total) + '원</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">장기요양은 건강보험료의 13.14% · 고용보험 0.9%</p>' +
+      '</div>' +
+      '<div class="res-card' + (d > 0 ? ' pick' : '') + '">' +
+        '<div class="res-top"><span class="res-when">2027년 본인 부담</span><span class="pill purple">국민연금 5.0%</span></div>' +
+        '<dl class="res-rows">' +
+          line('국민연금', r.y26.pension, r.y27.pension) +
+          line('건강보험', r.y26.health, r.y27.health) +
+          line('장기요양보험', r.y26.ltc, r.y27.ltc) +
+          line('고용보험', r.y26.emp, r.y27.emp) +
+          '<div class="total"><dt>월 합계</dt><dd>' + comma(r.y27.total) + '원' + (d > 0 ? '<small>2026년보다 +' + comma(d) + '원</small>' : '') + '</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">장기요양은 건강보험료의 13.90% · 2027년 1월분부터</p>' +
+      '</div>';
+
+    var badge = d > 0 ? '월 +' + comma(d) + '원' : '차이 없음';
+    scVerdict.innerHTML = '<span class="verdict-badge' + (d > 0 ? ' blue' : '') + '">' + badge + '</span><span>' + salaryVerdict(r) + '</span>';
+
+    var tip = salaryTip(r);
+    scTip.hidden = !tip;
+    scTip.textContent = tip;
+  }
+
+  if (scSalary && scSalaryNum && scResult && scVerdict && scTip) {
+    scSalary.addEventListener('input', function () { renderSalary('range'); });
+    scSalaryNum.addEventListener('input', function () { if (scSalaryNum.value === '') return; renderSalary('num'); });
+    scSalaryNum.addEventListener('blur', function () { if (scSalaryNum.value === '') scSalaryNum.value = scSalary.value; renderSalary('num'); });
+    $all('.sc-preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        scSalaryNum.value = btn.getAttribute('data-salary');
+        renderSalary('preset');
+      });
+    });
+    renderSalary('init');
   }
 
   /* ---------- 체크리스트 ---------- */
