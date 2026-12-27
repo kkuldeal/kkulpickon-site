@@ -260,13 +260,283 @@
     return tips.join(' ');
   }
 
+
+  /* ===== 공통 데이터 (애드센스 지침 5번) =====
+     정책 수치·요율·시행일·확정 여부·공식 출처·마지막 검증일을 한 곳에 모아 계산기가 참조한다.
+     본문·표·FAQ·이미지는 이 데이터를 자동으로 따라가지 않으므로 정책 변경 시 재검증·재제작 대상이다. */
+  var KKP_DATA = {
+    lastVerified: '2026-12-26',
+    minimumWage: {
+      year: 2027,
+      hourly: 10700,
+      prevHourly: 10320,
+      notice: '고용노동부고시 제2026-60호',
+      noticeDate: '2026-08-05',
+      effectiveFrom: '2027-01-01',
+      effectiveTo: '2027-12-31',
+      dailyAmount: 85600,
+      monthlyHoursFull: 209,
+      monthlyAmountFull: 2236300,
+      prevMonthlyAmountFull: 2156880,
+      weeklyHolidayMinHours: 15,
+      weeklyHolidayFullHours: 40,
+      holidayHoursPerWeek: 8,
+      monthWeeksFactor: 365 / 7 / 12,
+      mealTaxFreeLimit: 200000,
+      pensionBaseFloor: 410000,
+      pensionBaseCap: 6590000,
+      rates2027: {
+        pension: { total: 0.10, employee: 0.05, status: '확정', basis: '국민연금법 부칙(법률 제20903호), 2027.1.1.' },
+        health: { total: 0.0719, employee: 0.03595, status: '확정(동결)', basis: '2026.9.8. 건강보험정책심의위원회 의결' },
+        ltc: { total: 0.009994, employee: 0.004997, healthRatio: 0.1390, status: '국무회의 의결(2026.12.22.), 공포 확인 필요', basis: '노인장기요양보험법 시행령 개정안, 2027.1.1. 시행' },
+        employment: { total: 0.018, employee: 0.009, status: '현행(2.0% 개정안 공포 전)', basis: '고용산재보험료징수법 시행령 제12조' },
+        industrial: { total: null, employee: 0, status: '업종별·2027년 고시 전', basis: '사업주 전액 부담(근로자 공제 없음)' }
+      },
+      rates2026: { pension: 0.0475, health: 0.03595, ltcHealthRatio: 0.1314, employment: 0.009 },
+      taxTable: { year: 2026, amended: '2026-02-27', note: '2027년 간이세액표는 공표 전이라 2026년 개정 표를 참고용으로 적용' },
+      childDeduction: { one: 20830, two: 45830, extra: 33330, ageRange: '8~20세' },
+      withholdingRatios: [80, 100, 120],
+      sources: {
+        notice: 'https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283564',
+        noticeFile: 'https://www.law.go.kr/flDownload.do?flSeq=167847381',
+        committee: 'https://www.minimumwage.go.kr/customer/notice/view.do?bultnId=4774',
+        moel: 'https://moel.go.kr/news/cardinfo/view.do?bbs_seq=20260800283',
+        laborStandards55: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95/%EC%A0%9C55%EC%A1%B0'
+      }
+    },
+    basicPension: {
+      year: 2027,
+      baseAmount: 349700,
+      janMarMonths: 3,
+      aprMonths: 9,
+      coupleCutJanMar: 0.20,
+      coupleCutFromApr: 0.10,
+      tiers: {
+        t1: { label: '하위 30% 이하', aprAmount: 380000, status: '개정안·정부안 기준(본회의 전)' },
+        t2: { label: '30% 초과~45% 이하', aprAmount: 358790, status: '예산안 기준 예상액(물가 2.6% 가정, 본회의 전)' },
+        t3: { label: '45% 초과~70% 이하', aprAmount: 349700, status: '개정안 문구상 동결(본회의 전)' }
+      },
+      retro: { perMonth: 9090, months: 3, perPerson: 27270, targetLabel: '소득 하위 45% 이하', status: '예산 1,010억 원 반영 · 지급 시기·방법·부부 감액 여부 미공표' },
+      annual2026: { single: 4196400, couple: 6714240 },
+      criteria2026: { single: 2470000, couple: 3952000 },
+      criteria2027Deadline: '2026-12-31',
+      sources: {
+        bill: 'https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8AD472FE553F45389AF8159694651C',
+        budget: 'https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1491761',
+        portal: 'https://basicpension.mohw.go.kr/'
+      }
+    }
+  };
+  root.KKP_DATA = KKP_DATA;
+
+  /* 2027년 최저임금 계산 (KP.calcMinimumWage)
+     - 중간 계산값(월평균 기준시간)은 반올림하지 않고 유지하고 최종 금액만 원 단위로 반올림한다.
+     - 주 40시간은 고시 월 환산 기준시간 209시간, 그 밖의 시간은 (주 소정+주휴)×365÷7÷12. */
+  var MW = KKP_DATA.minimumWage;
+  /* 2026.2.27. 개정 근로소득 간이세액표 별표 2 · 월급여액(천원):공제대상가족 1~11명 세액(뒤쪽 0은 생략) */
+  var MW_TAX_RAW = '1060:1040;1065:1110;1070:1180;1075:1250;1080:1320;1085:1390;1090:1460;1095:1530;1100:1600;1105:1670;1110:1740;1115:1810;1120:1880;1125:1950;1130:2020;1135:2090;1140:2160;1145:2230;1150:2300;1155:2370;1160:2440;1165:2500;1170:2570;1175:2640;1180:2710;1185:2780;1190:2850;1195:2920;1200:2990;1205:3060;1210:3130;1215:3200;1220:3270;1225:3340;1230:3410;1235:3480;1240:3550;1245:3620;1250:3700;1255:3810;1260:3910;1265:4010;1270:4120;1275:4220;1280:4320;1285:4430;1290:4530;1295:4630;1300:4740;1305:4840;1310:4940;1315:5050;1320:5150;1325:5250;1330:5360;1335:5460;1340:5560,1060;1345:5670,1170;1350:5770,1270;1355:5870,1370;1360:5980,1480;1365:6080,1580;1370:6180,1680;1375:6290,1790;1380:6390,1890;1385:6490,1990;1390:6600,2100;1395:6700,2200;1400:6800,2300;1405:6910,2410;1410:7010,2510;1415:7110,2610;1420:7210,2710;1425:7320,2820;1430:7420,2920;1435:7520,3020;1440:7630,3130;1445:7730,3230;1450:7830,3330;1455:7940,3440;1460:8040,3540;1465:8140,3640;1470:8250,3750;1475:8350,3850;1480:8450,3950;1485:8560,4060;1490:8660,4160;1495:8760,4260;1500:8920,4420;1510:9120,4620;1520:9330,4830;1530:9540,5040;1540:9740,5240;1550:9950,5450;1560:10160,5660;1570:10360,5860;1580:10570,6070;1590:10780,6280;1600:10980,6480;1610:11190,6690;1620:11400,6900;1630:11600,7100;1640:11810,7310;1650:12020,7520;1660:12220,7720;1670:12430,7930;1680:12640,8140;1690:12840,8340;1700:13050,8550;1710:13260,8760;1720:13460,8960,1040;1730:13670,9170,1240;1740:13880,9380,1440;1750:14080,9580,1640;1760:14290,9790,1830;1770:14500,10000,2030;1780:14700,10200,2230;1790:14910,10410,2430;1800:15110,10610,2630;1810:15320,10820,2830;1820:15530,11030,3020;1830:15730,11230,3220;1840:15940,11440,3420;1850:16150,11650,3620;1860:16350,11850,3820;1870:16560,12060,4020;1880:16770,12270,4220;1890:16970,12470,4410,1040;1900:17180,12680,4610,1240;1910:17390,12890,4810,1440;1920:17590,13090,5010,1630;1930:17800,13300,5210,1830;1940:18010,13510,5410,2030;1950:18210,13710,5600,2230;1960:18420,13920,5800,2430;1970:18630,14130,6000,2630;1980:18880,14330,6200,2820;1990:19200,14540,6400,3020;2000:19520,14750,6600,3220;2010:19850,14950,6800,3420;2020:20170,15160,6990,3620;2030:20490,15370,7190,3820;2040:20810,15570,7390,4020;2050:21130,15780,7590,4210;2060:21450,15990,7790,4410,1040;2070:21770,16190,7990,4610,1240;2080:22090,16400,8180,4810,1430;2090:22420,16600,8380,5010,1630;2100:22740,16810,8580,5210,1830;2110:23060,17020,8780,5400,2030;2120:23380,17220,8980,5600,2230;2130:23700,17430,9180,5800,2430;2140:24020,17640,9380,6000,2630;2150:24340,17840,9570,6200,2820;2160:24660,18050,9770,6400,3020;2170:24990,18260,9970,6600,3220;2180:25310,18460,10170,6790,3420;2190:25630,18670,10370,6990,3620;2200:25950,18950,10570,7190,3820;2210:26270,19270,10760,7390,4010;2220:26590,19590,10960,7590,4210;2230:26910,19910,11160,7790,4410,1040;2240:27240,20240,11360,7980,4610,1230;2250:27560,20560,11560,8180,4810,1430;2260:27880,20880,11760,8380,5010,1630;2270:28200,21200,11960,8580,5210,1830;2280:28520,21520,12150,8780,5400,2030;2290:28840,21840,12350,8980,5600,2230;2300:29160,22160,12550,9180,5800,2430';
+  var MW_TAX_TABLE = null;
+  function mwTaxTable() {
+    if (!MW_TAX_TABLE) {
+      MW_TAX_TABLE = MW_TAX_RAW.split(';').map(function (row) {
+        var p = row.split(':');
+        var vals = p[1].split(',').map(Number);
+        while (vals.length < 11) vals.push(0);
+        return [Number(p[0]) * 1000, vals];
+      });
+    }
+    return MW_TAX_TABLE;
+  }
+  function mwIncomeTax(taxable, family) {
+    var t = mwTaxTable(), lo = 0, hi = t.length - 1, ans = 0;
+    var idx = Math.max(0, Math.min(10, (family || 1) - 1));
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (t[mid][0] <= taxable) { ans = t[mid][1][idx] || 0; lo = mid + 1; } else hi = mid - 1;
+    }
+    return ans;
+  }
+  function mwMonthlyHours(weekly, holidayEligible) {
+    if (weekly >= 40 && holidayEligible) return MW.monthlyHoursFull;
+    var holiday = (holidayEligible && weekly >= MW.weeklyHolidayMinHours) ? weekly / MW.weeklyHolidayFullHours * MW.holidayHoursPerWeek : 0;
+    return (weekly + holiday) * MW.monthWeeksFactor;
+  }
+  function calcMinimumWage(hours, opts) {
+    opts = opts || {};
+    if (opts === true) opts = { meal: 'included' };
+    var weekly = Math.round(clampNum(hours, 5, 40, 20));
+    var rate = opts.rate == null ? MW.hourly : clampNum(opts.rate, 0, 100000, MW.hourly);
+    var mealMode = opts.meal === true ? 'included' : (opts.meal || 'none');
+    if (mealMode !== 'included' && mealMode !== 'separate') mealMode = 'none';
+    var mealAmt = mealMode === 'none' ? 0 : MW.mealTaxFreeLimit;
+    var other = clampNum(opts.other == null ? 0 : opts.other, 0, 1000000, 0);
+    var holidayMet = opts.holidayMet !== false;
+    var family = Math.round(clampNum(opts.family == null ? 1 : opts.family, 1, 11, 1));
+    var kids = Math.round(clampNum(opts.kids == null ? 0 : opts.kids, 0, 5, 0));
+    var ratio = opts.ratio === 80 ? 80 : (opts.ratio === 120 ? 120 : 100);
+    var holidayEligible = weekly >= MW.weeklyHolidayMinHours && holidayMet;
+    var holidayH = holidayEligible ? Math.round(weekly / MW.weeklyHolidayFullHours * MW.holidayHoursPerWeek * 10) / 10 : 0;
+    var holidayPay = Math.round(holidayH * rate);
+    var weeklyPay = Math.round(weekly * rate) + holidayPay;
+    var monthH = mwMonthlyHours(weekly, holidayEligible);
+    var monthHr = Math.round(monthH * 100) / 100;
+    var gross = Math.round(monthH * rate);
+    var gross26 = Math.round(monthH * MW.prevHourly);
+    var contractH = Math.round(weekly * MW.monthWeeksFactor * 100) / 100;
+    var taxableGross = gross + (mealMode === 'separate' ? mealAmt : 0);
+    var taxable = Math.max(0, gross - (mealMode === 'included' ? mealAmt : 0) - other);
+    var autoPen = contractH >= 60, autoHealth = contractH >= 60, autoEmp = weekly >= MW.weeklyHolidayMinHours;
+    var insSel = opts.ins || {};
+    var penOn = insSel.pen == null ? autoPen : !!insSel.pen;
+    var healthOn = insSel.health == null ? autoHealth : !!insSel.health;
+    var empOn = insSel.emp == null ? autoEmp : !!insSel.emp;
+    var pbase = Math.min(Math.max(taxable, MW.pensionBaseFloor), MW.pensionBaseCap);
+    var pension = penOn ? Math.floor(pbase / 1000) * Math.round(MW.rates2027.pension.employee * 1000) : 0;
+    var health = healthOn ? floor10(taxable * MW.rates2027.health.employee) : 0;
+    var ltc = healthOn ? floor10(health * MW.rates2027.ltc.healthRatio) : 0;
+    var emp = empOn ? floor10(taxable * MW.rates2027.employment.employee) : 0;
+    var ins = pension + health + ltc + emp;
+    var tableTax = mwIncomeTax(taxable, family);
+    var cd = MW.childDeduction;
+    var childDed = kids <= 0 ? 0 : (kids === 1 ? cd.one : (kids === 2 ? cd.two : cd.two + (kids - 2) * cd.extra));
+    var incomeTax = Math.round(Math.max(0, tableTax - childDed) * ratio / 100);
+    var localTax = Math.round(incomeTax * 0.1 / 10) * 10;
+    var tax = incomeTax + localTax;
+    var net = taxableGross - ins - tax;
+    var gross15 = Math.round(mwMonthlyHours(15, true) * rate);
+    var grossWithHoliday = holidayEligible ? gross : Math.round(mwMonthlyHours(weekly, true) * rate);
+    return {
+      hours: weekly, rate: rate, belowMin: rate < MW.hourly,
+      holidayMet: holidayMet, holidayEligible: holidayEligible,
+      holidayH: holidayH, holidayPay: holidayPay, weeklyPay: weeklyPay,
+      monthH: monthH, monthHr: monthHr, gross: gross, gross26: gross26, diff26: gross - gross26,
+      annualGross: gross * 12, annualGross26: gross26 * 12, annualDiff26: (gross - gross26) * 12,
+      annualNet: net * 12,
+      mealMode: mealMode, mealAmt: mealAmt, other: other, taxableGross: taxableGross, taxable: taxable,
+      contractH: contractH,
+      penOn: penOn, healthOn: healthOn, empOn: empOn, autoPen: autoPen, autoHealth: autoHealth, autoEmp: autoEmp,
+      pension: pension, health: health, ltc: ltc, emp: emp, ins: ins,
+      tableTax: tableTax, childDed: childDed, incomeTax: incomeTax, localTax: localTax, tax: tax, net: net,
+      ratio: ratio, family: family, kids: kids,
+      gross15: gross15, diff15: gross15 - gross, grossWithHoliday: grossWithHoliday,
+      holidayGap: Math.max(0, grossWithHoliday - gross)
+    };
+  }
+  function minWageVerdict(r) {
+    if (r.hours < 15) {
+      return '주 ' + r.hours + '시간이면 주휴수당이 없어요. 주휴수당은 4주 평균 주 소정근로시간이 15시간 이상일 때 생겨요. 같은 시급으로 주 15시간을 채우면 월평균 예상 환산액이 ' + comma(r.gross15) + '원이라 지금(' + comma(r.gross) + '원)보다 월 ' + comma(r.diff15) + '원 늘어요.';
+    }
+    if (!r.holidayEligible) {
+      return '주휴수당 요건을 못 채운 경우로 계산했어요. 주휴 ' + (r.hours / 5) + '시간(주휴수당 ' + comma(Math.round(r.hours / 5 * r.rate)) + '원)이 붙으면 월평균 예상 환산액이 ' + comma(r.grossWithHoliday) + '원으로 지금(' + comma(r.gross) + '원)보다 월 ' + comma(r.holidayGap) + '원 늘어요.';
+    }
+    var head = '주 ' + r.hours + '시간이면 주휴 ' + r.holidayH + '시간(주휴수당 ' + comma(r.holidayPay) + '원)이 붙어 2027년 월평균 예상 환산액이 ' + comma(r.gross) + '원이에요.';
+    var mid = '4대보험·소득세를 빼면 예상 실수령액은 월 ' + comma(r.net) + '원이에요.';
+    var tail = ' 2026년 같은 조건(' + comma(r.gross26) + '원)보다 세전 월 ' + comma(r.diff26) + '원, 연 ' + comma(r.annualDiff26) + '원 늘어요.';
+    if (r.belowMin) tail += ' 입력한 시급 ' + comma(r.rate) + '원은 2027년 최저임금 10,700원보다 낮아요.';
+    return head + ' ' + mid + tail;
+  }
+  function minWageTip(r) {
+    var tips = [];
+    if (r.belowMin) tips.push('2027년 최저임금은 시간급 10,700원(고용노동부고시 제2026-60호)이에요. 입력한 시급이 이보다 낮으면 최저임금 위반이에요.');
+    if (r.hours < 15) {
+      if (r.penOn && r.healthOn) {
+        tips.push('주 15시간 미만이면 주휴수당이 없고 고용보험도 원칙적으로 빠져요. 같은 사업장에서 3개월 이상 계속 일하면 고용보험이 적용될 수 있어요. 월 소정근로시간 ' + r.contractH + '시간은 국민연금·건강보험 가입 기준(월 60시간)을 넘어요.');
+      } else {
+        tips.push('주 15시간 미만이면 주휴수당이 없고 고용보험도 원칙적으로 빠져요. 월 소정근로시간이 ' + r.contractH + '시간이라 국민연금·건강보험 가입 제외 기준(월 60시간)에 걸려요. 3개월 이상 계속 근로 등 예외가 있으니 사업장에 확인하세요.');
+      }
+    }
+    if (r.hours >= 15 && !r.holidayMet) tips.push('주휴수당은 4주 평균 주 소정근로시간 15시간 이상이면서 소정근로일을 개근해야 생겨요. 지각·조퇴는 결근으로 보지 않아요.');
+    if (r.mealMode === 'included') tips.push('식대 비과세 20만 원은 월급여 안에 들어 있다고 보고 과세 대상 월급여에서 뺐어요. 최저임금 위반 여부를 볼 때는 매월 정기적으로 받는 현금 식대도 세전 임금에 넣어 비교해요.');
+    else if (r.mealMode === 'separate') tips.push('식대 비과세 20만 원은 월급여와 따로 받는다고 보고, 세전 수령액에는 더하되 소득세·4대보험에서는 뺐어요. 최저임금 위반 여부를 볼 때는 이 식대도 세전 임금에 넣어 비교해요.');
+    if (r.other > 0) tips.push('기타 비과세 ' + comma(r.other) + '원은 과세 대상 월급여에서 뺐어요. 비과세 요건에 맞는 항목인지 급여명세서로 확인하세요.');
+    if (r.kids > 0) tips.push('8~20세 자녀 ' + r.kids + '명은 간이세액표 세액에서 자녀 수별 금액(1명 20,830원, 2명 45,830원, 3명 이상은 45,830원+2명 초과 1명당 33,330원)을 뺐어요.');
+    if (r.ratio !== 100) tips.push('원천징수 비율 ' + r.ratio + '%는 근로소득 간이세액표 세액에 곱한 비율이에요. 80%·120%는 회사가 신청해 적용하는 비율이고, 연말정산에서 실제 세금과 정산돼요.');
+    tips.push('장기요양 0.9994%(건강보험료의 13.90%)는 2026.12.22. 국무회의 의결값이라 공포 확인이 필요하고, 고용보험 0.9%는 현행 기준이에요. 실업급여 2.0% 개정안이 공포되면 근로자 부담이 0.1%포인트 늘어요. 소득세는 2026.2.27. 개정 근로소득 간이세액표(2027년 표 공표 전) 기준이라 실제 급여명세서와 차이가 날 수 있어요.');
+    return tips.join(' ');
+  }
+
+  /* 2027년 기초연금 계산 (KP.calcBasicPension) */
+  var BP = KKP_DATA.basicPension;
+  function calcBasicPension(house, tier) {
+    var couple = house === 'couple';
+    if (tier !== 't1' && tier !== 't2' && tier !== 't3') tier = 'unknown';
+    var unknown = tier === 'unknown';
+    var base = BP.baseAmount;
+    var janEach = couple ? Math.round(base * (1 - BP.coupleCutJanMar)) : base;
+    var janTotal = couple ? janEach * 2 : janEach;
+    var jan3 = janTotal * BP.janMarMonths;
+    var aprUnit = unknown ? 0 : BP.tiers[tier].aprAmount;
+    var cut = (unknown || tier === 't3') ? BP.coupleCutJanMar : BP.coupleCutFromApr;
+    var aprEach = unknown ? 0 : (couple ? Math.round(aprUnit * (1 - cut) / 10) * 10 : aprUnit);
+    var aprTotal = unknown ? 0 : (couple ? aprEach * 2 : aprEach);
+    var monthlyUp = unknown ? 0 : aprTotal - janTotal;
+    var annual = unknown ? 0 : jan3 + aprTotal * BP.aprMonths;
+    var annual2026 = couple ? BP.annual2026.couple : BP.annual2026.single;
+    var annualUp = unknown ? 0 : annual - annual2026;
+    var maxAprEach = Math.round(BP.tiers.t1.aprAmount * (1 - BP.coupleCutFromApr) / 10) * 10;
+    var maxAprTotal = couple ? maxAprEach * 2 : BP.tiers.t1.aprAmount;
+    var annualMin = unknown ? janTotal * 12 : 0;
+    var annualMax = unknown ? jan3 + maxAprTotal * BP.aprMonths : 0;
+    var annualUpMax = unknown ? annualMax - annual2026 : 0;
+    var monthlyUpMax = unknown ? maxAprTotal - janTotal : 0;
+    var apr9Min = unknown ? janTotal * BP.aprMonths : 0;
+    var apr9Max = unknown ? maxAprTotal * BP.aprMonths : 0;
+    var retroEach = (tier === 't1' || tier === 't2') ? BP.retro.perPerson : 0;
+    var retroTotal = couple ? retroEach * 2 : retroEach;
+    var retroMax = couple ? BP.retro.perPerson * 2 : BP.retro.perPerson;
+    return {
+      couple: couple, tier: tier, unknown: unknown, cut: cut,
+      janEach: janEach, janTotal: janTotal, jan3: jan3,
+      aprUnit: aprUnit, aprEach: aprEach, aprTotal: aprTotal, apr9: unknown ? 0 : aprTotal * BP.aprMonths,
+      monthlyUp: monthlyUp, monthlyUpMax: monthlyUpMax,
+      annual: annual, annual2026: annual2026, annualUp: annualUp,
+      annualMin: annualMin, annualMax: annualMax, annualUpMax: annualUpMax,
+      apr9Min: apr9Min, apr9Max: apr9Max,
+      retroEach: retroEach, retroTotal: retroTotal, retroMax: retroMax,
+      maxAprTotal: maxAprTotal, maxAprEach: maxAprEach
+    };
+  }
+  function basicPensionVerdict(r) {
+    if (r.unknown) {
+      return '1~3월은 구간과 상관없이 ' + (r.couple ? '부부 합계 ' + comma(r.janTotal) + '원' : '월 최대 ' + comma(r.janTotal) + '원') + '이에요. 4월부터는 소득인정액 구간에 따라 ' + (r.couple ? '부부 합계 559,520~684,000원' : '월 349,700~380,000원') + '으로 갈리고, 2027년 연간 예상은 ' + comma(r.annualMin) + '~' + comma(r.annualMax) + '원이에요. 2027년 선정기준액이 고시(법정 기한 2026-12-31)되면 복지로 모의계산으로 내 구간을 확인해 보세요.';
+    }
+    if (r.tier === 't1') {
+      if (r.couple) {
+        return '하위 30% 이하 부부는 1~3월 합계 ' + comma(r.janTotal) + '원이에요. 4월부터는 각 ' + comma(r.aprEach) + '원(10% 감액)으로 합계 ' + comma(r.aprTotal) + '원, 월 ' + comma(r.monthlyUp) + '원 늘어 연간 예상은 ' + comma(r.annual) + '원(2026년보다 +' + comma(r.annualUp) + '원)이에요. 단, 기초연금법 개정안이 본회의를 통과해야 적용돼요. 1~3월 물가분 소급은 1인당 27,270원이에요.';
+      }
+      return '하위 30% 이하면 1~3월 월 ' + comma(BP.baseAmount) + '원, 4월부터는 월 ' + comma(r.aprUnit) + '원(인상안 기준)으로 월 ' + comma(r.monthlyUp) + '원 늘어요. 2027년 연간 예상은 ' + comma(r.annual) + '원으로 2026년(' + comma(r.annual2026) + '원)보다 +' + comma(r.annualUp) + '원이에요. 단, 기초연금법 개정안이 본회의를 통과해야 적용돼요. 1~3월 물가분 27,270원은 따로 소급 예정이에요.';
+    }
+    if (r.tier === 't2') {
+      if (r.couple) {
+        return '30% 초과~45% 부부는 4월부터 1인당 예산안 기준 예상액 약 ' + comma(r.aprUnit) + '원에서 10%만 감액돼 각 ' + comma(r.aprEach) + '원, 합계 약 ' + comma(r.aprTotal) + '원이에요. 1~3월 ' + comma(r.janTotal) + '원보다 월 ' + comma(r.monthlyUp) + '원 늘어 연간 ' + comma(r.annual) + '원(+' + comma(r.annualUp) + '원)이에요. 이 금액도 개정안 통과와 고시가 전제예요.';
+      }
+      return '30% 초과~45% 구간은 4월부터 물가 연동액(예산안 기준 예상 ' + comma(r.aprUnit) + '원, 약 359,000원)으로 지금보다 월 ' + comma(r.monthlyUp) + '원 늘어 연간 ' + comma(r.annual) + '원(+' + comma(r.annualUp) + '원)이에요. 이 금액도 개정안 통과와 고시가 전제예요.';
+    }
+    return '45% 초과~70% 구간은 4월 이후에도 ' + comma(BP.baseAmount) + '원으로 동결이에요. 연간 ' + comma(r.annual) + '원으로 2026년과 같고, 물가 인상분 소급(27,270원) 대상도 아니에요.' + (r.couple ? ' 부부 합계 ' + comma(r.janTotal) + '원(각 20% 감액)도 그대로예요.' : '');
+  }
+  function basicPensionTip(r) {
+    var tips = [];
+    tips.push('2027년 선정기준액(소득인정액 경계값)과 구간 경계는 아직 고시 전이에요. 법정 기한은 2026년 12월 31일이고, 2026년 값은 단독 247만 원·부부 395만 2,000원이었어요.');
+    if (r.unknown) {
+      tips.push('구간은 노인 소득 순위 30%·45% 기준이에요. 소득인정액은 소득과 재산을 월 소득으로 환산해 합친 금액이라 복지로 모의계산으로 확인하는 게 정확해요.');
+    } else {
+      tips.push('이 금액은 감액 전 최대치예요. 국민연금 급여액이 기준연금액의 150%를 넘으면 국민연금 연계 감액이, 소득인정액과 기초연금을 더한 금액이 선정기준액을 넘으면 소득역전방지 감액이 적용될 수 있어요.');
+    }
+    if (r.couple && r.tier !== 't3' && !r.unknown) tips.push('부부 감액을 10%로 낮추는 것도 개정안에 담긴 내용이라 본회의 표결 전이에요.');
+    if (r.tier !== 't3' || r.unknown) tips.push('소급분은 1인당 27,270원(월 9,090원×3개월)이고, 부부 54,540원은 감액 전 단순 합산액이에요. 지급 시기·방법과 부부 감액 적용 여부는 아직 공표되지 않았어요.');
+    return tips.join(' ');
+  }
+
   var API = {
     calcOnnuri: calcOnnuri, onnuriVerdict: onnuriVerdict,
     calcMarriage: calcMarriage, marriageVerdict: marriageVerdict, marriageTip: marriageTip,
     calcPension: calcPension, pensionVerdict: pensionVerdict, pensionTip: pensionTip,
     calcFreelancer: calcFreelancer, freelancerVerdict: freelancerVerdict, freelancerTip: freelancerTip,
     calcSalary2027: calcSalary2027, salaryVerdict: salaryVerdict, salaryTip: salaryTip,
-    formatWon: formatWon, ONNURI_PLACES: ONNURI_PLACES, FREELANCER_JOBS: FREELANCER_JOBS
+    calcMinimumWage: calcMinimumWage, minWageVerdict: minWageVerdict, minWageTip: minWageTip,
+    calcBasicPension: calcBasicPension, basicPensionVerdict: basicPensionVerdict, basicPensionTip: basicPensionTip,
+    formatWon: formatWon, ONNURI_PLACES: ONNURI_PLACES, FREELANCER_JOBS: FREELANCER_JOBS,
+    KKP_DATA: KKP_DATA
   };
   root.KP = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
@@ -764,6 +1034,303 @@
       });
     });
     renderSalary('init');
+  }
+
+
+  /* ---------- 계산기 6: 2027년 최저임금 주휴수당·실수령액 ---------- */
+  var mwHours = $('mw-hours'), mwHoursNum = $('mw-hours-num');
+  var mwRateNum = $('mw-rate-num'), mwDaysNum = $('mw-days-num'), mwOther = $('mw-other');
+  var mwFamily = $('mw-family'), mwKids = $('mw-kids');
+  var mwResult = $('mw-result'), mwVerdict = $('mw-verdict'), mwTip = $('mw-tip');
+  var mwMeals = $all('input[name="mw-meal"]');
+  var mwRatios = $all('input[name="mw-ratio"]');
+  var mwDaysHoliday = $all('input[name="mw-holiday"]');
+  var mwPen = $('mw-ins-pen'), mwHealth = $('mw-ins-health'), mwEmp = $('mw-ins-emp');
+  var mwAutoBtn = $('mw-auto');
+  var mwInsTouched = false;
+
+  function checkedValue(list, fallback) {
+    for (var i = 0; i < list.length; i++) if (list[i].checked) return list[i].value;
+    return fallback;
+  }
+  function numVal(el, fallback) {
+    if (!el) return fallback;
+    var v = Number(el.value);
+    return isFinite(v) && el.value !== '' ? v : fallback;
+  }
+  function currentMwMeal() { return checkedValue(mwMeals, 'none'); }
+  function currentMwRatio() { return Number(checkedValue(mwRatios, '100')); }
+  function currentMwHolidayMet() { return checkedValue(mwDaysHoliday, 'met') === 'met'; }
+
+  function renderMinWage(source) {
+    var raw = source === 'range' ? Number(mwHours.value) : Number(mwHoursNum.value);
+    if (!isFinite(raw)) raw = 20;
+    var hours = Math.round(clampNum(raw, 5, 40, 20));
+    if (source === 'range') mwHoursNum.value = hours;
+    else {
+      mwHours.value = hours;
+      if (raw !== hours) mwHoursNum.value = hours;
+    }
+    var auto = calcMinimumWage(hours, {});
+    if (!mwInsTouched) {
+      if (mwPen) mwPen.checked = auto.autoPen;
+      if (mwHealth) mwHealth.checked = auto.autoHealth;
+      if (mwEmp) mwEmp.checked = auto.autoEmp;
+    }
+    var opts = {
+      rate: numVal(mwRateNum, MW.hourly),
+      meal: currentMwMeal(),
+      other: numVal(mwOther, 0),
+      holidayMet: currentMwHolidayMet(),
+      family: numVal(mwFamily, 1),
+      kids: numVal(mwKids, 0),
+      ratio: currentMwRatio(),
+      ins: { pen: mwPen ? mwPen.checked : auto.autoPen, health: mwHealth ? mwHealth.checked : auto.autoHealth, emp: mwEmp ? mwEmp.checked : auto.autoEmp }
+    };
+    if (mwDaysNum && numVal(mwDaysNum, 5) > hours) mwDaysNum.value = Math.max(1, Math.min(7, hours));
+    var r = calcMinimumWage(hours, opts);
+
+    mwResult.innerHTML =
+      '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">주휴수당·주급</span><span class="pill ' + (r.holidayH > 0 ? 'purple' : 'orange') + '">' + (r.holidayH > 0 ? '주휴 ' + r.holidayH + '시간' : (r.hours < 15 ? '주휴 없음' : '주휴 미충족')) + '</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>주 소정근로시간</dt><dd>' + r.hours + '시간</dd></div>' +
+          '<div><dt>주휴시간</dt><dd>' + (r.holidayH > 0 ? r.holidayH + '시간' : '없음') + '</dd></div>' +
+          '<div><dt>주휴수당</dt><dd>' + comma(r.holidayPay) + '원</dd></div>' +
+          '<div class="total"><dt>주급 합계(주휴 포함)</dt><dd>' + comma(r.weeklyPay) + '원</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">시급 ' + comma(r.rate) + '원 기준 · 4주 평균 주 15시간 이상 + 소정근로일 개근이면 주휴수당이 생겨요</p>' +
+      '</div>' +
+      '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">월평균 예상 환산액(세전)</span><span class="pill blue">2027년 시급 ' + comma(r.rate) + '원</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>월평균 기준시간</dt><dd>' + r.monthHr + '시간</dd></div>' +
+          '<div class="total"><dt>2027년 월평균 예상 환산액</dt><dd>' + comma(r.gross) + '원</dd></div>' +
+          '<div><dt>2026년 같은 조건</dt><dd>' + comma(r.gross26) + '원</dd></div>' +
+          '<div class="benefit"><dt>2026년보다</dt><dd>+' + comma(r.diff26) + '원<small>연 +' + comma(r.annualDiff26) + '원</small></dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">' + (r.hours >= 40 && r.holidayEligible ? '주 40시간은 고시 월 환산 기준시간 209시간' : '(주 소정+주휴) × 365 ÷ 7 ÷ 12 · 중간 반올림 없이 원 단위만 반올림한 예상액') + (r.mealMode === 'included' ? ' · 과세 대상 월급여 ' + comma(r.taxable) + '원' : '') + '</p>' +
+      '</div>' +
+      '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">4대보험 공제(월)</span><span class="pill orange">근로자 부담</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>국민연금 5.0%</dt><dd>' + (r.penOn ? comma(r.pension) + '원' : '0원<small>미가입 선택</small>') + '</dd></div>' +
+          '<div><dt>건강보험 3.595%</dt><dd>' + (r.healthOn ? comma(r.health) + '원' : '0원<small>미가입 선택</small>') + '</dd></div>' +
+          '<div><dt>장기요양(건보료의 13.90%)</dt><dd>' + (r.healthOn ? comma(r.ltc) + '원' : '0원<small>미가입 선택</small>') + '</dd></div>' +
+          '<div><dt>고용보험 0.9%</dt><dd>' + (r.empOn ? comma(r.emp) + '원' : '0원<small>미가입 선택</small>') + '</dd></div>' +
+          '<div class="total"><dt>4대보험 합계</dt><dd>' + comma(r.ins) + '원</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">' + (r.mealMode === 'none' && r.other <= 0 ? '월급여 ' + comma(r.taxable) + '원 기준' : '비과세를 뺀 과세 대상 월급여 ' + comma(r.taxable) + '원 기준') + ' · 산재보험은 사업주 부담이라 빠져요</p>' +
+      '</div>' +
+      '<div class="res-card pick">' +
+        '<div class="res-top"><span class="res-when">예상 실수령액(월)</span><span class="pill purple">참고치</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>세전 월급여</dt><dd>' + comma(r.taxableGross) + '원</dd></div>' +
+          '<div><dt>4대보험</dt><dd>' + (r.ins > 0 ? '-' + comma(r.ins) + '원' : '0원') + '</dd></div>' +
+          '<div><dt>소득세·지방소득세(' + r.ratio + '%)</dt><dd>' + (r.tax > 0 ? '-' + comma(r.tax) + '원' : '0원') + '</dd></div>' +
+          '<div class="total benefit"><dt>예상 실수령액</dt><dd>' + comma(r.net) + '원</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">공제대상가족 ' + r.family + '명' + (r.kids > 0 ? '(8~20세 자녀 ' + r.kids + '명)' : '') + ' · 2026년 개정 간이세액표 기준(2027년 표 공표 전) · 실제와 차이가 날 수 있어요</p>' +
+      '</div>' +
+      '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">연간 예상 급여(12개월)</span><span class="pill">세전·세후</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>연간 세전 급여</dt><dd>' + comma(r.annualGross) + '원</dd></div>' +
+          '<div><dt>연간 예상 실수령액</dt><dd>' + comma(r.annualNet) + '원</dd></div>' +
+          '<div><dt>2026년 같은 조건(세전)</dt><dd>' + comma(r.annualGross26) + '원</dd></div>' +
+          '<div class="benefit"><dt>2026년 대비 증가액</dt><dd>월 +' + comma(r.diff26) + '원<small>연 +' + comma(r.annualDiff26) + '원</small></dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">주휴수당·비과세 식대를 매월 같게 받는다고 보고 12개월로 환산한 예상액이에요</p>' +
+      '</div>';
+
+    var badge = r.hours < 15 ? '주휴수당 없음' : (!r.holidayEligible ? '주휴 미충족' : '월 실수령 ' + comma(r.net) + '원');
+    mwVerdict.innerHTML = '<span class="verdict-badge' + (r.hours >= 15 && r.holidayEligible ? ' blue' : '') + '">' + badge + '</span><span>' + minWageVerdict(r) + '</span>';
+
+    var tip = minWageTip(r);
+    mwTip.hidden = !tip;
+    mwTip.textContent = tip;
+  }
+
+  if (mwHours && mwHoursNum && mwResult && mwVerdict && mwTip) {
+    mwHours.addEventListener('input', function () { renderMinWage('range'); });
+    mwHoursNum.addEventListener('input', function () { if (mwHoursNum.value === '') return; renderMinWage('num'); });
+    mwHoursNum.addEventListener('blur', function () { if (mwHoursNum.value === '') mwHoursNum.value = mwHours.value; renderMinWage('num'); });
+    mwMeals.forEach(function (m) { m.addEventListener('change', function () { renderMinWage('meal'); }); });
+    mwRatios.forEach(function (m) { m.addEventListener('change', function () { renderMinWage('ratio'); }); });
+    mwDaysHoliday.forEach(function (m) { m.addEventListener('change', function () { renderMinWage('holiday'); }); });
+    [mwRateNum, mwDaysNum, mwOther, mwFamily, mwKids].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', function () { renderMinWage('field'); });
+      el.addEventListener('blur', function () { renderMinWage('field'); });
+    });
+    [mwPen, mwHealth, mwEmp].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('change', function () { mwInsTouched = true; renderMinWage('ins'); });
+    });
+    if (mwAutoBtn) {
+      mwAutoBtn.addEventListener('click', function () { mwInsTouched = false; renderMinWage('auto'); });
+    }
+    $all('.mw-preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        mwHoursNum.value = btn.getAttribute('data-hours');
+        renderMinWage('preset');
+      });
+    });
+    renderMinWage('init');
+  }
+
+  /* ---------- 계산기 7: 2027년 기초연금 예상 수령액 ---------- */
+  var bpHouses = $all('input[name="bp-house"]');
+  var bpTiers = $all('input[name="bp-tier"]');
+  var bpResult = $('bp-result'), bpVerdict = $('bp-verdict'), bpTip = $('bp-tip');
+
+  function currentBpHouse() {
+    for (var i = 0; i < bpHouses.length; i++) if (bpHouses[i].checked) return bpHouses[i].value;
+    return 'single';
+  }
+  function currentBpTier() {
+    for (var i = 0; i < bpTiers.length; i++) if (bpTiers[i].checked) return bpTiers[i].value;
+    return 't1';
+  }
+
+  function renderBasicPension() {
+    var r = calcBasicPension(currentBpHouse(), currentBpTier());
+    var couple = r.couple, unknown = r.unknown;
+
+    var c1 = '<div class="res-card">' +
+      '<div class="res-top"><span class="res-when">2027년 1~3월 (월)</span><span class="pill blue">예산 반영</span></div>' +
+      '<dl class="res-rows">' +
+        (couple
+          ? '<div><dt>1인당 월 최대</dt><dd>' + comma(r.janEach) + '원<small>각 20% 감액</small></dd></div>' +
+            '<div class="total"><dt>부부 합계</dt><dd>' + comma(r.janTotal) + '원</dd></div>'
+          : '<div class="total"><dt>단독 월 최대</dt><dd>' + comma(r.janTotal) + '원</dd></div>' +
+            '<div><dt>부부 합계(참고)</dt><dd>559,520원</dd></div>') +
+        '<div><dt>1~3월 합계(3개월)</dt><dd>' + comma(r.jan3) + '원</dd></div>' +
+      '</dl>' +
+      '<p class="res-foot">1월 지급일 2027년 1월 25일(월) · 구간과 상관없이 같은 금액 · 1~3월 동결은 개정안 부칙 사항이라 통과가 전제돼요</p>' +
+    '</div>';
+
+    var c2rows;
+    if (unknown) {
+      c2rows = couple
+        ? '<div class="total"><dt>부부 합계(예상)</dt><dd>559,520~684,000원</dd></div>'
+        : '<div class="total"><dt>단독 월 최대(예상)</dt><dd>349,700~380,000원</dd></div>';
+    } else if (couple) {
+      c2rows = '<div><dt>1인당 월 최대</dt><dd>' + comma(r.aprEach) + '원<small>각 ' + (r.cut === 0.2 ? '20%' : '10%') + ' 감액</small></dd></div>' +
+        '<div class="total"><dt>부부 합계</dt><dd>' + comma(r.aprTotal) + '원</dd></div>';
+    } else {
+      c2rows = '<div class="total"><dt>단독 월 최대</dt><dd>' + comma(r.aprUnit) + '원</dd></div>';
+    }
+    var c2foot = unknown ? '소득 구간에 따라 달라져요 · 의안 2224166 표결 전'
+      : (r.tier === 't1' ? '하위 30% 이하 · 인상안 기준 · 의안 2224166 표결 전'
+        : (r.tier === 't2' ? '예산안 기준 예상액(물가 2.6% 가정) · 의안 2224166 표결 전'
+          : '하위 45% 초과~70% 동결 · 의안 2224166 표결 전'));
+    var c2 = '<div class="res-card' + (unknown ? '' : ' pick') + '">' +
+      '<div class="res-top"><span class="res-when">2027년 4~12월 (월)</span><span class="pill purple">개정안 통과 시</span></div>' +
+      '<dl class="res-rows">' + c2rows + '</dl>' +
+      '<p class="res-foot">' + c2foot + '</p>' +
+    '</div>';
+
+    var c3;
+    if (unknown) {
+      c3 = '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">4월부터 월 증가액</span><span class="pill">구간 확인 필요</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>1~3월 월 수령액</dt><dd>' + comma(r.janTotal) + '원</dd></div>' +
+          '<div><dt>4~12월 월 예상</dt><dd>' + (couple ? '559,520~684,000원' : '349,700~380,000원') + '</dd></div>' +
+          '<div class="total"><dt>월 증가액(예상)</dt><dd>0~+' + comma(r.monthlyUpMax) + '원</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">구간이 정해지면 0~+' + comma(r.monthlyUpMax) + '원 사이에서 결정돼요</p>' +
+      '</div>';
+    } else {
+      c3 = '<div class="res-card' + (r.monthlyUp > 0 ? ' pick' : '') + '">' +
+        '<div class="res-top"><span class="res-when">4월부터 월 증가액</span><span class="pill ' + (r.monthlyUp > 0 ? 'purple' : 'orange') + '">' + (r.monthlyUp > 0 ? '+' + comma(r.monthlyUp) + '원' : '변동 없음') + '</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>1~3월 월 수령액</dt><dd>' + comma(r.janTotal) + '원</dd></div>' +
+          '<div><dt>4~12월 월 예상</dt><dd>' + comma(r.aprTotal) + '원</dd></div>' +
+          '<div class="total"><dt>월 증가액</dt><dd>' + (r.monthlyUp > 0 ? '+' + comma(r.monthlyUp) + '원' : '0원') + '</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">' + (r.tier === 't3' ? '45~70% 구간은 349,700원 동결' : (couple ? '부부 합계 기준' : '단독가구 기준')) + '</p>' +
+      '</div>';
+    }
+
+    var c4;
+    if (unknown) {
+      c4 = '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">2027년 연간 예상 (1~12월)</span><span class="pill">구간 확인 필요</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>1~3월(3개월)</dt><dd>' + comma(r.jan3) + '원</dd></div>' +
+          '<div><dt>4~12월(9개월)</dt><dd>' + comma(r.apr9Min) + '~' + comma(r.apr9Max) + '원</dd></div>' +
+          '<div class="total"><dt>연간 합계</dt><dd>' + comma(r.annualMin) + '~' + comma(r.annualMax) + '원</dd></div>' +
+          '<div><dt>2026년 연간</dt><dd>' + comma(r.annual2026) + '원</dd></div>' +
+          '<div><dt>전년도 대비</dt><dd>0~+' + comma(r.annualUpMax) + '원</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">소득 구간에 따라 달라져요 · 소급 27,270원과 추가 감액은 제외</p>' +
+      '</div>';
+    } else {
+      c4 = '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">2027년 연간 예상 (1~12월)</span><span class="pill">4월 개정 반영 시</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>1~3월(3개월)</dt><dd>' + comma(r.jan3) + '원</dd></div>' +
+          '<div><dt>4~12월(9개월)</dt><dd>' + comma(r.apr9) + '원</dd></div>' +
+          '<div class="total"><dt>연간 합계</dt><dd>' + comma(r.annual) + '원</dd></div>' +
+          '<div><dt>2026년 연간</dt><dd>' + comma(r.annual2026) + '원</dd></div>' +
+          '<div class="benefit"><dt>전년도 대비</dt><dd>' + (r.annualUp > 0 ? '+' + comma(r.annualUp) + '원' : '변동 없음') + '</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">개정안 통과 가정 · 소급·추가 감액 제외' + (couple ? ' · 부부 합계' : '') + '</p>' +
+      '</div>';
+    }
+
+    var c5;
+    var retroBadge = unknown ? '하위 45% 이하면' : (r.retroEach > 0 ? '하위 45% 이하' : '해당 없음');
+    if (r.retroEach > 0) {
+      c5 = '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">1~3월 소급(물가 인상분)</span><span class="pill blue">' + retroBadge + '</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>1인당 월</dt><dd>' + comma(BP.retro.perMonth) + '원</dd></div>' +
+          '<div><dt>× 3개월</dt><dd>' + comma(r.retroEach) + '원</dd></div>' +
+          '<div class="total"><dt>' + (couple ? '부부 합계' : '소급 예상액') + '</dt><dd>' + comma(r.retroTotal) + '원' + (couple ? '<small>감액 전 단순 합산액</small>' : '') + '</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">지급 시기·방법 미공표 · 부부 감액 적용 여부 미확인 · 예산 1,010억 원 편성 · 별도 지급</p>' +
+      '</div>';
+    } else if (unknown) {
+      c5 = '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">1~3월 소급(물가 인상분)</span><span class="pill orange">' + retroBadge + '</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>1인당 월</dt><dd>' + comma(BP.retro.perMonth) + '원</dd></div>' +
+          '<div><dt>× 3개월</dt><dd>' + comma(BP.retro.perPerson) + '원</dd></div>' +
+          '<div class="total"><dt>소급 예상액</dt><dd>' + (couple ? '최대 ' + comma(r.retroMax) + '원' : '최대 ' + comma(r.retroMax) + '원') + (couple ? '<small>감액 전 단순 합산액</small>' : '') + '</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">45~70% 구간은 받지 못해요 · 지급 시기·방법 미공표</p>' +
+      '</div>';
+    } else {
+      c5 = '<div class="res-card">' +
+        '<div class="res-top"><span class="res-when">1~3월 소급(물가 인상분)</span><span class="pill orange">해당 없음</span></div>' +
+        '<dl class="res-rows">' +
+          '<div><dt>소급 대상</dt><dd>45~70% 구간 제외</dd></div>' +
+          '<div class="total"><dt>소급 예상액</dt><dd>0원</dd></div>' +
+        '</dl>' +
+        '<p class="res-foot">소급은 하위 45% 이하만 1인당 27,270원</p>' +
+      '</div>';
+    }
+
+    bpResult.innerHTML = c1 + c2 + c3 + c4 + c5;
+
+    var badge;
+    if (unknown) badge = '구간 확인 필요';
+    else if (r.tier === 't3') badge = '4월부터 변동 없음';
+    else badge = couple ? '4월부터 부부 +' + comma(r.monthlyUp) + '원' : '4월부터 +' + comma(r.monthlyUp) + '원';
+    bpVerdict.innerHTML = '<span class="verdict-badge' + (unknown ? '' : ' blue') + '">' + badge + '</span><span>' + basicPensionVerdict(r) + '</span>';
+
+    var tip = basicPensionTip(r);
+    bpTip.hidden = !tip;
+    bpTip.textContent = tip;
+  }
+
+  if (bpResult && bpVerdict && bpTip) {
+    bpHouses.forEach(function (el) { el.addEventListener('change', function () { renderBasicPension(); }); });
+    bpTiers.forEach(function (el) { el.addEventListener('change', function () { renderBasicPension(); }); });
+    renderBasicPension();
   }
 
   /* ---------- 체크리스트 ---------- */
