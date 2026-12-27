@@ -34,6 +34,9 @@
 <link rel="icon" type="image/png" sizes="180x180" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/article-ui.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -152,31 +155,49 @@
   </nav>
 </header>
 <main id="main" class="wrap">
-  <article class="article">
-      <a class="back" href="/?cat=tax">← 세금·금융 목록으로</a>
-      <span class="tag tax">세금·금융</span>
-      <h1>혼인세액공제 12월 31일 마감 vs 2027년 혼인지원금 비교</h1>
-      <p class="article-byline"><span>운영 <strong>꿀픽온</strong> · 독립 민간 정보 사이트</span><span>발행 2026.12.24</span><span>최종 검증 2026.12.27</span></p>
+  <article class="article bs-article">
+      <nav class="bs-crumb" aria-label="현재 위치">
+        <a href="/">홈</a><span class="sep" aria-hidden="true">›</span><a href="/?cat=tax">세금·금융</a><span class="sep" aria-hidden="true">›</span><span class="cur" aria-current="page">혼인세액공제·혼인지원금</span>
+      </nav>
 
-      <figure class="article-thumb">
+      <header class="bs-head">
+        <h1>혼인세액공제 12월 31일 마감 vs 2027년 혼인지원금 비교</h1>
+      </header>
+
+      <figure class="article-thumb bs-thumb bs-thumb-photo">
         <img src="/images/marriage-tax-2026-thumb.webp" alt="혼인세액공제 12월 31일 마감과 부부 최대 110만 원 안내 썸네일" title="혼인세액공제 12월 31일 마감 · 부부 최대 110만 원" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
         <figcaption class="sr-only">2026년 혼인세액공제 12월 31일 접수 마감과 부부 최대 110만 원 핵심 요약</figcaption>
       </figure>
 
-      <div class="summary">
-        <strong class="title">■ 핵심 요약</strong>
-        <p>2026년 12월 31일(목)까지 혼인신고를 접수하면, 2027년 1~2월 연말정산에서 <mark>1인 50만 원, 지방세까지 55만 원</mark>이 줄어요.</p>
-        <p><mark>부부 최대 110만 원</mark>까지 돌려받는 셈이죠.</p>
-        <p>2027년 1월 1일 이후 신고분은 현금 <strong>혼인지원금</strong>(부부 100만 원)으로 넘어가요.</p>
-        <p>예산은 통과됐지만 지급 근거 법안은 아직 국회 소관위원회에 계류 중입니다.</p>
+      <nav class="bs-toc" aria-labelledby="bs-toc-title">
+        <p class="bs-toc-title" id="bs-toc-title">핵심만 빠르게 보기</p>
+        <ol class="bs-toc-list">
+          <li><a href="#deadline">12월 31일 마감</a></li>
+          <li><a href="#cap">산출세액 한도 계산</a></li>
+          <li><a href="#fund-2027">2027년 혼인지원금</a></li>
+          <li><a href="#cases">부부 유형별 비교</a></li>
+          <li><a href="#checklist">마감 전 체크 4가지</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="summary">한눈에 보는 핵심</h2>
+      <div class="bs-summary">
+        <ul>
+          <li><strong>2026년 12월 31일(목)</strong>까지 혼인신고를 접수하면 2027년 1~2월 연말정산에서 <strong>1인 50만 원(지방세 포함 55만 원)</strong>, 맞벌이 부부는 <strong>최대 110만 원</strong>이 줄어요.</li>
+          <li><strong>2027년 1월 1일 이후</strong> 신고분은 현금 <strong>혼인지원금</strong>(부부 100만 원)으로 넘어가요. 예산은 통과됐지만 지급 근거 법안(의안 2222265)은 아직 국회 계류 중이에요.</li>
+          <li>산출세액이 50만 원보다 적으면 낼 세금이 0원이 될 때까지만 줄고, 남은 금액은 이월되지 않아 그냥 사라져요.</li>
+        </ul>
       </div>
 
-      <a class="cta-top" href="/tools/marriage-calc.html">두 시기 혜택 비교하기 →</a>
+      <aside class="bs-cta" aria-label="혼인세액공제 비교 계산기">
+        <p><strong>두 시기 혜택, 내 세액으로 비교해 보세요</strong>본인과 배우자의 예상 산출세액을 넣으면 확정된 혼인세액공제와 미확정 혼인지원금을 나란히 비교해 드려요.</p>
+        <a class="bs-cta-btn" href="/tools/marriage-calc.html">두 시기 혜택 비교하기 →</a>
+      </aside>
 
+      <h2 id="deadline">12월 31일이 마지막, 연장 조항은 없었어요.</h2>
       <p>12월 마지막 주마다 구청 가족관계등록 창구가 길게 늘어서는 데는 이유가 있어요. 2026년 12월 31일을 하루 넘기면 받는 방식이 완전히 달라지거든요.</p>
       <p>올해 결혼식을 올렸거나 내년에 올릴 예정이라면, 두 날짜의 차이를 지금 짚어 두세요.</p>
 
-      <h2>12월 31일이 마지막, 연장 조항은 없었어요.</h2>
       <p>2026년 12월 2일 국회 본회의를 통과해 12월 22일 공포된 조세특례제한법 개정안에도 기한을 늘리는 조항은 없었습니다. 2027년 1월 1일부터 시행되는 개정법에서도 &ldquo;2026년 12월 31일 이전에 혼인신고를 한 경우&rdquo;라는 문구는 그대로예요.</p>
       <p>이 조항은 2024년 12월 31일에 새로 생겨서, 2024년부터 2026년까지의 혼인신고분에만 적용됐어요. 그때까지 혼인신고를 한 사람에게 한 번만, 혼인신고일이 속한 과세기간의 산출세액에서 50만 원을 빼 주는 방식이죠.</p>
       <p>낼 소득세가 50만 원 줄면 개인지방소득세도 그 10%인 5만 원이 함께 줄어요. 지방세특례제한법이 소득세 세액공제액의 10%를 개인지방소득세에서도 빼 주거든요.</p>
@@ -187,6 +208,7 @@
       <p>2026년 12월 31일은 목요일이고 관공서 정상 운영일이에요. 바로 다음 날인 2027년 1월 1일은 신정 공휴일, 2일과 3일은 주말이라 새해 첫 접수일은 1월 4일 월요일입니다.</p>
       <p>혼인신고는 가까운 시·구청이나 읍·면사무소 가족관계등록 창구에서 받아요. 신분증과 성년 증인 2명이 서명한 혼인신고서를 챙겨 가세요. 구청마다 창구 마감 시간이 다르니 방문 전에 전화로 확인해 두는 게 안전합니다.</p>
 
+      <p class="bs-table-hint" aria-hidden="true">표를 좌우로 넘겨 전체를 볼 수 있어요 →</p>
       <div class="table-wrap" role="region" aria-label="2026년 12월 31일 이전 혼인신고와 2027년 1월 1일 이후 혼인신고 비교" tabindex="0">
         <table>
           <thead>
@@ -235,19 +257,20 @@
           </tbody>
         </table>
       </div>
-      <p class="table-note">2027년 혼인지원금은 2026년 12월 27일 기준 정부안·예산 기준 금액이에요. 근거 법안(의안 2222265)이 국회 심사 중이라 확정된 금액이 아니며, 법 통과와 시행령에 따라 세부 조건이 달라질 수 있어요.</p>
+      <p class="bs-source">*출처: 2027년 혼인지원금은 2026년 12월 27일 기준 정부안·예산 기준 금액이에요. 근거 법안(의안 2222265)이 국회 심사 중이라 확정된 금액이 아니며, 법 통과와 시행령에 따라 세부 조건이 달라질 수 있어요.</p>
 
       <figure class="article-fig">
         <img src="/images/marriage-tax-2026-compare.webp" alt="2026년 12월 31일 이전 혼인신고 혼인세액공제와 2027년 1월 1일 이후 혼인지원금 하루 차이 비교 카드" title="혼인세액공제 vs 2027년 혼인지원금 접수일 하루 차이 비교" width="800" height="800" loading="lazy" decoding="async">
         <figcaption class="sr-only">혼인신고 접수일 하루 차이로 달라지는 혼인세액공제(최대 110만 원)와 2027년 혼인지원금(부부 100만 원·법안 심사 중)을 비교한 카드예요.</figcaption>
       </figure>
 
-      <h2>산출세액이 50만 원보다 적으면 그만큼만 줄어요.</h2>
+      <h2 id="cap">산출세액이 50만 원보다 적으면 그만큼만 줄어요.</h2>
       <p>혼인세액공제는 소득에서 빼는 소득공제가 아니라, 계산이 끝난 산출세액에서 직접 빼는 세액공제예요. 낼 세금이 50만 원보다 적으면 0원이 될 때까지만 줄고, 남은 금액은 그냥 사라집니다.</p>
       <p>이월공제도 안 되고, 세금을 적게 낸 배우자의 남은 몫을 다른 배우자가 합쳐 받을 수도 없어요. 배우자 소득이 없다면 그 사람 몫 50만 원은 실제로 0원인 셈이죠.</p>
 
+      <p class="bs-table-hint" aria-hidden="true">표를 좌우로 넘겨 전체를 볼 수 있어요 →</p>
       <div class="table-wrap" role="region" aria-label="산출세액별 혼인세액공제 실제 수혜액" tabindex="0">
-        <table>
+        <table class="bs-table-wide">
           <thead>
             <tr>
               <th scope="col">산출세액(세액공제 전)</th>
@@ -284,17 +307,17 @@
           </tbody>
         </table>
       </div>
-      <p class="table-note">1인 기준, 다른 세액공제·감면을 반영하기 전 산출세액으로 계산한 단순 예시예요. 다른 공제로 이미 낼 세금이 0원이면 이 공제로 줄어드는 금액도 0원이에요.</p>
+      <p class="bs-source">*출처: 1인 기준, 다른 세액공제·감면을 반영하기 전 산출세액으로 계산한 단순 예시예요. 다른 공제로 이미 낼 세금이 0원이면 이 공제로 줄어드는 금액도 0원이에요.</p>
 
       <p>국세청이 국회에 낸 2024년 귀속 신고 현황을 보면 차이가 확 드러나요. 신고 인원 21만 5,326명, 공제액 937억 7,400만 원이었습니다.</p>
       <p>1인당 평균 43만 5천 원꼴이라, 50만 원을 꽉 채우지 못한 사람이 꽤 섞여 있었어요. 같은 자료에서 총급여 3,000만 원 이하 2만 4,554명의 평균 공제액은 19만 원에 그쳤고요.</p>
 
-      <aside class="cta-mid">
-        <p>본인과 배우자의 예상 산출세액(다른 세액공제·감면 포함)을 넣으면 확정된 혼인세액공제와 미확정 혼인지원금을 나란히 비교해 드려요.</p>
-        <a class="cta-mid-btn" href="/tools/marriage-calc.html">내 세액으로 비교해 보기 →</a>
+      <aside class="bs-cta" aria-label="혼인세액공제 비교 계산기">
+        <p><strong>혼인세액공제·혼인지원금 비교 계산기</strong>본인과 배우자의 예상 산출세액(다른 세액공제·감면 포함)을 넣으면 확정된 혼인세액공제와 미확정 혼인지원금을 나란히 비교해 드려요.</p>
+        <a class="bs-cta-btn" href="/tools/marriage-calc.html">내 세액으로 비교해 보기 →</a>
       </aside>
 
-      <h2>2027년 혼인지원금, 예산은 섰지만 법은 아직</h2>
+      <h2 id="fund-2027">2027년 혼인지원금, 예산은 섰지만 법은 아직</h2>
       <p>정부가 2027년부터 세액공제를 대신해 내놓은 게 현금 혼인지원금이에요. 2026년 12월 22일 대통령 직속 인구전략위원회가 「2027년 꼭 챙겨야 할 인구정책 22선」을 발표했어요.</p>
       <p>이 자료에는 2027년 1월 1일 이후 혼인신고를 한 부부에게 100만 원(개인별 50만 원)을 준다고 적혀 있죠. 소득과 연령은 따지지 않고 생애 한 번 지급하는 게 원칙이에요.</p>
       <p>다만 사전 절차에 시간이 걸려 신청과 지급은 2027년 하반기부터 시작될 예정입니다. 재원은 2027년 예산안에 1,663억 원이 새로 편성돼 12월 2일 국회 본회의에서 의결됐어요.</p>
@@ -305,7 +328,7 @@
       <p>예산이 통과됐다는 소식만 듣고 &ldquo;내년에 신고하면 무조건 받는다&rdquo;고 기대하긴 이릅니다. 2026년 안에 혼인신고를 마친 부부는 이 지원금 대상이 아니에요.</p>
       <p>대상은 2027년 1월 1일 이후 신고분이라, 12월에 신고할지 1월로 넘길지는 이 차이를 놓고 정해야 합니다.</p>
 
-      <h2>부부 유형별로 유불리가 갈려요.</h2>
+      <h2 id="cases">부부 유형별로 유불리가 갈려요.</h2>
       <div class="example">
         <h3>맞벌이 A — 두 사람 산출세액이 각각 120만 원, 80만 원</h3>
         <p>둘 다 50만 원을 꽉 채워 공제받아요. 소득세 50만 원에 개인지방소득세 5만 원씩, 부부 합계 110만 원이 줄죠.</p>
@@ -325,8 +348,9 @@
         <p>12월 신고로 줄어드는 세금은 없어요. 1월 신고는 혼인지원금(정부안 부부 100만 원)이 계획돼 있지만, 건강가정기본법 개정안(의안 2222265)이 통과돼야 받을 수 있어요.</p>
       </div>
 
+      <p class="bs-table-hint" aria-hidden="true">표를 좌우로 넘겨 전체를 볼 수 있어요 →</p>
       <div class="table-wrap" role="region" aria-label="부부 유형별 12월 신고와 1월 신고 비교" tabindex="0">
-        <table>
+        <table class="bs-table-wide">
           <thead>
             <tr>
               <th scope="col">가정 예시</th>
@@ -363,9 +387,9 @@
           </tbody>
         </table>
       </div>
-      <p class="table-note">모두 가정 예시이고, 2027년 혼인지원금은 예산만 확정된 계획안 기준이라 근거 법안이 통과돼야 실제 지급돼요. 실제 세금은 소득과 공제에 따라 달라져요.</p>
+      <p class="bs-source">*출처: 모두 가정 예시이고, 2027년 혼인지원금은 예산만 확정된 계획안 기준이라 근거 법안이 통과돼야 실제 지급돼요. 실제 세금은 소득과 공제에 따라 달라져요.</p>
 
-      <h2>놓치기 전에 챙길 것 네 가지</h2>
+      <h2 id="checklist">놓치기 전에 챙길 것 네 가지</h2>
       <div class="action-box">
         <ol>
           <li><strong>접수는 12월 31일 창구 마감 전에:</strong> 시·구청이나 읍·면사무소 가족관계등록 창구에 신분증과 성년 증인 2명이 서명한 혼인신고서를 냅니다. 구청마다 마감 시간이 달라요.</li>
@@ -386,7 +410,7 @@
         <a href="https://www.korea.kr/common/download.do?fileId=198588154&amp;tblKey=PMN" target="_blank" rel="noopener noreferrer">성평등가족부 보도설명자료(2026.11.11.) ↗</a>
       </div>
 
-      <h2>자주 묻는 질문</h2>
+      <h2 id="faq">자주 묻는 질문</h2>
       <div class="faq">
         <p class="q">Q. 결혼식은 올해 올렸는데 혼인신고를 2027년 1월에 하면 어떻게 되나요?</p>
         <p class="a">A. 혼인세액공제는 받지 못합니다. 기준은 예식일이 아니라 혼인신고서를 낸 날이에요.</p>
@@ -409,7 +433,7 @@
         <p class="a">예산 통과와 지급 확정은 다른 얘기라 공고를 지켜봐야 해요.</p>
       </div>
 
-      <h2 class="related-head">함께 보면 도움 되는 글</h2>
+      <h2 id="related" class="related-head">함께 보면 도움 되는 글</h2>
       <div class="related-cards">
         <a class="related-card" href="/posts/child-allowance-2027.html">
           <div class="rc-thumb"><img src="/images/child-allowance-2027-thumb.webp" alt="2027년 1월 21일 시행 아동수당 자동지급과 1~20일생 신청 필수 안내 썸네일" title="아동수당 자동지급 2027년 1월 21일 시행 · 1~20일생 신청 필수" width="800" height="450" loading="lazy" decoding="async"></div>
@@ -452,5 +476,13 @@
     <p>© 2026 꿀픽온 (kkulpickon.com). 이 사이트의 내용은 공개된 자료를 바탕으로 정리한 참고 정보이며, 최종 확인은 해당 기관에 문의해 주세요.</p>
   </div>
 </footer>
+<script>
+(function(){
+  var art=document.querySelector('.bs-article'),hd=document.querySelector('.site-header');
+  if(!art||!hd)return;
+  function sync(){art.style.setProperty('--bs-header-h',Math.ceil(hd.getBoundingClientRect().height)+'px');}
+  sync();window.addEventListener('resize',sync);window.addEventListener('load',sync);
+})();
+</script>
 </body>
 </html>

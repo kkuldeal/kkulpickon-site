@@ -34,6 +34,9 @@
 <link rel="icon" type="image/png" sizes="180x180" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/article-ui.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -152,40 +155,58 @@
   </nav>
 </header>
 <main id="main" class="wrap">
-  <article class="article">
-      <a class="back" href="/?cat=life">← 생활·꿀팁 목록으로</a>
-      <span class="tag life">생활·꿀팁</span>
-      <h1>디지털 온누리 10%·7% 할인 조기종료, 2027년 5% 선할인·환급 개편</h1>
-      <p class="article-byline"><span>운영 <strong>꿀픽온</strong> · 독립 민간 정보 사이트</span><span>발행 2026.12.24</span><span>최종 검증 2026.12.27</span></p>
+  <article class="article bs-article">
+      <nav class="bs-crumb" aria-label="현재 위치">
+        <a href="/">홈</a><span class="sep" aria-hidden="true">›</span><a href="/?cat=life">생활·꿀팁</a><span class="sep" aria-hidden="true">›</span><span class="cur" aria-current="page">디지털 온누리</span>
+      </nav>
 
-      <figure class="article-thumb">
+      <header class="bs-head">
+        <h1>디지털 온누리 10%·7% 할인 조기종료, 2027년 5% 선할인·환급 개편</h1>
+      </header>
+
+      <figure class="article-thumb bs-thumb bs-thumb-photo">
         <img src="/images/onnuri-2027-thumb.webp" alt="2027년 1월 1일 개편 디지털 온누리 최대 15% 혜택(선할인 5% + 최대 10% 환급) 안내 썸네일" title="2027년 1월 1일 개편 디지털 온누리 · 최대 15% 혜택(선할인 5% + 최대 10% 환급)" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
         <figcaption class="sr-only">2027년 1월 1일 개편 디지털 온누리 최대 15% 혜택(선할인 5% + 최대 10% 환급) 핵심 요약</figcaption>
       </figure>
 
-      <div class="summary">
-        <strong class="title">■ 핵심 요약</strong>
-        <p>디지털 온누리상품권 10% 할인은 12월 14일, 7% 일반할인도 <mark>12월 24일 오후 3시</mark> 예산 소진으로 조기 종료됐어요.</p>
-        <p>지금은 액면가로만 살 수 있고, 지류 온누리상품권도 12월 28일부터 비할인 판매로 바뀌어요.</p>
-        <p>2027년 1월 1일부터는 선할인 5%에 사용처별 즉시 환급이 붙어요.</p>
-        <p>전통시장 10%(명절 최대 15%), 비수도권 골목 8%, 수도권 골목 7%로 다시 할인 판매가 시작되죠.</p>
-        <p><strong>2026년에 미리 충전한 상품권은 2027년에 써도 추가 환급 대상에서 빠져요.</strong></p>
+      <nav class="bs-toc" aria-labelledby="bs-toc-title">
+        <p class="bs-toc-title" id="bs-toc-title">핵심만 빠르게 보기</p>
+        <ol class="bs-toc-list">
+          <li><a href="#why-ended">할인 조기종료 이유</a></li>
+          <li><a href="#check-now">지금 확인할 것 3가지</a></li>
+          <li><a href="#plan-2027">2027년 선할인·환급</a></li>
+          <li><a href="#save-100">100만 원 혜택 계산</a></li>
+          <li><a href="#todo">지금 해 둘 일</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="summary">한눈에 보는 핵심</h2>
+      <div class="bs-summary">
+        <ul>
+          <li>디지털 온누리 10% 할인은 12월 14일, 7% 일반할인도 <strong>12월 24일 오후 3시</strong> 예산 소진으로 조기 종료됐어요. 지금은 액면가로만 살 수 있고, 지류 온누리상품권도 12월 28일부터 비할인 판매로 바뀌어요.</li>
+          <li>2027년 1월 1일부터는 선할인 <strong>5%</strong>에 사용처별 즉시 환급이 붙어요. 전통시장 <strong>10%</strong>(명절 최대 15%), 비수도권 골목 8%, 수도권 골목 7%예요.</li>
+          <li><strong>2026년에 미리 충전한 상품권은 2027년에 써도 추가 환급 대상에서 빠져요.</strong></li>
+        </ul>
       </div>
 
-      <a class="cta-top" href="/tools/onnuri-calc.html">지금 구매 vs 2027년 구매 비교하기 →</a>
+      <aside class="bs-cta" aria-label="온누리상품권 혜택 비교">
+        <p><strong>지금 살까, 2027년 1월에 살까</strong>금액과 주로 쓸 곳만 넣으면 지금 액면가로 살 때와 2027년 1월에 살 때의 실제 부담을 바로 비교해 드려요.</p>
+        <a class="bs-cta-btn" href="/tools/onnuri-calc.html">지금 구매 vs 2027년 구매 비교하기 →</a>
+      </aside>
 
+      <h2 id="why-ended">10% 특별할인은 왜 닷새 만에 끝났을까요?</h2>
       <p>12월 10일 밤 0시 30분에 열린 10% 할인 판매가 닷새 만에 문을 닫았습니다. 당초 12월 31일까지였는데, 예상보다 훨씬 빨리 팔렸거든요.</p>
       <p>이어서 7% 일반할인도 12월 24일 오후 3시께 예산이 바닥나 끝났어요. 앱을 열어 보셨다면 이제 충전 화면에 할인 없는 액면가로 금액이 떠 있을 거예요.</p>
 
-      <h2>10% 특별할인은 왜 닷새 만에 끝났을까요?</h2>
       <p>중소벤처기업부는 12월 9일 보도자료를 냈어요. 12월 10일 0시 30분부터 12월 31일 23시 30분까지 할인율을 7%에서 10%로 올린다는 내용이었죠.</p>
       <p>특별할인 한도 100만 원을 일반할인 한도 100만 원과 따로 운영한다는 조건도 붙었죠. 예산이 떨어지면 예정된 기간과 상관없이 조기 종료된다는 단서도 있었고요.</p>
       <p>실제로 첫날 오후 1시까지 1,496억 원어치가 팔렸어요. 예상 물량 4,500억 원의 3분의 1이 반나절 만에 나간 셈이죠.</p>
       <p>결국 3,900억 원어치가 팔린 12월 14일 오전 10시경, 예상 규모의 86.7%에서 예산이 바닥났습니다. 뉴시스와 헤럴드경제가 12월 16일 중기부 발표를 인용해 전한 내용이에요.</p>
       <p>구매자 중에는 40대가 1,239억 원(31.76%)으로 가장 많았고, 1인당 평균 구매액은 약 52만 9,000원이었죠.</p>
 
+      <p class="bs-table-hint" aria-hidden="true">표를 좌우로 넘겨 전체를 볼 수 있어요 →</p>
       <div class="table-wrap" role="region" aria-label="디지털 온누리 10% 특별할인과 7% 일반할인 비교" tabindex="0">
-        <table>
+        <table class="bs-table-wide">
           <thead>
             <tr>
               <th scope="col">구분</th>
@@ -220,9 +241,9 @@
           </tbody>
         </table>
       </div>
-      <p class="table-note">할인은 상품권을 살 때 한 번 받는 것이고, 가맹점에서 결제할 때 또 할인이 되는 건 아니에요.</p>
+      <p class="bs-source">*출처: 할인은 상품권을 살 때 한 번 받는 것이고, 가맹점에서 결제할 때 또 할인이 되는 건 아니에요.</p>
 
-      <h2>7% 할인이 끝난 지금, 확인할 것 세 가지</h2>
+      <h2 id="check-now">7% 할인이 끝난 지금, 확인할 것 세 가지</h2>
       <p>충전 화면에 뜨는 실제 결제 금액부터 보세요. 10만 원어치가 100,000원 그대로 찍히면 할인 예산이 다 떨어진 거예요.</p>
       <p>12월 24일 오후 3시께 조기 종료된 뒤로는 할인 없이 액면가로 판매돼요. 보유 잔액과 한도도 확인하세요.</p>
       <p>할인은 끝났지만 상품권은 액면가로 계속 살 수 있고, 최대 보유 한도는 200만 원이에요. 잔액이 가득 차 있으면 일부를 쓴 뒤에 충전해야 합니다.</p>
@@ -231,7 +252,7 @@
       <p>전통시장 안 점포에서 쓴 금액은 연말정산 신용카드 등 소득공제에서 전통시장 사용분 40% 공제율이 적용돼요.</p>
       <p>단, 총급여의 25%를 넘는 사용액부터 적용되고, 상품권을 산 금액 자체는 소득공제 대상이 아니에요. 공제는 가맹점에서 실제로 쓸 때 생깁니다.</p>
 
-      <h2>2027년 1월부터는 선할인 5%에 환급이 붙어요.</h2>
+      <h2 id="plan-2027">2027년 1월부터는 선할인 5%에 환급이 붙어요.</h2>
       <p>중소벤처기업부는 12월 23일 내년 온누리상품권 제도 개편 내용을 발표했어요. 디지털 온누리 구매 할인율을 7%에서 5%로 낮추는 대신, 어디서 쓰느냐에 따라 결제금액의 2~5%를 더 돌려주는 방식입니다.</p>
       <p>전통시장에서 쓰면 구매 할인 5%에 환급 5%가 붙어 혜택이 10%가 돼요. 비수도권 골목상권은 5%+3%로 8%, 수도권 골목상권은 5%+2%로 7%죠.</p>
       <p>10월 1일 발표된 방안에서는 수도권 골목상권에 환급이 없어 5%만 남는 안이었어요. 이번 발표에서 2% 환급이 붙어 7%로 조정됐습니다.</p>
@@ -240,8 +261,9 @@
       <p>가장 큰 함정은 시점이에요. 올해까지 구매·충전한 디지털 온누리상품권은 내년에 쓰더라도 환급 대상에서 빠져요.</p>
       <p>상생페이백·상생소비복권으로 받은 상품권, 기업이 선물한 상품권, 환급받은 상품권을 다시 쓴 경우도 빠집니다. 온라인 전통시장관 결제분과 지류 온누리상품권도 환급 대상이 아니에요.</p>
 
+      <p class="bs-table-hint" aria-hidden="true">표를 좌우로 넘겨 전체를 볼 수 있어요 →</p>
       <div class="table-wrap" role="region" aria-label="2027년 사용처별 온누리상품권 혜택" tabindex="0">
-        <table>
+        <table class="bs-table-wide">
           <thead>
             <tr>
               <th scope="col">사용처</th>
@@ -276,17 +298,18 @@
           </tbody>
         </table>
       </div>
-      <p class="table-note">2027년 시행 시점과 세부 기준은 중소벤처기업부 공식 공지로 한 번 더 확인하세요. 환급률은 예산 집행 상황에 따라 조정될 수 있어요.</p>
+      <p class="bs-source">*출처: 2027년 시행 시점과 세부 기준은 중소벤처기업부 공식 공지로 한 번 더 확인하세요. 환급률은 예산 집행 상황에 따라 조정될 수 있어요.</p>
 
-      <h2>100만 원어치면 얼마를 아끼나?</h2>
+      <h2 id="save-100">100만 원어치면 얼마를 아끼나?</h2>
       <p>2026년 12월 7% 할인 때 100만 원어치를 충전했다면 93만 원을 냈으니 7만 원이 남았어요. 2027년 1월에 같은 100만 원어치를 사면 5% 할인으로 95만 원에 사고, 쓰는 곳에 따라 환급이 붙습니다.</p>
       <p>전통시장에서 다 쓰면 5만 원을 돌려받아 최종 부담은 90만 원, 혜택은 10만 원이에요.</p>
       <p>비수도권 골목상권은 3만 원 환급으로 92만 원 부담(8만 원 혜택), 수도권 골목상권은 2만 원 환급으로 93만 원 부담(7만 원 혜택)이죠.</p>
       <p>액면 50만 원이면 2026년 7% 혜택은 3만 5,000원이에요. 2027년에는 전통시장 5만 원, 비수도권 골목 4만 원, 수도권 골목 3만 5,000원이고요.</p>
       <p>정리하면 2027년에는 전통시장이 3만 원, 비수도권 골목이 1만 원 더 이득이고 수도권 골목은 7% 때와 같아요. 지금은 할인 판매가 끝나 액면가로만 살 수 있으니, 2027년 1월 이후에 사는 쪽이 낫습니다.</p>
 
+      <p class="bs-table-hint" aria-hidden="true">표를 좌우로 넘겨 전체를 볼 수 있어요 →</p>
       <div class="table-wrap" role="region" aria-label="액면 100만 원 기준 실질 할인액 비교" tabindex="0">
-        <table>
+        <table class="bs-table-wide">
           <thead>
             <tr>
               <th scope="col">액면 100만 원 기준</th>
@@ -328,7 +351,7 @@
           </tbody>
         </table>
       </div>
-      <p class="table-note">2027년 수치는 중기부 2026년 12월 23일 발표·12월 24일 보도자료 기준이에요. 환급률은 예산 집행 상황에 따라 조정될 수 있고, 2026년에 산 상품권을 2027년에 쓰면 추가 환급이 없어 7만 원 혜택에서 끝나요.</p>
+      <p class="bs-source">*출처: 2027년 수치는 중기부 2026년 12월 23일 발표·12월 24일 보도자료 기준이에요. 환급률은 예산 집행 상황에 따라 조정될 수 있고, 2026년에 산 상품권을 2027년에 쓰면 추가 환급이 없어 7만 원 혜택에서 끝나요.</p>
 
       <figure class="article-fig">
         <img src="/images/onnuri-2027-compare.webp" alt="디지털 온누리상품권 2026년 7% 선할인과 2027년 선할인 5%+사용처별 환급 비교 카드" title="디지털 온누리 2026년 7% vs 2027년 5%+환급 비교" width="800" height="800" loading="lazy" decoding="async">
@@ -337,12 +360,12 @@
 
       <p>그래서 올해 안에 미리 사 둔 상품권은 내년에 써도 환급이 없어요. 급하게 쓸 돈이 아니라면, 내년 전통시장에서 쓸 몫까지 지금 액면가로 사 둘 이유는 더 줄었습니다.</p>
 
-      <aside class="cta-mid">
-        <p>금액과 주로 쓸 곳만 넣으면 지금 액면가로 살 때와 2027년 1월에 살 때의 실제 부담을 바로 비교해 드려요.</p>
-        <a class="cta-mid-btn" href="/tools/onnuri-calc.html">지금 vs 2027년 혜택 비교하기 →</a>
+      <aside class="bs-cta" aria-label="온누리상품권 혜택 비교">
+        <p><strong>온누리상품권 구매 시점 계산기</strong>금액과 주로 쓸 곳만 넣으면 지금 액면가로 살 때와 2027년 1월에 살 때의 실제 부담을 바로 비교해 드려요.</p>
+        <a class="bs-cta-btn" href="/tools/onnuri-calc.html">지금 vs 2027년 혜택 비교하기 →</a>
       </aside>
 
-      <h2>할인 끝난 지금 해 둘 일</h2>
+      <h2 id="todo">할인 끝난 지금 해 둘 일</h2>
       <div class="action-box">
         <ol>
           <li><strong>할인 종료 확인:</strong> 앱 충전 화면에서 10만 원어치가 100,000원으로 뜨면 7% 예산이 끝난 거예요. 12월 24일 오후 3시께부터는 할인 없이 액면가로만 팔려요.</li>
@@ -361,7 +384,7 @@
         <a href="https://www.sbiz.or.kr" target="_blank" rel="noopener noreferrer">소상공인시장진흥공단(온누리상품권) ↗</a>
       </div>
 
-      <h2>자주 묻는 질문</h2>
+      <h2 id="faq">자주 묻는 질문</h2>
       <div class="faq">
         <p class="q">Q. 10% 특별할인이 다시 열릴 수도 있나요?</p>
         <p class="a">A. 지금까지 재개 안내는 없어요. 12월 14일 종료 뒤 7% 일반할인으로 이어졌어요.</p>
@@ -384,7 +407,7 @@
         <p class="a">기업 선물분과 환급금으로 다시 산 상품권도 환급 대상이 아니에요.</p>
       </div>
 
-      <h2 class="related-head">함께 보면 도움 되는 글</h2>
+      <h2 id="related" class="related-head">함께 보면 도움 되는 글</h2>
       <div class="related-cards">
         <a class="related-card" href="/posts/child-allowance-2027.html">
           <div class="rc-thumb"><img src="/images/child-allowance-2027-thumb.webp" alt="2027년 1월 21일 시행 아동수당 자동지급과 1~20일생 신청 필수 안내 썸네일" title="아동수당 자동지급 2027년 1월 21일 시행 · 1~20일생 신청 필수" width="800" height="450" loading="lazy" decoding="async"></div>
@@ -427,5 +450,13 @@
     <p>© 2026 꿀픽온 (kkulpickon.com). 이 사이트의 내용은 공개된 자료를 바탕으로 정리한 참고 정보이며, 최종 확인은 해당 기관에 문의해 주세요.</p>
   </div>
 </footer>
+<script>
+(function(){
+  var art=document.querySelector('.bs-article'),hd=document.querySelector('.site-header');
+  if(!art||!hd)return;
+  function sync(){art.style.setProperty('--bs-header-h',Math.ceil(hd.getBoundingClientRect().height)+'px');}
+  sync();window.addEventListener('resize',sync);window.addEventListener('load',sync);
+})();
+</script>
 </body>
 </html>

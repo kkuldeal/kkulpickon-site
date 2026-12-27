@@ -34,6 +34,9 @@
 <link rel="icon" type="image/png" sizes="180x180" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/article-ui.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -152,40 +155,63 @@
   </nav>
 </header>
 <main id="main" class="wrap">
-  <article class="article">
-      <a class="back" href="/?cat=welfare">← 지원금·복지 목록으로</a>
-      <span class="tag welfare">지원금·복지</span>
-      <h1>모두의카드 2027년 반값 환급? 확정·미정 기준 총정리</h1>
-      <p class="article-byline"><span>운영 <strong>꿀픽온</strong> · 독립 민간 정보 사이트</span><span>발행 2026.12.25</span><span>최종 검증 2026.12.27</span></p>
+  <article class="article bs-article">
+      <nav class="bs-crumb" aria-label="현재 위치">
+        <a href="/">홈</a><span class="sep" aria-hidden="true">›</span><a href="/?cat=welfare">지원금·복지</a><span class="sep" aria-hidden="true">›</span><span class="cur" aria-current="page">모두의카드</span>
+      </nav>
 
-      <figure class="article-thumb">
+      <header class="bs-head">
+        <h1>모두의카드 2027년 반값 환급? 확정·미정 기준 총정리</h1>
+      </header>
+
+      <figure class="article-thumb bs-thumb bs-thumb-photo">
         <img src="/images/modu-card-2027-thumb.webp" alt="모두의카드 2027년 반값 환급 확정·미정 기준과 예산 8,720억 정리 썸네일" title="모두의카드 2027 · 반값 환급 확정? · 예산 8,720억·미정 항목 정리" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
         <figcaption class="sr-only">모두의카드 2027년 반값 환급 확정과 미정 항목, 예산 8,720억 원을 정리한 썸네일</figcaption>
       </figure>
 
-      <div class="summary">
-        <strong class="title">■ 핵심 요약</strong>
-        <p>모두의카드는 K-패스가 혜택을 강화하며 바뀐 이름이고, <mark>2026년 10월 기준 가입자 700만 명</mark>을 넘었어요.</p>
-        <p>2027년 예산은 <mark>8,720억 원</mark>으로 확정됐고, 청소년 유형 신설과 지방권 혜택 강화가 담겼어요.</p>
-        <p>2026년 4~9월에 운영한 반값 기준(수도권 일반형 6만 2,000원→3만 원)은 9월 이용분으로 끝났고, <mark>연중 상시화는 아직 공식 확정 발표가 없어요.</mark></p>
-        <p>청소년(만 13~18세)은 2026년 12월 1일부터 시행 중이고, 시차시간 인센티브(+30%p)는 2026년 12월 31일 이용분까지 확정됐어요.</p>
+      <nav class="bs-toc" aria-labelledby="bs-toc-title">
+        <p class="bs-toc-title" id="bs-toc-title">핵심만 빠르게 보기</p>
+        <ol class="bs-toc-list">
+          <li><a href="#vs-kpass">모두의카드 vs K-패스</a></li>
+          <li><a href="#rates">환급률·기준금액</a></li>
+          <li><a href="#status-2027">2027년 확정·미정</a></li>
+          <li><a href="#example-90k">월 9만 원 환급 예시</a></li>
+          <li><a href="#checklist">신청 전 체크 3가지</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="summary">한눈에 보는 핵심</h2>
+      <div class="bs-summary">
+        <ul>
+          <li>모두의카드는 K-패스가 혜택을 강화하며 바뀐 이름이고, <strong>2026년 10월 기준 가입자 700만 명</strong>을 넘었어요.</li>
+          <li>2027년 예산은 <strong>8,720억 원</strong>으로 확정됐고, 청소년 유형 신설과 지방권 혜택 강화가 담겼어요. 2026년 4~9월 반값 기준(수도권 일반형 6만 2,000원→3만 원)은 9월 이용분으로 끝났고, <strong>연중 상시화는 공식 확정 발표가 없어요.</strong></li>
+          <li>청소년(만 13~18세)은 2026년 12월 1일부터 시행 중이고, 시차시간 인센티브(+30%p)는 <strong>2026년 12월 31일 이용분까지</strong> 확정됐어요.</li>
+        </ul>
       </div>
 
-      <a class="cta-top" href="/?cat=welfare">지원금·복지 글 더 보기 →</a>
+      <aside class="bs-cta" aria-label="지원금·복지 글 더 보기">
+        <p><strong>지원금·복지 글 더 보기</strong>2027년 기초연금·아동수당처럼 달라지는 지원금 글을 모아 두었어요.</p>
+        <a class="bs-cta-btn" href="/?cat=welfare">지원금·복지 글 더 보기 →</a>
+      </aside>
 
+      <h2 id="vs-kpass">모두의카드, K-패스와 무엇이 다른가요?</h2>
       <p>버스와 지하철을 타면 한 달 교통비 일부를 돌려받는 모두의카드, 예전에 K-패스라는 이름으로 쓰셨다면 앱과 카드 이름이 바뀐 게 낯설 수 있어요.</p>
       <p>2026년 4월부터 9월까지는 기준금액을 절반으로 낮춘 반값 혜택이 붙어 환급액이 컸죠. 10월부터 원래 기준으로 돌아갔고, 2027년에 이 혜택이 이어지는지 기사마다 말이 달라 헷갈리기 쉬워요.</p>
       <p>지금 확정된 내용과 아직 정해지지 않은 내용을 나눠서, 내 교통비로 얼마를 돌려받는지 직접 계산해 볼게요.</p>
 
-      <h2>모두의카드, K-패스와 무엇이 다른가요?</h2>
       <p>국토교통부 대도시권광역교통위원회는 K-패스가 혜택을 강화해 모두의카드로 전환됐다고 안내해요. 가입자는 2026년 10월 기준으로 700만 명을 넘어섰습니다.</p>
       <p>K-패스가 쓴 금액의 일부를 비율로 돌려주는 정률제 중심이었다면, 모두의카드는 정액제를 더했어요. 정액제는 한 달 사용액이 기준금액을 넘으면 넘은 금액을 전액 돌려주는 방식이죠.</p>
       <p>정액제는 다시 일반형과 플러스형으로 나뉘어요. 환승을 포함한 1회 총 이용금액이 3,000원 미만인 시내버스·일반 전철은 일반형, 광역버스·GTX처럼 3,000원 이상인 수단은 플러스형 기준금액으로 계산합니다.</p>
       <p>이용자가 유형을 고를 필요는 없어요. 한 달 이용 내역을 놓고 정률제와 일반형·플러스형 중 가장 큰 금액을 시스템이 알아서 적용합니다.</p>
       <p>환급을 받으려면 모두의카드 회원가입과 카드 등록을 마친 뒤 월 15회 이상 대중교통을 이용해야 해요. 가입한 첫 달만 15회 미만이어도 환급금이 지급됩니다.</p>
 
+      
+      <h2 id="rates">지역·유형별 환급률과 기준금액은 어떻게 되나요?</h2>
+      <p>지역과 회원 유형에 따라 적용되는 정률제 환급률과 정액제 기준금액은 아래와 같아요.</p>
+
+      <p class="bs-table-hint" aria-hidden="true">표를 좌우로 넘겨 전체를 볼 수 있어요 →</p>
       <div class="table-wrap" role="region" aria-label="모두의카드 정률제 환급률과 지역·유형별 정액제 기준금액" tabindex="0">
-        <table>
+        <table class="bs-table-wide">
           <thead>
             <tr>
               <th scope="col">구분</th>
@@ -262,9 +288,9 @@
           </tbody>
         </table>
       </div>
-      <p class="table-note">정액제 기준금액은 한 달 사용액이 이 금액을 넘을 때 초과분을 전액 환급하는 선이에요. 2026년 12월 기준 국토교통부 대도시권광역교통위원회 안내 기준입니다.</p>
+      <p class="bs-source">*출처: 정액제 기준금액은 한 달 사용액이 이 금액을 넘을 때 초과분을 전액 환급하는 선이에요. 2026년 12월 기준 국토교통부 대도시권광역교통위원회 안내 기준입니다.</p>
 
-      <h2>2027년 반값 환급, 무엇이 확정됐고 무엇이 남았나요?</h2>
+      <h2 id="status-2027">2027년 반값 환급, 무엇이 확정됐고 무엇이 남았나요?</h2>
       <p>반값 이야기는 2026년 4월의 한시 조치에서 시작됐어요. 고유가 부담을 덜려고 4월 1일부터 9월 30일까지 정액제 기준금액을 절반가량 낮춰 운영했습니다.</p>
       <p>이 반값은 9월 이용분을 마지막으로 종료됐고, 10월 이용분부터 원래 기준금액이 돌아왔어요. 수도권 일반 국민 기준으로 일반형 6만 2,000원, 플러스형 10만 원입니다.</p>
       <p>2027년에도 반값을 이어갈지가 지금 가장 궁금한 부분인데, 기사와 공식 자료가 엇갈려 헷갈릴 수 있어요. 확정된 것부터 차례로 보겠습니다.</p>
@@ -295,12 +321,12 @@
         </ol>
       </div>
 
-      <aside class="cta-mid">
-        <p>2027년 1월 21일부터 새로 자동지급되는 아동수당과 신청 기한도 함께 확인해 보세요.</p>
-        <a class="cta-mid-btn" href="/posts/child-allowance-2027.html">아동수당 자동지급 확인하기 →</a>
+      <aside class="bs-cta" aria-label="지원금·복지 글 더 보기">
+        <p><strong>아동수당 자동지급 2027년 1월 21일 시행</strong>2027년 1월 21일부터 새로 자동지급되는 아동수당과 신청 기한도 함께 확인해 보세요.</p>
+        <a class="bs-cta-btn" href="/posts/child-allowance-2027.html">아동수당 자동지급 확인하기 →</a>
       </aside>
 
-      <h2>월 9만 원 교통비, 얼마를 돌려받을까요?</h2>
+      <h2 id="example-90k">월 9만 원 교통비, 얼마를 돌려받을까요?</h2>
       <p>정률제와 정액제 중 큰 금액이 적용된다는 말이 와닿지 않을 수 있어요. 수도권에 사는 일반 국민이 일반형 대상 교통수단으로 한 달 9만 원을 썼다고 가정해 볼게요.</p>
       <p>정률제로는 9만 원의 20%인 1만 8,000원이에요. 정액제 일반형은 기준금액 6만 2,000원을 넘은 2만 8,000원이 나오죠. 시스템은 둘 중 큰 2만 8,000원을 골라요.</p>
       <p>같은 9만 원을 2026년 4~9월의 반값 기준(3만 원)에 대입하면 6만 원이 나와요. 지금 기준과 비교하면 3만 2,000원 차이입니다.</p>
@@ -310,8 +336,9 @@
         <figcaption class="sr-only">월 9만 원 교통비를 쓴 수도권 일반 국민이 현재 기준으로 2만 8,000원, 반값 기준(가정)으로 6만 원을 돌려받아 차이 3만 2,000원이 나오고, 수도권 기준금액이 일반형 6.2만 원·플러스형 10만 원이라는 내용을 정리한 카드예요.</figcaption>
       </figure>
 
+      <p class="bs-table-hint" aria-hidden="true">표를 좌우로 넘겨 전체를 볼 수 있어요 →</p>
       <div class="table-wrap" role="region" aria-label="월 교통비별 모두의카드 환급액 비교(수도권 일반 국민·일반형)" tabindex="0">
-        <table>
+        <table class="bs-table-wide">
           <thead>
             <tr>
               <th scope="col">월 교통비</th>
@@ -360,12 +387,12 @@
           </tbody>
         </table>
       </div>
-      <p class="table-note">수도권 일반 국민이 1회 3,000원 미만의 일반형 교통수단만 이용하고 시차시간 인센티브는 받지 않는다고 가정한 자체 계산이에요. 반값 기준(3만 원)은 2026년 4~9월에 실제 적용된 기준이라 지금은 적용되지 않아요.</p>
+      <p class="bs-source">*출처: 수도권 일반 국민이 1회 3,000원 미만의 일반형 교통수단만 이용하고 시차시간 인센티브는 받지 않는다고 가정한 자체 계산이에요. 반값 기준(3만 원)은 2026년 4~9월에 실제 적용된 기준이라 지금은 적용되지 않아요.</p>
 
       <p>표에서 8만 원부터 정액제가 정률제를 앞지르기 시작해요. 6만 2,000원 이하 구간에서는 정액제 환급액이 0원이라 정률제만 적용된다고 보면 돼요.</p>
       <p>반값 기준이었다면 6만 원만 써도 3만 원을 돌려받아, 지금보다 1만 8,000원을 더 받았을 거예요.</p>
 
-      <h2>신청 전에 확인할 것 세 가지</h2>
+      <h2 id="checklist">신청 전에 확인할 것 세 가지</h2>
       <p>환급금을 받으려면 카드 발급과 모두의카드 회원가입, 카드 등록을 먼저 마쳐야 해요. 그다음 달마다 월 15회 이상 대중교통을 이용하면 정률제·정액제 중 유리한 금액이 자동으로 적용됩니다.</p>
       <p>가입한 첫 달은 15회를 채우지 못해도 환급금이 나와요. 둘째 달부터는 15회 미만이면 환급이 없으니, 이용 횟수를 꼭 확인하세요.</p>
 
@@ -383,7 +410,7 @@
         <a href="https://www.korea.kr/news/policyFocusView.do?newsId=148977128&amp;pkgId=49500845" target="_blank" rel="noopener noreferrer">2027년 국토교통부 예산 확정 자료 ↗</a>
       </div>
 
-      <h2>자주 묻는 질문</h2>
+      <h2 id="faq">자주 묻는 질문</h2>
       <div class="faq">
         <p class="q">Q. 내년에도 반값 하나요?</p>
         <p class="a">A. 2026년 12월 27일 기준으로는 공식 확정 발표가 없어요. 국회 국토교통위원회는 반값 상시화를 담은 1조 1,068억 원 증액안을 의결했지만, 12월 2일 본회의를 거쳐 확정된 2027년 예산은 8,720억 원이고 국토교통부 자료에는 청소년 유형 신설과 지방권 혜택 강화만 담겼습니다.</p>
@@ -405,7 +432,7 @@
         <p class="a">일반형은 1회 3,000원 미만인 시내버스·일반 전철에 적용되고, 정률제는 교통수단과 상관없이 이용 금액 전체에 환급률을 적용합니다.</p>
       </div>
 
-      <h2 class="related-head">함께 보면 도움 되는 글·계산기</h2>
+      <h2 id="related" class="related-head">함께 보면 도움 되는 글·계산기</h2>
       <div class="related-cards">
         <a class="related-card" href="/posts/child-allowance-2027.html">
           <div class="rc-thumb"><img src="/images/child-allowance-2027-thumb.webp" alt="2027년 1월 21일 시행 아동수당 자동지급과 1~20일생 신청 필수 안내 썸네일" title="아동수당 자동지급 2027년 1월 21일 시행 · 1~20일생 신청 필수" width="800" height="450" loading="lazy" decoding="async"></div>
@@ -448,5 +475,13 @@
     <p>© 2026 꿀픽온 (kkulpickon.com). 이 사이트의 내용은 공개된 자료를 바탕으로 정리한 참고 정보이며, 최종 확인은 해당 기관에 문의해 주세요.</p>
   </div>
 </footer>
+<script>
+(function(){
+  var art=document.querySelector('.bs-article'),hd=document.querySelector('.site-header');
+  if(!art||!hd)return;
+  function sync(){art.style.setProperty('--bs-header-h',Math.ceil(hd.getBoundingClientRect().height)+'px');}
+  sync();window.addEventListener('resize',sync);window.addEventListener('load',sync);
+})();
+</script>
 </body>
 </html>

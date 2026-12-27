@@ -34,6 +34,9 @@
 <link rel="icon" type="image/png" sizes="180x180" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/article-ui.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -152,37 +155,56 @@
   </nav>
 </header>
 <main id="main" class="wrap">
-  <article class="article">
-      <a class="back" href="/?cat=tax">← 세금·금융 목록으로</a>
-      <span class="tag tax">세금·금융</span>
-      <h1>연금저축·IRP 12월 31일 마감, 오후 4시 전 입금 확인</h1>
-      <p class="article-byline"><span>운영 <strong>꿀픽온</strong> · 독립 민간 정보 사이트</span><span>발행 2026.12.25</span><span>최종 검증 2026.12.27</span></p>
+  <article class="article bs-article">
+      <nav class="bs-crumb" aria-label="현재 위치">
+        <a href="/">홈</a><span class="sep" aria-hidden="true">›</span><a href="/?cat=tax">세금·금융</a><span class="sep" aria-hidden="true">›</span><span class="cur" aria-current="page">연금저축·IRP 마감</span>
+      </nav>
 
-      <figure class="article-thumb">
+      <header class="bs-head">
+        <h1>연금저축·IRP 12월 31일 마감, 오후 4시 전 입금 확인</h1>
+      </header>
+
+      <figure class="article-thumb bs-thumb bs-thumb-photo">
         <img src="/images/pension-irp-deadline-2026-thumb.webp" alt="연금저축·IRP 12월 31일 마감과 오후 4시 전 입금 확인, 최대 148만 5천 원 환급 안내 썸네일" title="연금저축·IRP 12월 31일 마감 · 오후 4시 전 확인" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
         <figcaption class="sr-only">2026년 연말정산 D-6, 연금저축·IRP 12월 31일 마감과 오후 4시 전 입금 확인, 최대 148만 5천 원 환급을 안내하는 썸네일</figcaption>
       </figure>
 
-      <div class="summary">
-        <strong class="title">■ 핵심 요약</strong>
-        <p>연금저축·IRP에 <mark>2026년 12월 31일까지 입금한 금액</mark>만 올해 연말정산 세액공제 대상입니다.</p>
-        <p>연금저축 600만 원, IRP·DC형 본인 추가납입과 합쳐 <mark>900만 원까지</mark> 인정돼요.</p>
-        <p>총급여 5,500만 원 이하면 16.5%(최대 148만 5,000원), 초과면 13.2%(최대 118만 8,000원)를 돌려받아요.</p>
-        <p>12월 31일은 증시 휴장이고 금융사마다 IRP 마감이 오후 4시 전후로 갈려요.</p>
+      <nav class="bs-toc" aria-labelledby="bs-toc-title">
+        <p class="bs-toc-title" id="bs-toc-title">핵심만 빠르게 보기</p>
+        <ol class="bs-toc-list">
+          <li><a href="#limits">600만·900만 원 한도</a></li>
+          <li><a href="#dec30-31">12월 30일 vs 31일</a></li>
+          <li><a href="#cutoff-times">금융사 마감 시각</a></li>
+          <li><a href="#example-462">추가 환급액 예시</a></li>
+          <li><a href="#checklist">넣기 전 체크 3가지</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="summary">한눈에 보는 핵심</h2>
+      <div class="bs-summary">
+        <ul>
+          <li>연금저축·IRP에 <strong>2026년 12월 31일까지 입금한 금액</strong>만 올해 연말정산 세액공제 대상이에요.</li>
+          <li>연금저축 <strong>600만 원</strong>, IRP·DC형 본인 추가납입과 합쳐 <strong>900만 원까지</strong> 인정돼요. 총급여 5,500만 원 이하면 <strong>16.5%(최대 148만 5,000원)</strong>, 초과면 13.2%(최대 118만 8,000원)를 돌려받아요.</li>
+          <li>12월 31일은 증시 휴장이고, 금융사마다 IRP 입금 마감이 <strong>오후 4시 전후</strong>로 갈려요.</li>
+        </ul>
       </div>
 
-      <a class="cta-top" href="/tools/pension-calc.html">내 환급액 바로 계산하기 →</a>
+      <aside class="bs-cta" aria-label="연금저축·IRP 환급액 계산기">
+        <p><strong>내 환급액, 바로 계산해 보세요</strong>올해 이미 넣은 금액만 입력하면 인정 금액과 예상 환급액, 남은 한도를 바로 계산해 드려요.</p>
+        <a class="bs-cta-btn" href="/tools/pension-calc.html">내 환급액 바로 계산하기 →</a>
+      </aside>
 
+      <h2 id="limits">연금저축 600만 원, IRP 합치면 900만 원</h2>
       <p>해마다 12월 마지막 주가 되면 연금저축·IRP 계좌에 돈이 몰립니다. 12월 31일 안에 입금이 끝난 금액만 그해 연말정산 세액공제 대상이 되기 때문이죠.</p>
       <p>올해는 변수가 하나 더 있어요. 12월 31일은 증시가 쉬는 날이고, 같은 증권사에서도 IRP와 연금저축의 입금 마감 시각이 다릅니다.</p>
 
-      <h2>연금저축 600만 원, IRP 합치면 900만 원</h2>
       <p>연금계좌 세액공제는 소득세법 제59조의3에 따라 그해 연금계좌에 납입한 금액의 15% 또는 12%를 산출세액에서 빼 주는 제도입니다. 소득세의 10%인 개인지방소득세까지 줄어드니, 지방소득세를 포함한 공제율은 16.5%와 13.2%가 돼요.</p>
       <p>한도는 두 겹입니다. 연금저축계좌는 연 600만 원까지, 여기에 퇴직연금계좌(IRP와 DC형 퇴직연금 본인 추가납입)를 더하면 연 900만 원까지 세액공제 대상이에요.</p>
       <p>연금저축에만 900만 원을 넣으면 600만 원만 인정되고, 나머지 300만 원은 공제에서 빠집니다. IRP에 300만 원을 넣어야 900만 원 한도를 다 채워요.</p>
       <p>세액공제와 별개로 계좌에 넣을 수 있는 일반 납입한도는 연 1,800만 원입니다. 900만 원을 넘겨 넣은 돈도 계좌에는 쌓이고 운용 수익의 과세는 미뤄지지만, 그해 공제는 받지 못해요.</p>
       <p>여러 금융사에 계좌를 나눠 두어도 한도는 전 금융기관 합산이라 늘어나지 않습니다.</p>
 
+      <p class="bs-table-hint" aria-hidden="true">표를 좌우로 넘겨 전체를 볼 수 있어요 →</p>
       <div class="table-wrap" role="region" aria-label="총급여 구간별 연금계좌 세액공제 공제율과 최대 공제액" tabindex="0">
         <table>
           <thead>
@@ -206,10 +228,11 @@
           </tbody>
         </table>
       </div>
-      <p class="table-note">총급여 5,500만 원 기준은 근로소득만 있는 직장인 기준이에요. 사업소득·금융소득 등이 있으면 종합소득금액 4,500만 원을 기준으로 봅니다. 공제율은 소득세 15%·12%에 지방소득세 10%를 얹은 숫자예요.</p>
+      <p class="bs-source">*출처: 총급여 5,500만 원 기준은 근로소득만 있는 직장인 기준이에요. 사업소득·금융소득 등이 있으면 종합소득금액 4,500만 원을 기준으로 봅니다. 공제율은 소득세 15%·12%에 지방소득세 10%를 얹은 숫자예요.</p>
 
+      <p class="bs-table-hint" aria-hidden="true">표를 좌우로 넘겨 전체를 볼 수 있어요 →</p>
       <div class="table-wrap" role="region" aria-label="연금저축과 IRP 납입 조합별 세액공제 대상 금액" tabindex="0">
-        <table>
+        <table class="bs-table-wide">
           <thead>
             <tr>
               <th scope="col">연금저축</th>
@@ -246,9 +269,9 @@
           </tbody>
         </table>
       </div>
-      <p class="table-note">국세청 연금계좌 세액공제 안내에 실린 조합 예시예요. DC형 퇴직연금은 본인이 추가납입한 금액만 합산되고 회사 부담금은 빠집니다. ISA 만기 자금을 연금계좌로 옮긴 해에는 전환금액의 10%(최대 300만 원)가 추가 한도로 붙어요.</p>
+      <p class="bs-source">*출처: 국세청 연금계좌 세액공제 안내에 실린 조합 예시예요. DC형 퇴직연금은 본인이 추가납입한 금액만 합산되고 회사 부담금은 빠집니다. ISA 만기 자금을 연금계좌로 옮긴 해에는 전환금액의 10%(최대 300만 원)가 추가 한도로 붙어요.</p>
 
-      <h2>12월 30일과 31일, 뭐가 다른가요?</h2>
+      <h2 id="dec30-31">12월 30일과 31일, 뭐가 다른가요?</h2>
       <p>2026년 12월 30일(수)이 증시 마지막 매매거래일이고, 12월 31일(목)은 연말 휴장일이에요. 31일에도 은행과 증권사는 문을 열지만 주식·ETF는 살 수 없습니다.</p>
       <p>세액공제 기준은 상품을 샀는지가 아니라 12월 31일까지 계좌에 입금(납입 처리)이 끝났는지입니다. 그래서 31일에 현금만 넣어 두어도 공제는 받아요. 매수는 2027년 1월 4일(월) 첫 거래일에 하면 되고, 이날은 개장식 때문에 정규장이 오전 10시에 열립니다.</p>
       <p>30일 장 마감 전에 ETF를 사 두고 싶다면 30일 안에 입금을 마쳐야 해요. 다만 마감 직전에 몰리면 이체가 지연될 수 있으니 오전에 처리하는 편이 낫습니다.</p>
@@ -258,9 +281,10 @@
         <figcaption class="sr-only">12월 30일(수)은 증시 마지막 거래일로 입금과 ETF 매수가 가능하고, 12월 31일(목)은 연말 휴장일이라 입금만 가능하다는 내용과 연금저축 600만 원·IRP 합산 900만 원 한도를 정리한 카드예요.</figcaption>
       </figure>
 
-      <h2>금융사마다 입금 마감 시각이 달라요</h2>
+      <h2 id="cutoff-times">금융사마다 입금 마감 시각이 달라요</h2>
       <p>12월 31일 자정까지 받아 주는 곳은 사실상 없습니다. 금융사 연말 공지와 보도를 보면 IRP는 오후 4시 전후, 연금저축은 밤 11시 전후에 문을 닫아요.</p>
 
+      <p class="bs-table-hint" aria-hidden="true">표를 좌우로 넘겨 전체를 볼 수 있어요 →</p>
       <div class="table-wrap" role="region" aria-label="2026년 12월 31일 금융사별 연금계좌 입금 마감 시각" tabindex="0">
         <table>
           <thead>
@@ -309,17 +333,17 @@
           </tbody>
         </table>
       </div>
-      <p class="table-note">2026년 12월 기준 보도와 금융사 연말 공지에서 확인한 시각이에요. 가입한 상품과 지점에 따라 달라질 수 있으니 앱 공지에서 한 번 더 확인하세요.</p>
+      <p class="bs-source">*출처: 2026년 12월 기준 보도와 금융사 연말 공지에서 확인한 시각이에요. 가입한 상품과 지점에 따라 달라질 수 있으니 앱 공지에서 한 번 더 확인하세요.</p>
 
       <p>마감이 한 시각으로 정해진 게 아니니, 12월 30일 낮까지 입금을 마치고 계좌 화면에서 올해 납입액이 늘었는지 확인해 두는 쪽이 안전합니다. 출금 계좌의 1일 이체한도와 당일 입금 신청 가능 여부도 미리 봐 두세요.</p>
       <p>IRP는 돈이 들어온 뒤 부담금 납입 등록 같은 절차가 한 번 더 필요한 경우가 있어요. 이체 완료 알림만 믿지 말고 연금계좌 납입 내역에 오늘 날짜가 찍혔는지 확인해야 합니다.</p>
 
-      <aside class="cta-mid">
-        <p>올해 이미 넣은 금액만 입력하면 인정 금액과 예상 환급액, 남은 한도를 바로 계산해 드려요.</p>
-        <a class="cta-mid-btn" href="/tools/pension-calc.html">내 환급액 바로 계산하기 →</a>
+      <aside class="bs-cta" aria-label="연금저축·IRP 환급액 계산기">
+        <p><strong>연금저축·IRP 세액공제 환급액 계산기</strong>올해 이미 넣은 금액만 입력하면 인정 금액과 예상 환급액, 남은 한도를 바로 계산해 드려요.</p>
+        <a class="bs-cta-btn" href="/tools/pension-calc.html">내 환급액 바로 계산하기 →</a>
       </aside>
 
-      <h2>462만 원을 넣었다면 얼마를 더 돌려받을까?</h2>
+      <h2 id="example-462">462만 원을 넣었다면 얼마를 더 돌려받을까?</h2>
       <p>예시로 한 번 계산해 볼게요. 올해 연금저축에 462만 원을 넣은 직장인이라면 남은 연금저축 한도는 138만 원입니다.</p>
       <div class="example">
         <h3>가정 — 올해 연금저축에 462만 원을 넣은 직장인</h3>
@@ -329,7 +353,7 @@
       <p>138만 원에 16.5%를 곱하면 22만 7,700원, 13.2%를 곱하면 18만 2,160원이라 각각 약 22만 8,000원, 약 18만 2,000원으로 적었어요.</p>
       <p>이 숫자는 결정세액이 남아 있다는 가정에서 나온 최대치입니다. 다른 공제를 많이 받아 낼 세금이 이미 0원이면 연금계좌에 더 넣어도 환급은 생기지 않아요.</p>
 
-      <h2>넣기 전에 확인할 것 세 가지</h2>
+      <h2 id="checklist">넣기 전에 확인할 것 세 가지</h2>
       <div class="action-box">
         <ol>
           <li><strong>결정세액이 0원이면 환급도 0원:</strong> 세액공제는 내줄 세금 안에서만 줄어듭니다. 홈택스 연말정산 미리보기에서 예상 결정세액을 먼저 확인하세요.</li>
@@ -345,7 +369,7 @@
         <a href="https://www.law.go.kr/LSW/lsLinkProc.do?joNo=005903&amp;lsNm=%EC%86%8C%EB%93%9D%EC%84%B8%EB%B2%95&amp;mode=11" target="_blank" rel="noopener noreferrer">소득세법 제59조의3 ↗</a>
       </div>
 
-      <h2>자주 묻는 질문</h2>
+      <h2 id="faq">자주 묻는 질문</h2>
       <div class="faq">
         <p class="q">Q. 연금저축에만 900만 원을 넣으면 900만 원 모두 공제되나요?</p>
         <p class="a">A. 아닙니다. 연금저축 단독 한도는 600만 원이라 300만 원은 공제에서 빠져요.</p>
@@ -367,7 +391,7 @@
         <p class="a">공제받지 못한 납입액은 금융회사에 납입연도 전환을 신청해야 신청한 해의 납입액으로 인정됩니다. 계좌에 넣을 수 있는 일반 납입한도는 연 1,800만 원까지예요.</p>
       </div>
 
-      <h2 class="related-head">함께 보면 도움 되는 글·계산기</h2>
+      <h2 id="related" class="related-head">함께 보면 도움 되는 글·계산기</h2>
       <div class="related-cards">
         <a class="related-card" href="/tools/pension-calc.html">
           <div class="rc-thumb"><img src="/images/tool-pension-calc-thumb.webp" alt="연금저축·IRP 세액공제 환급액 계산기 썸네일" title="연금저축·IRP 세액공제 환급액 계산기 · 600·900만 한도 자동 계산" width="800" height="450" loading="lazy" decoding="async"></div>
@@ -410,5 +434,13 @@
     <p>© 2026 꿀픽온 (kkulpickon.com). 이 사이트의 내용은 공개된 자료를 바탕으로 정리한 참고 정보이며, 최종 확인은 해당 기관에 문의해 주세요.</p>
   </div>
 </footer>
+<script>
+(function(){
+  var art=document.querySelector('.bs-article'),hd=document.querySelector('.site-header');
+  if(!art||!hd)return;
+  function sync(){art.style.setProperty('--bs-header-h',Math.ceil(hd.getBoundingClientRect().height)+'px');}
+  sync();window.addEventListener('resize',sync);window.addEventListener('load',sync);
+})();
+</script>
 </body>
 </html>
