@@ -345,6 +345,31 @@
       annual2026: { single: 4196400, couple: 6714240 },
       criteria2026: { single: 2470000, couple: 3952000, coupleRatio: 1.6, workerDeduction: 1160000 },
       criteria2027Deadline: '2026-12-31',
+      /* 2026년 확정 기준 소득인정액·수급 여부 계산 (보건복지부고시 제2026-156호 · 2026 기초연금 사업안내)
+         - 선정기준액: 단독 2,470,000원 / 부부 3,952,000원 · 기준연금액 349,700원(부가연금액 174,850원)
+         - 부부 2인 수급만 각 20% 감액(1인당 279,760원, 합계 559,520원). 부부 1인 수급은 부부가구로 판정하되 감액 없음
+         - 소득평가액 = {0.7 × (근로소득 − 116만 원)} + 공적연금·기타소득
+         - 재산의 월 소득환산액 = [{(일반재산 − 기본재산액) + (금융재산 − 2,000만 원) − 부채} × 4% ÷ 12] (음수는 0)
+         - 기본재산액: 대도시·특례시 1억 3,500만 원 / 중소도시 8,500만 원 / 농어촌 7,250만 원
+         - 국민연금 연계감액: 국민연금 급여액등(부양가족연금 제외)이 기준연금액의 150%(524,550원) 초과 시
+           A급여액 적용 산식 = (기준연금액 − 2/3 × A급여액) + 부가연금액 / 국민연금 급여액등 적용 산식 = 250%(874,250원) − 급여액 */
+      calc2026: {
+        year: 2026,
+        criteria: { single: 2470000, couple: 3952000 },
+        baseAmount: 349700,
+        addonAmount: 174850,
+        minAmount: { single: 34970, couple2: 69940 },
+        coupleCut: 0.20,
+        coupleEach: 279760,
+        coupleTotal: 559520,
+        workerDeduction: 1160000,
+        workerRate: 0.7,
+        financeDeduction: 20000000,
+        propertyRate: 0.04,
+        baseProperty: { metro: 135000000, mid: 85000000, rural: 72500000 },
+        areaLabel: { metro: '대도시·특례시', mid: '중소도시', rural: '농어촌' },
+        pensionLink: { threshold: 524550, cap200: 699400, cap250: 874250, addon: 174850 }
+      },
       bill: { id: '2224166', stageLabel: '2026.12.21. 법제사법위원회 통과 · 본회의 계류', plenaryScheduled: '2026-12-29', checkedStatus: '2026-12-27 의안정보시스템 의결일자 공란(본회의 계류)' },
       /* [확장 설계 · 미발표] 2027년 30%·45% 소득인정액 구간 경계가 고시되면 켜진다.
          경계값이 모두 null이 아닐 때만 classifyBasicPensionTier()가 구간을 판정한다(임의 기준 생성 금지). */
@@ -640,6 +665,100 @@
     return tips.join(' ');
   }
 
+  /* 2026년 기초연금 소득인정액·수급 여부 계산 (KP.calcBasicPension2026)
+     inp: { house:'single'|'couple1'|'couple2', area:'metro'|'mid'|'rural',
+            work, publicPension, other, general, finance, debt (만 원), aAmount (원) }
+     반환: 소득평가액·재산의 소득환산액·소득인정액·선정기준액·수급 가능 여부·받는 사람별 금액·참고용 연계감액 추정 */
+  var BP26 = BP.calc2026;
+  function bp26Floor10(n) { return Math.floor(n / 10 + 1e-6) * 10; }
+  function calcBasicPension2026(inp) {
+    inp = inp || {};
+    function nonNeg(v) { v = Number(v); return isFinite(v) && v > 0 ? v : 0; }
+    var house = (inp.house === 'couple2' || inp.house === 'couple') ? 'couple2' : (inp.house === 'couple1' ? 'couple1' : 'single');
+    var area = BP26.baseProperty[inp.area] != null ? inp.area : 'metro';
+    var two = house === 'couple2';
+
+    var workWon = Math.round(nonNeg(inp.work) * 10000);
+    var pubWon = Math.round(nonNeg(inp.publicPension) * 10000);
+    var otherWon = Math.round(nonNeg(inp.other) * 10000);
+    var aAmount = Math.round(nonNeg(inp.aAmount));
+    var generalWon = Math.round(nonNeg(inp.general) * 10000);
+    var financeWon = Math.round(nonNeg(inp.finance) * 10000);
+    var debtWon = Math.round(nonNeg(inp.debt) * 10000);
+
+    /* ① 월 소득평가액 = {0.7 × (근로소득 − 116만 원)} + 공적연금·기타소득 */
+    var workAfterDeduction = Math.max(0, workWon - BP26.workerDeduction);
+    var earnedEval = Math.round(workAfterDeduction * BP26.workerRate);
+    var incomeEval = earnedEval + pubWon + otherWon;
+
+    /* ② 재산의 월 소득환산액 = [{(일반재산 − 기본재산액) + (금융재산 − 2,000만 원) − 부채} × 4% ÷ 12] */
+    var financeAfterDeduction = Math.max(0, financeWon - BP26.financeDeduction);
+    var baseProperty = BP26.baseProperty[area];
+    var propertyRaw = generalWon - baseProperty + financeAfterDeduction - debtWon;
+    var propertyBase = Math.max(0, propertyRaw);
+    var propertyEval = bp26Floor10(propertyBase * BP26.propertyRate / 12);
+
+    /* ③ 소득인정액 = 소득평가액 + 재산의 소득환산액 */
+    var incomeRecognized = incomeEval + propertyEval;
+
+    var criteria = house === 'single' ? BP26.criteria.single : BP26.criteria.couple;
+    var eligible = incomeRecognized <= criteria;
+
+    /* 받는 사람별 2026년 기준연금액 — 부부 2인 수급만 각 20% 감액(1인당 279,760원, 합계 559,520원) */
+    var perPerson = two ? BP26.coupleEach : BP26.baseAmount;
+    var monthlyTotal = two ? BP26.coupleTotal : BP26.baseAmount;
+    var payouts = [];
+    if (eligible) {
+      if (two) payouts = [{ who: '본인', amount: BP26.coupleEach }, { who: '배우자', amount: BP26.coupleEach }];
+      else payouts = [{ who: '본인', amount: BP26.baseAmount }];
+    }
+
+    /* 참고용 국민연금 연계감액 추정 (기준연금액의 150% = 524,550원 초과 시)
+       A급여액 적용 산식 = (기준연금액 − 2/3 × A급여액) + 부가연금액 (괄호 결과가 음수면 0, 174,850~349,700원)
+       국민연금 급여액등 적용 산식 = 기준연금액의 250% − 국민연금 급여액등 (급여액 150% 초과~200% 이하 구간에서 비교) */
+    var link = BP26.pensionLink;
+    var linkInfo = { applicable: false, estimate: null, aFormula: null, bFormula: null };
+    var aFormula = null;
+    if (aAmount > 0) {
+      var aBase = Math.max(0, BP26.baseAmount - (2 / 3) * aAmount);
+      aFormula = Math.max(link.addon, Math.min(BP26.baseAmount, bp26Floor10(aBase + link.addon)));
+      linkInfo.aFormula = aFormula;
+    }
+    if (pubWon > link.threshold) {
+      linkInfo.applicable = true;
+      if (pubWon <= link.cap200) {
+        var bFormula = Math.max(0, Math.min(BP26.baseAmount, link.cap250 - pubWon));
+        linkInfo.bFormula = bFormula;
+        linkInfo.estimate = aFormula != null ? Math.max(aFormula, bFormula) : bFormula;
+      } else {
+        linkInfo.estimate = aFormula;
+      }
+    } else if (aAmount > link.threshold) {
+      linkInfo.applicable = true;
+      linkInfo.estimate = aFormula;
+    }
+
+    /* 소득역전방지 감액 위험: 소득인정액 + 기초연금액(부부감액 후) > 선정기준액 */
+    var inversionExcess = eligible ? (incomeRecognized + monthlyTotal - criteria) : 0;
+
+    return {
+      house: house, area: area, twoRecipients: two,
+      workWon: workWon, pubWon: pubWon, otherWon: otherWon, aAmount: aAmount,
+      generalWon: generalWon, financeWon: financeWon, debtWon: debtWon,
+      workAfterDeduction: workAfterDeduction, earnedEval: earnedEval, incomeEval: incomeEval,
+      financeAfterDeduction: financeAfterDeduction, baseProperty: baseProperty,
+      propertyRaw: propertyRaw, propertyBase: propertyBase, propertyEval: propertyEval,
+      propertyRate: BP26.propertyRate,
+      incomeRecognized: incomeRecognized,
+      criteria: criteria, eligible: eligible, gap: criteria - incomeRecognized,
+      perPerson: perPerson, monthlyTotal: eligible ? monthlyTotal : 0,
+      baseMonthlyTotal: monthlyTotal, payouts: payouts,
+      link: linkInfo,
+      incomeInversionRisk: inversionExcess > 0,
+      inversionExcess: inversionExcess > 0 ? inversionExcess : 0
+    };
+  }
+
   /* 아동수당 자동지급 확인 (KP.calcChildAllowanceCheck)
      - 근거: 아동수당법(법률 제22101호, 2026.10.20. 공포, 2027.1.21. 시행) 부칙 제1조~제3조
        · 2027.1.21. 이후 출생아: 별도 신청 없이 출생한 달부터(제10조제1항)
@@ -684,7 +803,7 @@
     calcFreelancer: calcFreelancer, freelancerVerdict: freelancerVerdict, freelancerTip: freelancerTip,
     calcSalary2027: calcSalary2027, salaryVerdict: salaryVerdict, salaryTip: salaryTip,
     calcMinimumWage: calcMinimumWage, minWageVerdict: minWageVerdict, minWageTip: minWageTip,
-    calcBasicPension: calcBasicPension, classifyBasicPensionTier: classifyBasicPensionTier, bpHousehold: bpHousehold,
+    calcBasicPension: calcBasicPension, calcBasicPension2026: calcBasicPension2026, classifyBasicPensionTier: classifyBasicPensionTier, bpHousehold: bpHousehold,
     basicPensionVerdict: basicPensionVerdict, basicPensionTip: basicPensionTip,
     calcChildAllowanceCheck: calcChildAllowanceCheck,
     formatWon: formatWon, ONNURI_PLACES: ONNURI_PLACES, FREELANCER_JOBS: FREELANCER_JOBS,
@@ -698,6 +817,74 @@
   function $(id) { return document.getElementById(id); }
   function $all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
 
+  /* ---------- v17: 모바일 햄버거 메뉴 (≤768px) ---------- */
+  var navToggle = $('nav-toggle');
+  var mobileMenu = $('mobile-menu');
+  var mobileBackdrop = $('mobile-backdrop');
+
+  function isMobileMenuOpen() {
+    return !!(mobileMenu && !mobileMenu.hidden);
+  }
+  function closeMobileMenu(restoreFocus) {
+    if (!isMobileMenuOpen()) return;
+    mobileMenu.hidden = true;
+    if (mobileBackdrop) mobileBackdrop.hidden = true;
+    document.body.classList.remove('nav-open');
+    if (navToggle) {
+      navToggle.setAttribute('aria-expanded', 'false');
+      navToggle.setAttribute('aria-label', '메뉴 열기');
+      if (restoreFocus) navToggle.focus();
+    }
+  }
+  function openMobileMenu() {
+    if (!mobileMenu || !navToggle) return;
+    mobileMenu.hidden = false;
+    if (mobileBackdrop) mobileBackdrop.hidden = false;
+    document.body.classList.add('nav-open');
+    navToggle.setAttribute('aria-expanded', 'true');
+    navToggle.setAttribute('aria-label', '메뉴 닫기');
+    var first = mobileMenu.querySelector('a, button');
+    if (first && first.focus) first.focus();
+  }
+  if (navToggle && mobileMenu) {
+    navToggle.addEventListener('click', function () {
+      if (isMobileMenuOpen()) closeMobileMenu(true);
+      else openMobileMenu();
+    });
+    if (mobileBackdrop) {
+      mobileBackdrop.addEventListener('click', function () { closeMobileMenu(true); });
+    }
+    document.addEventListener('click', function (e) {
+      if (!isMobileMenuOpen()) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('.site-header')) return;
+      closeMobileMenu(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!isMobileMenuOpen()) return;
+      if (e.key === 'Escape' || e.key === 'Esc') {
+        closeMobileMenu(true);
+        return;
+      }
+      if (e.key === 'Tab') {
+        var f = $all('.site-header a[href], .site-header button:not([disabled])').filter(function (el) {
+          var r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+        });
+        if (!f.length) return;
+        var firstEl = f[0], lastEl = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
+        else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+      }
+    });
+    mobileMenu.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('a')) closeMobileMenu(true);
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 768) closeMobileMenu(false);
+    });
+  }
+
   /* ---------- 홈: 전체(카테고리 섹션) / ?cat= 개별 탭 목록 + 글 더 보기 ---------- */
   var homeSections = $('home-sections');
   if (homeSections) {
@@ -707,6 +894,7 @@
     var listTitle = $('list-title');
     var listDesc = $('list-desc');
     var tabLinks = $all('.tabs .tab');
+    var mTabLinks = $all('.mobile-menu .m-tab');
     var catGrids = $all('.cat-grid', homeSections);
     var moreLinks = $all('.cat-more', homeSections);
     var loadMoreWrap = $('load-more-wrap');
@@ -732,6 +920,11 @@
 
     var setActiveTab = function (cat) {
       tabLinks.forEach(function (t) {
+        var on = t.getAttribute('data-tab') === cat;
+        t.classList.toggle('active', on);
+        if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+      });
+      mTabLinks.forEach(function (t) {
         var on = t.getAttribute('data-tab') === cat;
         t.classList.toggle('active', on);
         if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
@@ -813,6 +1006,14 @@
     };
 
     tabLinks.forEach(function (t) {
+      t.addEventListener('click', function (e) {
+        if (!isPlainClick(e)) return;
+        e.preventDefault();
+        go(t.getAttribute('href') || '/');
+      });
+    });
+
+    mTabLinks.forEach(function (t) {
       t.addEventListener('click', function (e) {
         if (!isPlainClick(e)) return;
         e.preventDefault();
@@ -1403,12 +1604,24 @@
   initMwActions();
   if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', initMwActions);
 
-  /* ---------- 계산기 7: 2027년 기초연금 예상 수령액 (v15 UX 개편) ---------- */
+  /* ---------- 계산기 7: 2027년 기초연금 예상 수령액 / 2026년 수급 여부 (v16) ----------
+     - 모드 탭: '2027년 예상액 보기'(v15 계산식 그대로) / '2026년 수급 여부 계산하기'(2026년 확정 기준 소득인정액)
+     - 2026년 모드는 2026년 선정기준액·기준연금액(확정)으로만 판정한다. 2027년 선정기준액·구간 경계는 고시 전이라
+       임의의 소득 기준으로 2027년 수급 여부를 판정하지 않는다. */
+  var bpTabs = $all('.calc-mode-tab[data-bp-mode]');
+  var bpPanel2027 = $('bp-panel-2027');
+  var bpPanel2026 = $('bp-panel-2026');
+  var bpMode = '2027';
   var bpHouses = $all('input[name="bp-house"]');
   var bpTiers = $all('input[name="bp-tier"]');
   var bpResult = $('bp-result');
   var bpHouseNoteEl = $('bp-house-note');
   var bpCopyBtn = $('bp-copy'), bpShareBtn = $('bp-share'), bpResetBtn = $('bp-reset'), bpStatus = $('bp-action-status');
+  var bp26House = $all('input[name="bp26-house"]');
+  var bp26Area = $all('input[name="bp26-area"]');
+  var bp26Work = $('bp26-work'), bp26Pub = $('bp26-public'), bp26A = $('bp26-a');
+  var bp26General = $('bp26-general'), bp26Finance = $('bp26-finance'), bp26Debt = $('bp26-debt'), bp26Other = $('bp26-other');
+  var BP26_DEFAULTS = { work: '0', pub: '0', a: '', general: '20000', finance: '3000', debt: '0', other: '0' };
 
   function currentBpHouse() {
     for (var i = 0; i < bpHouses.length; i++) if (bpHouses[i].checked) return bpHouses[i].value;
@@ -1418,6 +1631,40 @@
     for (var i = 0; i < bpTiers.length; i++) if (bpTiers[i].checked) return bpTiers[i].value;
     return 't1';
   }
+  function bp26Num(el) {
+    if (!el) return 0;
+    var v = Number(String(el.value).replace(/,/g, ''));
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+  function currentBp26Input() {
+    return {
+      house: checkedValue(bp26House, 'single'),
+      area: checkedValue(bp26Area, 'metro'),
+      work: bp26Num(bp26Work), publicPension: bp26Num(bp26Pub), aAmount: bp26Num(bp26A),
+      general: bp26Num(bp26General), finance: bp26Num(bp26Finance), debt: bp26Num(bp26Debt), other: bp26Num(bp26Other)
+    };
+  }
+  function bpWonText(won) {
+    won = Math.max(0, Math.round(Number(won) || 0));
+    if (won >= 100000000) {
+      var eok = Math.floor(won / 100000000);
+      var man = Math.floor((won % 100000000) / 10000);
+      return comma(eok) + '억' + (man > 0 ? ' ' + comma(man) + '만' : '') + ' 원';
+    }
+    if (won >= 10000) {
+      var manPart = Math.floor(won / 10000);
+      var rest = won % 10000;
+      return comma(manPart) + '만' + (rest > 0 ? ' ' + comma(rest) : '') + ' 원';
+    }
+    return comma(won) + '원';
+  }
+  function bpRangeText(minV, maxV, suffix) { return comma(minV) + '~<wbr>' + comma(maxV) + (suffix || '원'); }
+  function bpReceiptRow(label, amount, small, opts) {
+    opts = opts || {};
+    var cls = 'calc-receipt-row' + (opts.sub ? ' is-sub' : '') + (opts.strong ? ' is-strong' : '') + (opts.up ? ' is-up' : '');
+    return '<div class="' + cls + '"><dt>' + label + '</dt><dd>' + amount + (small ? '<small>' + small + '</small>' : '') + '</dd></div>';
+  }
+
   function bpVerified() { return (KKP_DATA.lastVerified || '').replace(/-/g, '.'); }
   function bpBadge(kind, text) { return '<span class="calc-badge ' + kind + '">' + text + '</span>'; }
   function bpDetailRow(dt, dd, small, total) {
@@ -1457,7 +1704,7 @@
       var cutNote = r.twoRecipients ? (r.tier === 't3' ? '각 20% 감액 · 1인당 ' + comma(r.aprEach) + '원' : '각 10% 감액 · 1인당 ' + comma(r.aprEach) + '원') : '감액 전 최대';
       meta = houseBase + ' · ' + BP.tiers[r.tier].label + ' · ' + cutNote;
     }
-    var janLine = '2027년 1~3월은 ' + (r.twoRecipients ? '부부 합계 <strong>월 ' + comma(r.janTotal) + '원</strong> (1인당 ' + comma(r.janEach) + '원, 각 20% 감액)' : '<strong>월 ' + comma(r.janTotal) + '원</strong>') + ' <span class="calc-tag-fixed">예산 반영</span>';
+    var janLine = '2027년 1~3월은 ' + (r.twoRecipients ? '부부 합계 <strong>월 ' + comma(r.janTotal) + '원</strong> (1인당 ' + comma(r.janEach) + '원, 각 20% 감액)' : '<strong>월 ' + comma(r.janTotal) + '원</strong>') + ' <span class="calc-tag-fixed">확정 · 예산 반영</span>';
     var upHtml;
     if (unknown) upHtml = '<div class="calc-hero-up"><span class="calc-hero-up-label">4월부터 월 증가액</span><strong>0 ~ +' + comma(r.monthlyUpMax) + '원</strong></div>';
     else if (r.monthlyUp > 0) upHtml = '<div class="calc-hero-up"><span class="calc-hero-up-label">4월부터 월 증가액</span><strong>+' + comma(r.monthlyUp) + '원</strong></div>';
@@ -1469,16 +1716,25 @@
       '<p class="calc-hero-jan">' + janLine + '</p>' + upHtml + '</section>';
   }
 
-  function bpTilesHtml(r) {
-    var annual, up;
+  function bpReceiptHtml(r) {
+    var rows = [];
+    var janSmall;
+    if (r.twoRecipients) janSmall = '1인당 ' + comma(r.janEach) + '원 · 각 20% 감액';
+    else if (r.house === 'couple1') janSmall = '부부 중 1인 수급 · 20% 부부감액 없음';
+    else janSmall = '구간과 상관없이 같은 금액';
+    rows.push(bpReceiptRow('2027년 1~3월', comma(r.janTotal) + '원', janSmall));
     if (r.unknown) {
-      annual = '<dt>2027년 연간 예상 (1~12월)</dt><dd>' + comma(r.annualMin) + '~' + comma(r.annualMax) + '원<small>1~3월 ' + comma(r.jan3) + '원 + 4~12월 ' + comma(r.apr9Min) + '~' + comma(r.apr9Max) + '원</small></dd>';
-      up = '<dt>전년도(2026년) 대비</dt><dd>0 ~ +' + comma(r.annualUpMax) + '원<small>2026년 ' + comma(r.annual2026) + '원</small></dd>';
+      rows.push(bpReceiptRow('2027년 연간 예상', bpRangeText(r.annualMin, r.annualMax), '1~3월 + 4~12월 합계 (구간에 따라)', { strong: true }));
+      rows.push(bpReceiptRow('└ 1~3월 (3개월)', comma(r.jan3) + '원', comma(r.janTotal) + '원 × 3개월', { sub: true }));
+      rows.push(bpReceiptRow('└ 4~12월 (9개월)', bpRangeText(r.apr9Min, r.apr9Max), bpRangeText(r.aprMinTotal, r.aprMaxTotal) + ' × 9개월', { sub: true }));
+      rows.push(bpReceiptRow('2026년 대비', '0 ~ +<wbr>' + comma(r.annualUpMax) + '원', '2026년 ' + comma(r.annual2026) + '원', { up: r.annualUpMax > 0 }));
     } else {
-      annual = '<dt>2027년 연간 예상 (1~12월)</dt><dd>' + comma(r.annual) + '원<small>1~3월 ' + comma(r.jan3) + '원 + 4~12월 ' + comma(r.apr9) + '원</small></dd>';
-      up = '<dt>전년도(2026년) 대비</dt><dd>' + (r.annualUp > 0 ? '+' + comma(r.annualUp) + '원' : '0원 · 변동 없음') + '<small>2026년 ' + comma(r.annual2026) + '원</small></dd>';
+      rows.push(bpReceiptRow('2027년 연간 예상', comma(r.annual) + '원', '1~3월 + 4~12월 합계', { strong: true }));
+      rows.push(bpReceiptRow('└ 1~3월 (3개월)', comma(r.jan3) + '원', comma(r.janTotal) + '원 × 3개월', { sub: true }));
+      rows.push(bpReceiptRow('└ 4~12월 (9개월)', comma(r.apr9) + '원', comma(r.aprTotal) + '원 × 9개월 (개정안 통과 시)', { sub: true }));
+      rows.push(bpReceiptRow('2026년 대비', r.annualUp > 0 ? '+' + comma(r.annualUp) + '원' : '0원 · 변동 없음', '2026년 ' + comma(r.annual2026) + '원', { up: r.annualUp > 0 }));
     }
-    return '<div class="calc-tiles"><dl class="calc-tile">' + annual + '</dl><dl class="calc-tile calc-tile-up">' + up + '</dl></div>';
+    return '<dl class="calc-receipt" aria-label="2027년 예상 수령액 내역">' + rows.join('') + '</dl>';
   }
 
   function bpRetroHtml(r) {
@@ -1552,22 +1808,9 @@
       rows.push(bpDetailRow('1~3월 소급(물가 인상분)', r.retroTotal > 0 ? (r.twoRecipients ? '1인당 27,270원 × 2명 = ' + comma(r.retroTotal) + '원(감액 전 단순 합산)' : '9,090원 × 3개월 = ' + comma(r.retroTotal) + '원') : '0원', r.retroTotal > 0 ? '별도 지급' : '45~70% 구간 제외'));
     }
     return '<details class="calc-details" id="bp-details"><summary>상세 계산 내역 보기</summary><div class="calc-details-body">' +
-      '<dl class="calc-detail-rows">' + rows.join('') + '</dl>' +
+      '<dl class="calc-detail-rows">' + rows.join('').replace(/~/g, '~<wbr>') + '</dl>' +
       '<p class="calc-details-note">계산식: 1~3월 3개월 + 4~12월 9개월. 30~45% 구간 358,790원은 예산안 기준(물가 2.6% 가정) 예상액이고, 부부 10% 감액 후 금액은 10원 단위로 맞췄어요. 국민연금 연계 감액·소득역전방지 감액·직역연금 조정과 소급 지급액은 연간 합계에 넣지 않았어요.</p>' +
       '</div></details>';
-  }
-
-  function renderBasicPension() {
-    var r = calcBasicPension(currentBpHouse(), currentBpTier());
-    if (bpHouseNoteEl) bpHouseNoteEl.innerHTML = bpHouseNoteHtml(r.house);
-    if (bpResult) {
-      bpResult.innerHTML = bpHeroHtml(r) + bpTilesHtml(r) + bpRetroHtml(r) + (r.unknown ? bpCompareHtml(r) : '') + bpDetailsHtml(r);
-    }
-    bpHouses.concat(bpTiers).forEach(function (el) {
-      var lab = el.closest ? el.closest('.calc-option') : null;
-      if (lab) lab.classList.toggle('is-checked', el.checked);
-    });
-    return r;
   }
 
   function bpResultText(r, withUrl) {
@@ -1594,9 +1837,163 @@
     return lines.join('\n');
   }
 
+  /* --- 2026년 수급 여부 계산 결과 렌더 (2026년 확정 기준) --- */
+  function bp26HeroHtml(r) {
+    var badge = r.eligible
+      ? bpBadge('is-fixed', '2026년 확정 기준 · 수급 가능')
+      : bpBadge('is-warn', '선정기준액 초과 · 대상 아님');
+    var meta, upLabel, upValue, amount;
+    if (r.eligible) {
+      amount = '<p class="calc-hero-amount"><span class="calc-hero-num">' + comma(r.monthlyTotal) + '</span><span class="calc-hero-unit">원</span></p>';
+      if (r.house === 'couple2') meta = '부부 모두 수급 · 합계 기준 · 1인당 ' + comma(r.perPerson) + '원(각 20% 감액)';
+      else if (r.house === 'couple1') meta = '부부 중 1명만 수급 · 본인 1인 · 20% 부부감액 없음';
+      else meta = '단독가구 · 기준연금액 100% · ' + BP26.areaLabel[r.area];
+      upLabel = '선정기준액까지 여유';
+      upValue = comma(r.gap) + '원';
+    } else {
+      amount = '<p class="calc-hero-amount"><span class="calc-hero-num">0</span><span class="calc-hero-unit">원</span></p>';
+      meta = '소득인정액이 선정기준액(' + comma(r.criteria) + '원)보다 ' + comma(r.incomeRecognized - r.criteria) + '원 많아요.';
+      upLabel = '선정기준액 초과';
+      upValue = '+' + comma(r.incomeRecognized - r.criteria) + '원';
+    }
+    return '<section class="calc-hero' + (r.eligible ? '' : ' is-flat') + '" aria-label="핵심 계산 결과">' +
+      '<div class="calc-hero-head"><p class="calc-hero-label">2026년 월 기준연금액(예상)</p>' + badge + '</div>' +
+      amount + '<p class="calc-hero-meta">' + meta + '</p>' +
+      '<div class="calc-hero-up"><span class="calc-hero-up-label">' + upLabel + '</span><strong>' + upValue + '</strong></div></section>';
+  }
+
+  function bp26RecipientsText(r) {
+    if (!r.eligible) return '대상 아님 (0원)';
+    return r.payouts.map(function (p) { return p.who + ' ' + comma(p.amount) + '원'; }).join(' · ');
+  }
+
+  function bp26ReceiptHtml(r) {
+    var rows = [];
+    var recSub;
+    if (!r.eligible) recSub = '소득인정액이 선정기준액보다 ' + comma(r.incomeRecognized - r.criteria) + '원 많아요';
+    else if (r.house === 'couple2') recSub = '합계 ' + comma(r.baseMonthlyTotal) + '원 · 각 20% 감액';
+    else if (r.house === 'couple1') recSub = '배우자는 수급 대상 아님 · 20% 부부감액 없음';
+    else recSub = '기준연금액 100%';
+    rows.push(bpReceiptRow('소득인정액', comma(r.incomeRecognized) + '원', '소득평가액 + 재산의 소득환산액', { strong: true }));
+    rows.push(bpReceiptRow('└ 소득평가액', comma(r.incomeEval) + '원',
+      '근로 반영 ' + comma(r.earnedEval) + '원 + 공적연금·기타 ' + comma(r.pubWon + r.otherWon) + '원', { sub: true }));
+    rows.push(bpReceiptRow('└ 재산의 소득환산액', comma(r.propertyEval) + '원',
+      '차감 재산 ' + bpWonText(r.propertyBase) + ' × 4% ÷ 12', { sub: true }));
+    rows.push(bpReceiptRow('선정기준액 (2026 확정)', comma(r.criteria) + '원', r.house === 'single' ? '단독가구' : '부부가구'));
+    rows.push(bpReceiptRow('받는 사람별', bp26RecipientsText(r), recSub, { strong: r.eligible }));
+    return '<dl class="calc-receipt" aria-label="2026년 소득인정액 계산 내역">' + rows.join('') + '</dl>';
+  }
+
+  function bp26NotesHtml(r) {
+    var link = BP26.pensionLink;
+    var items = [];
+    items.push('이 결과는 <strong>2026년 확정 기준</strong>(선정기준액 단독 2,470,000원 · 부부 3,952,000원, 기준연금액 349,700원)으로 계산한 예상이에요. 2027년 선정기준액은 아직 고시 전이에요(법정 기한 2026년 12월 31일).');
+    if (r.link.applicable) {
+      if (r.link.estimate != null) {
+        if (r.pubWon > link.threshold) {
+          items.push('국민연금 연계감액 참고: 국민연금 급여액 기준으로 추정한 1인 기초연금액은 약 <strong>' + comma(r.link.estimate) + '원</strong>이에요. 국민연금 급여액(부양가족연금 제외)이 기준연금액의 150%(524,550원)를 넘으면 A급여액에 따라 연계감액돼요.');
+        } else {
+          items.push('A급여가 기준연금액의 150%(524,550원)를 넘어요. A급여액 기준 산식으로는 1인 기초연금액이 약 <strong>' + comma(r.link.estimate) + '원</strong>이에요. 국민연금 급여액을 함께 입력하면 더 정확해요.');
+        }
+      } else {
+        items.push('국민연금 급여액이 기준연금액의 150%(524,550원)를 넘어요. <strong>A급여</strong>를 입력하면 연계감액 후 금액을 참고로 계산해 드려요.');
+      }
+    } else {
+      items.push('국민연금 급여액(부양가족연금 제외)이 기준연금액의 150%(524,550원)를 넘으면 A급여액에 따라 연계감액될 수 있어요.');
+    }
+    if (r.incomeInversionRisk) {
+      items.push('소득역전방지 감액 가능: 소득인정액과 기초연금액을 더하면 선정기준액을 <strong>' + comma(r.inversionExcess) + '원</strong> 넘어요. 넘는 범위에서 기초연금액이 줄 수 있어요(최저연금액 보장).');
+    } else {
+      items.push('소득역전방지 감액: 소득인정액과 기초연금액(부부감액 후)을 더한 금액이 선정기준액을 넘으면 초과 범위에서 감액될 수 있어요(최저연금액 보장).');
+    }
+    items.push('최종 수급 여부와 금액은 국민연금공단의 조사·결정으로 확정돼요. <a class="calc-inline-link" href="' + BP.sources.mockCalc + '" target="_blank" rel="noopener noreferrer">복지로 기초연금 모의계산으로 확인하기 ↗</a>');
+    return '<div class="calc-caution"><h3>꼭 확인해 주세요</h3><ul><li>' + items.join('</li><li>') + '</li></ul></div>';
+  }
+
+  function bp26DetailsHtml(r) {
+    var rows = [];
+    rows.push(bpDetailRow('근로소득 (월, 세전)', comma(r.workWon) + '원', '116만 원 공제 후 ' + comma(r.earnedEval) + '원 반영(70%)'));
+    rows.push(bpDetailRow('국민연금 등 공적연금 (월)', comma(r.pubWon) + '원', '100% 반영'));
+    rows.push(bpDetailRow('기타 소득 (월)', comma(r.otherWon) + '원', '100% 반영'));
+    rows.push(bpDetailRow('소득평가액', comma(r.incomeEval) + '원', '근로 ' + comma(r.earnedEval) + '원 + 공적연금·기타 ' + comma(r.pubWon + r.otherWon) + '원', true));
+    rows.push(bpDetailRow('일반재산', bpWonText(r.generalWon), ''));
+    rows.push(bpDetailRow('기본재산액 (' + BP26.areaLabel[r.area] + ')', bpWonText(r.baseProperty), '재산의 소득환산에서 차감'));
+    rows.push(bpDetailRow('금융재산 공제 후', bpWonText(r.financeAfterDeduction), '금융재산 ' + bpWonText(r.financeWon) + ' − 2,000만 원'));
+    rows.push(bpDetailRow('부채', bpWonText(r.debtWon), ''));
+    rows.push(bpDetailRow('소득환산 대상 재산', bpWonText(r.propertyBase), '음수는 0 처리 · × 4% ÷ 12'));
+    rows.push(bpDetailRow('재산의 소득환산액', comma(r.propertyEval) + '원', '', true));
+    rows.push(bpDetailRow('소득인정액', comma(r.incomeRecognized) + '원', '소득평가액 + 재산의 소득환산액', true));
+    rows.push(bpDetailRow('선정기준액 (2026 확정)', comma(r.criteria) + '원', r.house === 'single' ? '단독가구' : '부부가구'));
+    rows.push(bpDetailRow('판정', r.eligible ? '수급 가능' : '선정기준액 초과(대상 아님)', r.eligible ? '소득인정액 ≤ 선정기준액' : '초과 ' + comma(r.incomeRecognized - r.criteria) + '원'));
+    if (r.aAmount > 0) rows.push(bpDetailRow('국민연금 A급여', comma(r.aAmount) + '원', r.link.aFormula != null ? 'A급여액 적용 산식 기준 약 ' + comma(r.link.aFormula) + '원(1인)' : ''));
+    return '<details class="calc-details" id="bp26-details"><summary>2026년 소득인정액 상세 계산 내역 보기</summary><div class="calc-details-body">' +
+      '<dl class="calc-detail-rows">' + rows.join('') + '</dl>' +
+      '<p class="calc-details-note">계산식: 소득인정액 = {0.7 × (근로소득 − 116만 원)} + 공적연금·기타소득 + [{(일반재산 − 기본재산액) + (금융재산 − 2,000만 원) − 부채} × 4% ÷ 12]. 음수는 0으로 처리하고 10원 미만은 버려요. 고급자동차·회원권의 월 100% 소득환산, 무료임차소득, 국민연금 연계감액과 소득역전방지 감액은 결과 금액에 넣지 않았어요.</p>' +
+      '</div></details>';
+  }
+
+  function bp26ResultText(r, withUrl) {
+    var lines = [];
+    lines.push('[2026년 기초연금 수급 여부 — 2026년 확정 기준]');
+    lines.push('· 조건: ' + (r.house === 'couple2' ? '부부 모두 수급' : (r.house === 'couple1' ? '부부 중 1명만 수급' : '단독가구')) + ' · ' + BP26.areaLabel[r.area] + ' (기본재산액 ' + bpWonText(r.baseProperty) + ')');
+    lines.push('· 소득인정액: ' + comma(r.incomeRecognized) + '원 (소득평가액 ' + comma(r.incomeEval) + '원 + 재산의 소득환산액 ' + comma(r.propertyEval) + '원)');
+    lines.push('· 선정기준액 (2026 확정): ' + comma(r.criteria) + '원');
+    lines.push('· 판정: ' + (r.eligible ? '수급 가능' : '선정기준액 초과(대상 아님, ' + comma(r.incomeRecognized - r.criteria) + '원 초과)'));
+    if (r.eligible) {
+      if (r.house === 'couple2') lines.push('· 월 기준연금액(예상): 부부 합계 ' + comma(r.monthlyTotal) + '원 (본인 · 배우자 각 ' + comma(r.perPerson) + '원, 각 20% 감액)');
+      else lines.push('· 월 기준연금액(예상): 본인 ' + comma(r.monthlyTotal) + '원' + (r.house === 'couple1' ? ' (배우자는 수급 대상 아님 · 20% 부부감액 없음)' : ''));
+    }
+    if (r.link.applicable) {
+      lines.push('· 국민연금 연계감액 참고: ' + (r.link.estimate != null ? '1인 약 ' + comma(r.link.estimate) + '원' : 'A급여를 입력하면 계산 가능'));
+    }
+    if (r.incomeInversionRisk) lines.push('· 소득역전방지 감액 가능: 소득인정액 + 기초연금액이 선정기준액을 ' + comma(r.inversionExcess) + '원 초과');
+    lines.push('※ 2026년 확정 기준으로 단순화한 참고용 계산이에요. 국민연금 연계감액·소득역전방지 감액·고급자동차 및 회원권의 소득환산은 별도 안내로만 알려 드려요. 최종 수급 여부는 국민연금공단 조사·결정으로 확정돼요.');
+    if (withUrl !== false) lines.push('출처: https://kkulpickon.com/tools/basic-pension-calc.html (' + bpVerified() + ' 확인)');
+    return lines.join('\n');
+  }
+
+  function currentBpCopyText(withUrl) {
+    if (bpMode === '2026') return bp26ResultText(calcBasicPension2026(currentBp26Input()), withUrl);
+    return bpResultText(calcBasicPension(currentBpHouse(), currentBpTier()), withUrl);
+  }
+
+  function renderBasicPension() {
+    if (!bpResult) return null;
+    if (bpMode === '2026') {
+      var r26 = calcBasicPension2026(currentBp26Input());
+      bpResult.innerHTML = bp26HeroHtml(r26) + bp26ReceiptHtml(r26) + bp26NotesHtml(r26) + bp26DetailsHtml(r26);
+      bp26House.concat(bp26Area).forEach(function (el) {
+        var lab = el.closest ? el.closest('label') : null;
+        if (lab) lab.classList.toggle('is-checked', el.checked);
+      });
+      return r26;
+    }
+    var r = calcBasicPension(currentBpHouse(), currentBpTier());
+    if (bpHouseNoteEl) bpHouseNoteEl.innerHTML = bpHouseNoteHtml(r.house);
+    bpResult.innerHTML = bpHeroHtml(r) + bpReceiptHtml(r) + bpRetroHtml(r) + (r.unknown ? bpCompareHtml(r) : '') + bpDetailsHtml(r);
+    bpHouses.concat(bpTiers).forEach(function (el) {
+      var lab = el.closest ? el.closest('.calc-option') : null;
+      if (lab) lab.classList.toggle('is-checked', el.checked);
+    });
+    return r;
+  }
+
+  function setBpMode(mode) {
+    bpMode = mode === '2026' ? '2026' : '2027';
+    if (bpPanel2027) bpPanel2027.hidden = bpMode !== '2027';
+    if (bpPanel2026) bpPanel2026.hidden = bpMode !== '2026';
+    renderBasicPension();
+  }
+
   if (bpResult) {
     bpHouses.forEach(function (el) { el.addEventListener('change', renderBasicPension); });
     bpTiers.forEach(function (el) { el.addEventListener('change', renderBasicPension); });
+    bp26House.concat(bp26Area).forEach(function (el) { el.addEventListener('change', renderBasicPension); });
+    [bp26Work, bp26Pub, bp26A, bp26General, bp26Finance, bp26Debt, bp26Other].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', renderBasicPension);
+      el.addEventListener('change', renderBasicPension);
+    });
     renderBasicPension();
   }
 
@@ -1606,17 +2003,35 @@
     bpActionsBound = true;
     window.KPUI.bindActions({
       copyBtn: bpCopyBtn, shareBtn: bpShareBtn, resetBtn: bpResetBtn, statusEl: bpStatus,
-      getCopyText: function () { return bpResultText(calcBasicPension(currentBpHouse(), currentBpTier())); },
+      getCopyText: function () { return currentBpCopyText(); },
       getShareData: function () {
-        var r = calcBasicPension(currentBpHouse(), currentBpTier());
-        return { title: '2027년 기초연금 예상 수령액', text: bpResultText(r, false), url: 'https://kkulpickon.com/tools/basic-pension-calc.html' };
+        return {
+          title: bpMode === '2026' ? '2026년 기초연금 수급 여부 (2026년 확정 기준)' : '2027년 기초연금 예상 수령액',
+          text: currentBpCopyText(false),
+          url: 'https://kkulpickon.com/tools/basic-pension-calc.html'
+        };
       },
       onReset: function () {
         bpHouses.forEach(function (el) { el.checked = (el.value === 'single'); });
         bpTiers.forEach(function (el) { el.checked = (el.value === 't1'); });
+        bp26House.forEach(function (el) { el.checked = (el.value === 'single'); });
+        bp26Area.forEach(function (el) { el.checked = (el.value === 'metro'); });
+        if (bp26Work) bp26Work.value = BP26_DEFAULTS.work;
+        if (bp26Pub) bp26Pub.value = BP26_DEFAULTS.pub;
+        if (bp26A) bp26A.value = BP26_DEFAULTS.a;
+        if (bp26General) bp26General.value = BP26_DEFAULTS.general;
+        if (bp26Finance) bp26Finance.value = BP26_DEFAULTS.finance;
+        if (bp26Debt) bp26Debt.value = BP26_DEFAULTS.debt;
+        if (bp26Other) bp26Other.value = BP26_DEFAULTS.other;
         renderBasicPension();
       }
     });
+    if (bpTabs.length && typeof window.KPUI.bindTabs === 'function') {
+      window.KPUI.bindTabs({
+        tabs: bpTabs, attr: 'data-bp-mode',
+        onChange: function (mode) { setBpMode(mode); }
+      });
+    }
   }
   initBpActions();
   if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', initBpActions);

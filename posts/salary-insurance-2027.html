@@ -143,6 +143,9 @@
       <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M38.06 5.5 L51.92 13.5 Q57.98 17 57.98 24 L57.98 40 Q57.98 47 51.92 50.5 L38.06 58.5 Q32 62 25.94 58.5 L12.08 50.5 Q6.02 47 6.02 40 L6.02 24 Q6.02 17 12.08 13.5 L25.94 5.5 Q32 2 38.06 5.5 Z" fill="#2563EB"/><path d="M32 18c0 0 10.5 11 10.5 18a10.5 10.5 0 0 1-21 0c0-7 10.5-18 10.5-18Z" fill="#fff"/><circle cx="26.3" cy="38.6" r="3.2" fill="#BFDBFE"/></svg>
       <span class="brand-text"><strong>꿀픽온</strong><small>kkulpickon.com</small></span>
     </a>
+    <button class="nav-toggle" type="button" id="nav-toggle" aria-label="메뉴 열기" aria-controls="mobile-menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
   </div>
   <nav class="tabs" aria-label="주제별 보기">
     <div class="wrap tabs-inner" id="tabs">
@@ -153,7 +156,21 @@
       <a class="tab" href="/?cat=tools" data-tab="tools">혜택 계산기</a>
     </div>
   </nav>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav class="m-nav wrap" aria-label="모바일 메뉴">
+      <a class="m-tab" href="/" data-tab="all">전체</a>
+      <a class="m-tab" href="/?cat=welfare" data-tab="welfare">지원금·복지</a>
+      <a class="m-tab" href="/?cat=tax" data-tab="tax">세금·금융</a>
+      <a class="m-tab active" href="/?cat=life" data-tab="life" aria-current="page">생활·꿀팁</a>
+      <a class="m-tab" href="/?cat=tools" data-tab="tools">혜택 계산기</a>
+      <div class="m-divider" role="separator" aria-hidden="true"></div>
+      <div class="m-links">
+        <a href="/about.html">소개</a><span class="m-dot" aria-hidden="true">·</span><a href="/contact.html">문의</a><span class="m-dot" aria-hidden="true">·</span><a href="/privacy.html">개인정보처리방침</a>
+      </div>
+    </nav>
+  </div>
 </header>
+<div class="mobile-backdrop" id="mobile-backdrop" hidden></div>
 <main id="main" class="wrap">
   <article class="article bs-article">
       <nav class="bs-crumb" aria-label="현재 위치">
@@ -165,7 +182,7 @@
       </header>
 
       <figure class="article-thumb bs-thumb bs-thumb-photo">
-        <img src="/images/salary-insurance-2027-thumb.webp" alt="2027년 1월 급여명세서 국민연금 10%, 장기요양 0.9994% 인상과 월급 300만 원이면 월 8,320원 더 내는 4대보험 변동 안내 썸네일" title="2027년 1월 급여명세서 · 국민연금 10% · 장기요양 0.9994% · 월 8,320원 더" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
+        <img src="/images/salary-insurance-2027-thumb.webp" alt="2027 4대보험, 건보료 동결인데 월급이 더 줄어든다 안내 썸네일" title="2027 4대보험 · 건보료 동결인데 월급 더 줄어든다?" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
         <figcaption class="sr-only">2027년 1월부터 국민연금 보험료율이 10%, 장기요양보험료율이 0.9994%로 올라 월급 300만 원 기준 4대보험 본인 부담이 월 8,320원 늘어난다는 내용의 썸네일</figcaption>
       </figure>
 
@@ -331,7 +348,7 @@
       <p>한 달에 8,320원, 1년이면 99,840원을 더 내게 돼요. 늘어난 금액의 대부분은 국민연금(7,500원)이고, 장기요양보험료가 820원을 보태요.</p>
 
       <figure class="article-fig">
-        <img src="/images/salary-insurance-2027-compare.webp" alt="2027년 1월 4대보험 본인 부담 비교 인포그래픽, 월급 300만 원 기준 2026년 29만 1,520원과 2027년 29만 9,840원, 300만 원 월 8,320원·700만 원 월 18,390원 차이" title="2026 vs 2027 · 월급 300만 원 월 8,320원 · 700만 원 월 18,390원" width="800" height="800" loading="lazy" decoding="async">
+        <img src="/images/salary-insurance-2027-compare.webp" alt="2027년 1월 4대보험 본인 부담 비교 인포그래픽, 월급 300만 원 기준 29만 1,520원에서 29만 9,840원으로 월 8,320원 증가" title="2026 vs 2027 · 월급 300만 원 월 8,320원 · 700만 원 월 18,390원" width="800" height="500" loading="lazy" decoding="async">
         <figcaption class="sr-only">월급 300만 원 직장인의 4대보험 본인 부담이 2026년 29만 1,520원에서 2027년 29만 9,840원으로 오르고, 700만 원은 월 18,390원 늘어난다는 내용을 정리한 인포그래픽이에요.</figcaption>
       </figure>
 
@@ -452,7 +469,7 @@
           </div>
         </a>
         <a class="related-card" href="/posts/freelancer-tax-2027.html">
-          <div class="rc-thumb"><img src="/images/freelancer-tax-2027-thumb.webp" alt="프리랜서 원천징수 3.3%에서 2.2%로 2027년 1월부터 인하, 제외 업종과 5월 종합소득세 정리 썸네일" title="프리랜서 원천징수 3.3%→2.2% · 2027년 1월부터 · 제외 업종·5월 세금" width="800" height="450" loading="lazy" decoding="async"></div>
+          <div class="rc-thumb"><img src="/images/freelancer-tax-2027-thumb.webp" alt="2027 원천징수, 프리랜서 3.3% → 2.2% 인하 안내 썸네일" title="2027 원천징수 · 프리랜서 3.3% → 2.2% 인하" width="800" height="450" loading="lazy" decoding="async"></div>
           <div class="rc-body">
             <span class="tag tax">세금·금융</span>
             <h3>프리랜서 3.3%→2.2% 원천징수 인하, 제외 업종과 5월 세금</h3>
@@ -461,13 +478,7 @@
         </a>
       </div>
 
-      <div class="article-trust">
-        <p><strong>운영 주체</strong> 꿀픽온(kkulpickon.com) — 정부·공공기관과 무관한 <strong>독립 민간 정보 사이트</strong>예요. 정부나 공공기관의 공식 사이트가 아니에요.</p>
-        <p><strong>검증·업데이트</strong> 법령·고시·보도자료 같은 공식 1차 자료를 확인해 2026년 12월 27일 기준으로 정리했어요. 이후에 발표된 공식 자료가 이 글보다 우선하며, 정책이 바뀌면 본문·표·FAQ·계산기를 고치고 검증일을 갱신해요.</p>
-        <p><strong>오류 정정</strong> 잘못된 부분을 발견하시면 <a href="/contact.html">문의</a> 페이지로 알려 주세요. 근거를 확인한 뒤 바로 고치고 수정 사실을 남겨요. 이 글은 참고 정보이며, 개별 세금·법률·복지 상담은 국세상담센터(126)·보건복지상담센터(129)·주소지 행정복지센터에서 확인해 주세요.</p>
-      </div>
-
-      <p class="article-source">기준일 2026.12.27 · 운영 꿀픽온(독립 민간 정보 사이트) · 참고: 보건복지부(2026.12.22 장기요양보험료율 보도자료, 2026.9.8 제15차 건정심), 보건복지부고시 제2026-31호, 국민연금법 부칙, 고용산재보험료징수법 시행령</p>
+<p class="article-source">기준일 2026.12.27 · 참고: 보건복지부(2026.12.22 장기요양보험료율 보도자료, 2026.9.8 제15차 건정심), 보건복지부고시 제2026-31호, 국민연금법 부칙, 고용산재보험료징수법 시행령</p>
 
       <a class="back bottom" href="/?cat=life">← 생활·꿀팁 목록으로</a>
   </article>

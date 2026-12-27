@@ -143,7 +143,7 @@
 
 /* ---------- mobile ---------- */
 @media (max-width:720px){
-  .bs-article{--bs-header-h:176px;max-width:100%;margin:14px auto 32px;padding:26px 18px 32px;border-radius:20px}
+  .bs-article{--bs-header-h:64px;max-width:100%;margin:14px auto 32px;padding:26px 18px 32px;border-radius:20px}
   .bs-article h1{font-size:27px;line-height:1.32;letter-spacing:-.02em;margin:4px 0 14px}
   .bs-article .bs-thumb{margin:0 0 20px}
   .bs-article .bs-thumb img{max-height:175px}

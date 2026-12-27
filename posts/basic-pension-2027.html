@@ -151,6 +151,9 @@
       <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M38.06 5.5 L51.92 13.5 Q57.98 17 57.98 24 L57.98 40 Q57.98 47 51.92 50.5 L38.06 58.5 Q32 62 25.94 58.5 L12.08 50.5 Q6.02 47 6.02 40 L6.02 24 Q6.02 17 12.08 13.5 L25.94 5.5 Q32 2 38.06 5.5 Z" fill="#2563EB"/><path d="M32 18c0 0 10.5 11 10.5 18a10.5 10.5 0 0 1-21 0c0-7 10.5-18 10.5-18Z" fill="#fff"/><circle cx="26.3" cy="38.6" r="3.2" fill="#BFDBFE"/></svg>
       <span class="brand-text"><strong>꿀픽온</strong><small>kkulpickon.com</small></span>
     </a>
+    <button class="nav-toggle" type="button" id="nav-toggle" aria-label="메뉴 열기" aria-controls="mobile-menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
   </div>
   <nav class="tabs" aria-label="주제별 보기">
     <div class="wrap tabs-inner" id="tabs">
@@ -161,7 +164,21 @@
       <a class="tab" href="/?cat=tools" data-tab="tools">혜택 계산기</a>
     </div>
   </nav>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav class="m-nav wrap" aria-label="모바일 메뉴">
+      <a class="m-tab" href="/" data-tab="all">전체</a>
+      <a class="m-tab active" href="/?cat=welfare" data-tab="welfare" aria-current="page">지원금·복지</a>
+      <a class="m-tab" href="/?cat=tax" data-tab="tax">세금·금융</a>
+      <a class="m-tab" href="/?cat=life" data-tab="life">생활·꿀팁</a>
+      <a class="m-tab" href="/?cat=tools" data-tab="tools">혜택 계산기</a>
+      <div class="m-divider" role="separator" aria-hidden="true"></div>
+      <div class="m-links">
+        <a href="/about.html">소개</a><span class="m-dot" aria-hidden="true">·</span><a href="/contact.html">문의</a><span class="m-dot" aria-hidden="true">·</span><a href="/privacy.html">개인정보처리방침</a>
+      </div>
+    </nav>
+  </div>
 </header>
+<div class="mobile-backdrop" id="mobile-backdrop" hidden></div>
 <main id="main" class="wrap">
   <article class="article bs-article">
       <nav class="bs-crumb" aria-label="현재 위치">
@@ -336,7 +353,7 @@
       <p>지급 시기와 방법, 별도 신청이 필요한지도 공표되지 않았어요. 45~70% 구간은 소급 대상이 아니에요.</p>
 
       <figure class="article-fig">
-        <img src="/images/basic-pension-2027-compare.webp" alt="2027년 기초연금 1~3월 349,700원(예산 반영)과 4월부터 380,000원 인상안(통과 전)을 비교하고, 1~3월 소급 27,270원과 선정기준액 고시 전 안내를 담은 인포그래픽" title="2027년 기초연금 · 1~3월 349,700원(예산 반영) · 4월부터 380,000원 인상안(통과 전)" width="800" height="800" loading="lazy" decoding="async">
+        <img src="/images/basic-pension-2027-compare.webp" alt="2027년 기초연금 1~3월 349,700원과 4월 인상안 380,000원, 1~3월 소급 27,270원을 비교한 인포그래픽" title="2027년 기초연금 · 1~3월 349,700원(예산 반영) · 4월부터 380,000원 인상안(통과 전)" width="800" height="500" loading="lazy" decoding="async">
         <figcaption class="sr-only">2027년 기초연금 1~3월 349,700원과 4월부터 최대 380,000원 인상안을 비교하고, 1~3월 소급 27,270원과 선정기준액 고시 전 상태를 정리한 인포그래픽이에요.</figcaption>
       </figure>
 
@@ -538,7 +555,7 @@
           </div>
         </a>
         <a class="related-card" href="/posts/child-allowance-2027.html">
-          <div class="rc-thumb"><img src="/images/child-allowance-2027-thumb.webp" alt="2027년 1월 21일 시행 아동수당 자동지급과 1~20일생 신청 필수 안내 썸네일" title="아동수당 자동지급 2027년 1월 21일 시행 · 1~20일생 신청 필수" width="800" height="450" loading="lazy" decoding="async"></div>
+          <div class="rc-thumb"><img src="/images/child-allowance-2027-thumb.webp" alt="2027 아동수당 1월 21일 자동지급, 1~20일생 신청 필수 안내 썸네일" title="2027 아동수당 · 1월 21일 자동지급 · 1~20일생 신청 필수" width="800" height="450" loading="lazy" decoding="async"></div>
           <div class="rc-body">
             <span class="tag welfare">지원금·복지</span>
             <h3>아동수당 자동지급 2027년 1월 21일 시행, 1~20일생 신청 주의</h3>
@@ -547,13 +564,7 @@
         </a>
       </div>
 
-      <div class="article-trust">
-        <p><strong>운영 주체</strong> 꿀픽온(kkulpickon.com) — 정부·공공기관과 무관한 <strong>독립 민간 정보 사이트</strong>예요. 정부나 공공기관의 공식 사이트가 아니에요.</p>
-        <p><strong>검증·업데이트</strong> 법령·고시·보도자료 같은 공식 1차 자료를 확인해 2026년 12월 27일 기준으로 정리했어요. 이후에 발표된 공식 자료가 이 글보다 우선하며, 정책이 바뀌면 본문·표·FAQ·계산기를 고치고 검증일을 갱신해요.</p>
-        <p><strong>오류 정정</strong> 잘못된 부분을 발견하시면 <a href="/contact.html">문의</a> 페이지로 알려 주세요. 근거를 확인한 뒤 바로 고치고 수정 사실을 남겨요. 이 글은 참고 정보이며, 개별 세금·법률·복지 상담은 국세상담센터(126)·보건복지상담센터(129)·주소지 행정복지센터에서 확인해 주세요.</p>
-      </div>
-
-      <p class="article-source">기준일 2026.12.27 · 운영 꿀픽온(독립 민간 정보 사이트) · 참고: 기초연금법 일부개정법률안(대안·의안 2224166, 2026.12.21.), 보건복지부 2027년 예산 확정 보도자료(2026.12.3.), 2027년 경제정책방향(2026.12.22.), 기초연금법 제2조·제8조, 같은 법 시행령 제4조</p>
+<p class="article-source">기준일 2026.12.27 · 참고: 기초연금법 일부개정법률안(대안·의안 2224166, 2026.12.21.), 보건복지부 2027년 예산 확정 보도자료(2026.12.3.), 2027년 경제정책방향(2026.12.22.), 기초연금법 제2조·제8조, 같은 법 시행령 제4조</p>
 
       <a class="back bottom" href="/?cat=welfare">← 지원금·복지 목록으로</a>
   </article>

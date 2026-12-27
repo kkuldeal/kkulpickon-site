@@ -143,6 +143,9 @@
       <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M38.06 5.5 L51.92 13.5 Q57.98 17 57.98 24 L57.98 40 Q57.98 47 51.92 50.5 L38.06 58.5 Q32 62 25.94 58.5 L12.08 50.5 Q6.02 47 6.02 40 L6.02 24 Q6.02 17 12.08 13.5 L25.94 5.5 Q32 2 38.06 5.5 Z" fill="#2563EB"/><path d="M32 18c0 0 10.5 11 10.5 18a10.5 10.5 0 0 1-21 0c0-7 10.5-18 10.5-18Z" fill="#fff"/><circle cx="26.3" cy="38.6" r="3.2" fill="#BFDBFE"/></svg>
       <span class="brand-text"><strong>꿀픽온</strong><small>kkulpickon.com</small></span>
     </a>
+    <button class="nav-toggle" type="button" id="nav-toggle" aria-label="메뉴 열기" aria-controls="mobile-menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
   </div>
   <nav class="tabs" aria-label="주제별 보기">
     <div class="wrap tabs-inner" id="tabs">
@@ -153,7 +156,21 @@
       <a class="tab" href="/?cat=tools" data-tab="tools">혜택 계산기</a>
     </div>
   </nav>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav class="m-nav wrap" aria-label="모바일 메뉴">
+      <a class="m-tab" href="/" data-tab="all">전체</a>
+      <a class="m-tab active" href="/?cat=welfare" data-tab="welfare" aria-current="page">지원금·복지</a>
+      <a class="m-tab" href="/?cat=tax" data-tab="tax">세금·금융</a>
+      <a class="m-tab" href="/?cat=life" data-tab="life">생활·꿀팁</a>
+      <a class="m-tab" href="/?cat=tools" data-tab="tools">혜택 계산기</a>
+      <div class="m-divider" role="separator" aria-hidden="true"></div>
+      <div class="m-links">
+        <a href="/about.html">소개</a><span class="m-dot" aria-hidden="true">·</span><a href="/contact.html">문의</a><span class="m-dot" aria-hidden="true">·</span><a href="/privacy.html">개인정보처리방침</a>
+      </div>
+    </nav>
+  </div>
 </header>
+<div class="mobile-backdrop" id="mobile-backdrop" hidden></div>
 <main id="main" class="wrap">
   <article class="article bs-article">
       <nav class="bs-crumb" aria-label="현재 위치">
@@ -165,7 +182,7 @@
       </header>
 
       <figure class="article-thumb bs-thumb bs-thumb-photo">
-        <img src="/images/modu-card-2027-thumb.webp" alt="모두의카드 2027년 반값 환급 확정·미정 기준과 예산 8,720억 정리 썸네일" title="모두의카드 2027 · 반값 환급 확정? · 예산 8,720억·미정 항목 정리" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
+        <img src="/images/modu-card-2027-thumb.webp" alt="2027 모두의카드, 교통비 반값 환급과 예산 8,720억 정리 안내 썸네일" title="2027 모두의카드 · 교통비 반값 환급 · 예산 8,720억 정리" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
         <figcaption class="sr-only">모두의카드 2027년 반값 환급 확정과 미정 항목, 예산 8,720억 원을 정리한 썸네일</figcaption>
       </figure>
 
@@ -332,7 +349,7 @@
       <p>같은 9만 원을 2026년 4~9월의 반값 기준(3만 원)에 대입하면 6만 원이 나와요. 지금 기준과 비교하면 3만 2,000원 차이입니다.</p>
 
       <figure class="article-fig">
-        <img src="/images/modu-card-2027-compare.webp" alt="모두의카드 현재 기준과 반값 기준(가정) 비교, 월 9만 원 교통비 기준 2만 8,000원과 6만 원, 차이 3만 2,000원, 일반형 6.2만·플러스형 10만 원 카드" title="현재 기준 vs 반값 기준(가정) · 월 9만 원 교통비 2만 8,000원 vs 6만 원" width="800" height="800" loading="lazy" decoding="async">
+        <img src="/images/modu-card-2027-compare.webp" alt="모두의카드 현재 기준 2만 8,000원과 반값 기준(가정) 6만 원 비교 인포그래픽, 차이 3만 2,000원" title="현재 기준 vs 반값 기준(가정) · 월 9만 원 교통비 2만 8,000원 vs 6만 원" width="800" height="500" loading="lazy" decoding="async">
         <figcaption class="sr-only">월 9만 원 교통비를 쓴 수도권 일반 국민이 현재 기준으로 2만 8,000원, 반값 기준(가정)으로 6만 원을 돌려받아 차이 3만 2,000원이 나오고, 수도권 기준금액이 일반형 6.2만 원·플러스형 10만 원이라는 내용을 정리한 카드예요.</figcaption>
       </figure>
 
@@ -435,7 +452,7 @@
       <h2 id="related" class="related-head">함께 보면 도움 되는 글·계산기</h2>
       <div class="related-cards">
         <a class="related-card" href="/posts/child-allowance-2027.html">
-          <div class="rc-thumb"><img src="/images/child-allowance-2027-thumb.webp" alt="2027년 1월 21일 시행 아동수당 자동지급과 1~20일생 신청 필수 안내 썸네일" title="아동수당 자동지급 2027년 1월 21일 시행 · 1~20일생 신청 필수" width="800" height="450" loading="lazy" decoding="async"></div>
+          <div class="rc-thumb"><img src="/images/child-allowance-2027-thumb.webp" alt="2027 아동수당 1월 21일 자동지급, 1~20일생 신청 필수 안내 썸네일" title="2027 아동수당 · 1월 21일 자동지급 · 1~20일생 신청 필수" width="800" height="450" loading="lazy" decoding="async"></div>
           <div class="rc-body">
             <span class="tag welfare">지원금·복지</span>
             <h3>아동수당 자동지급 2027년 1월 21일 시행, 1~20일생 신청 주의</h3>
@@ -452,13 +469,7 @@
         </a>
       </div>
 
-      <div class="article-trust">
-        <p><strong>운영 주체</strong> 꿀픽온(kkulpickon.com) — 정부·공공기관과 무관한 <strong>독립 민간 정보 사이트</strong>예요. 정부나 공공기관의 공식 사이트가 아니에요.</p>
-        <p><strong>검증·업데이트</strong> 법령·고시·보도자료 같은 공식 1차 자료를 확인해 2026년 12월 27일 기준으로 정리했어요. 이후에 발표된 공식 자료가 이 글보다 우선하며, 정책이 바뀌면 본문·표·FAQ·계산기를 고치고 검증일을 갱신해요.</p>
-        <p><strong>오류 정정</strong> 잘못된 부분을 발견하시면 <a href="/contact.html">문의</a> 페이지로 알려 주세요. 근거를 확인한 뒤 바로 고치고 수정 사실을 남겨요. 이 글은 참고 정보이며, 개별 세금·법률·복지 상담은 국세상담센터(126)·보건복지상담센터(129)·주소지 행정복지센터에서 확인해 주세요.</p>
-      </div>
-
-      <p class="article-source">기준일 2026.12.27 · 운영 꿀픽온(독립 민간 정보 사이트) · 참고: 국토교통부 대도시권광역교통위원회, 2027년 확정 예산 자료</p>
+<p class="article-source">기준일 2026.12.27 · 참고: 국토교통부 대도시권광역교통위원회, 2027년 확정 예산 자료</p>
 
       <a class="back bottom" href="/?cat=welfare">← 지원금·복지 목록으로</a>
   </article>

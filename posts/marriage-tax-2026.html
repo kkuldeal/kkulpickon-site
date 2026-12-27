@@ -143,6 +143,9 @@
       <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M38.06 5.5 L51.92 13.5 Q57.98 17 57.98 24 L57.98 40 Q57.98 47 51.92 50.5 L38.06 58.5 Q32 62 25.94 58.5 L12.08 50.5 Q6.02 47 6.02 40 L6.02 24 Q6.02 17 12.08 13.5 L25.94 5.5 Q32 2 38.06 5.5 Z" fill="#2563EB"/><path d="M32 18c0 0 10.5 11 10.5 18a10.5 10.5 0 0 1-21 0c0-7 10.5-18 10.5-18Z" fill="#fff"/><circle cx="26.3" cy="38.6" r="3.2" fill="#BFDBFE"/></svg>
       <span class="brand-text"><strong>꿀픽온</strong><small>kkulpickon.com</small></span>
     </a>
+    <button class="nav-toggle" type="button" id="nav-toggle" aria-label="메뉴 열기" aria-controls="mobile-menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
   </div>
   <nav class="tabs" aria-label="주제별 보기">
     <div class="wrap tabs-inner" id="tabs">
@@ -153,7 +156,21 @@
       <a class="tab" href="/?cat=tools" data-tab="tools">혜택 계산기</a>
     </div>
   </nav>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav class="m-nav wrap" aria-label="모바일 메뉴">
+      <a class="m-tab" href="/" data-tab="all">전체</a>
+      <a class="m-tab" href="/?cat=welfare" data-tab="welfare">지원금·복지</a>
+      <a class="m-tab active" href="/?cat=tax" data-tab="tax" aria-current="page">세금·금융</a>
+      <a class="m-tab" href="/?cat=life" data-tab="life">생활·꿀팁</a>
+      <a class="m-tab" href="/?cat=tools" data-tab="tools">혜택 계산기</a>
+      <div class="m-divider" role="separator" aria-hidden="true"></div>
+      <div class="m-links">
+        <a href="/about.html">소개</a><span class="m-dot" aria-hidden="true">·</span><a href="/contact.html">문의</a><span class="m-dot" aria-hidden="true">·</span><a href="/privacy.html">개인정보처리방침</a>
+      </div>
+    </nav>
+  </div>
 </header>
+<div class="mobile-backdrop" id="mobile-backdrop" hidden></div>
 <main id="main" class="wrap">
   <article class="article bs-article">
       <nav class="bs-crumb" aria-label="현재 위치">
@@ -165,7 +182,7 @@
       </header>
 
       <figure class="article-thumb bs-thumb bs-thumb-photo">
-        <img src="/images/marriage-tax-2026-thumb.webp" alt="혼인세액공제 12월 31일 마감과 부부 최대 110만 원 안내 썸네일" title="혼인세액공제 12월 31일 마감 · 부부 최대 110만 원" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
+        <img src="/images/marriage-tax-2026-thumb.webp" alt="혼인 혜택 비교, 2026 세액공제 vs 2027 지원금 100만 안내 썸네일" title="혼인 혜택 비교 · 2026 세액공제 vs 2027 지원금 100만" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
         <figcaption class="sr-only">2026년 혼인세액공제 12월 31일 접수 마감과 부부 최대 110만 원 핵심 요약</figcaption>
       </figure>
 
@@ -260,7 +277,7 @@
       <p class="bs-source">*출처: 2027년 혼인지원금은 2026년 12월 27일 기준 정부안·예산 기준 금액이에요. 근거 법안(의안 2222265)이 국회 심사 중이라 확정된 금액이 아니며, 법 통과와 시행령에 따라 세부 조건이 달라질 수 있어요.</p>
 
       <figure class="article-fig">
-        <img src="/images/marriage-tax-2026-compare.webp" alt="2026년 12월 31일 이전 혼인신고 혼인세액공제와 2027년 1월 1일 이후 혼인지원금 하루 차이 비교 카드" title="혼인세액공제 vs 2027년 혼인지원금 접수일 하루 차이 비교" width="800" height="800" loading="lazy" decoding="async">
+        <img src="/images/marriage-tax-2026-compare.webp" alt="혼인세액공제 최대 110만 원과 2027년 혼인지원금 100만 원 비교 인포그래픽, 2026년 신고 부부는 지원금 제외" title="혼인세액공제 vs 2027년 혼인지원금 접수일 하루 차이 비교" width="800" height="500" loading="lazy" decoding="async">
         <figcaption class="sr-only">혼인신고 접수일 하루 차이로 달라지는 혼인세액공제(최대 110만 원)와 2027년 혼인지원금(부부 100만 원·법안 심사 중)을 비교한 카드예요.</figcaption>
       </figure>
 
@@ -436,7 +453,7 @@
       <h2 id="related" class="related-head">함께 보면 도움 되는 글</h2>
       <div class="related-cards">
         <a class="related-card" href="/posts/child-allowance-2027.html">
-          <div class="rc-thumb"><img src="/images/child-allowance-2027-thumb.webp" alt="2027년 1월 21일 시행 아동수당 자동지급과 1~20일생 신청 필수 안내 썸네일" title="아동수당 자동지급 2027년 1월 21일 시행 · 1~20일생 신청 필수" width="800" height="450" loading="lazy" decoding="async"></div>
+          <div class="rc-thumb"><img src="/images/child-allowance-2027-thumb.webp" alt="2027 아동수당 1월 21일 자동지급, 1~20일생 신청 필수 안내 썸네일" title="2027 아동수당 · 1월 21일 자동지급 · 1~20일생 신청 필수" width="800" height="450" loading="lazy" decoding="async"></div>
           <div class="rc-body">
             <span class="tag welfare">지원금·복지</span>
             <h3>아동수당 자동지급 2027년 1월 21일 시행, 1~20일생 신청 주의</h3>
@@ -444,7 +461,7 @@
           </div>
         </a>
         <a class="related-card" href="/posts/onnuri-2027.html">
-          <div class="rc-thumb"><img src="/images/onnuri-2027-thumb.webp" alt="2027년 1월 1일 개편 디지털 온누리 최대 15% 혜택(선할인 5% + 최대 10% 환급) 안내 썸네일" title="2027년 1월 1일 개편 디지털 온누리 · 최대 15% 혜택(선할인 5% + 최대 10% 환급)" width="800" height="450" loading="lazy" decoding="async"></div>
+          <div class="rc-thumb"><img src="/images/onnuri-2027-thumb.webp" alt="2027 디지털 온누리, 7% 할인 종료 후 5% + 추가 환급 안내 썸네일" title="2027 디지털 온누리 · 7% 할인 종료 후 · 5% + 추가 환급" width="800" height="450" loading="lazy" decoding="async"></div>
           <div class="rc-body">
             <span class="tag life">생활·꿀팁</span>
             <h3>디지털 온누리 10%·7% 할인 조기종료, 2027년 5% 선할인·환급 개편</h3>
@@ -453,15 +470,9 @@
         </a>
       </div>
 
-      <p class="article-source">기준일 2026.12.27 · 운영 꿀픽온(독립 민간 정보 사이트) · 참고: 조세특례제한법 제92조, 국세청 혼인세액공제 안내·보도참고자료(2025.1.19.)·보도자료(2026.12.23.), 건강가정기본법 일부개정법률안(의안 2222265), 성평등가족부 보도설명자료(2026.11.11.), 2027년 예산 확정 자료(2026.12.3.)</p>
+      <p class="article-source">기준일 2026.12.27 · 참고: 조세특례제한법 제92조, 국세청 혼인세액공제 안내·보도참고자료(2025.1.19.)·보도자료(2026.12.23.), 건강가정기본법 일부개정법률안(의안 2222265), 성평등가족부 보도설명자료(2026.11.11.), 2027년 예산 확정 자료(2026.12.3.)</p>
 
-      <div class="article-trust">
-        <p><strong>운영 주체</strong> 꿀픽온(kkulpickon.com) — 정부·공공기관과 무관한 <strong>독립 민간 정보 사이트</strong>예요. 정부나 공공기관의 공식 사이트가 아니에요.</p>
-        <p><strong>검증·업데이트</strong> 법령·고시·보도자료 같은 공식 1차 자료를 확인해 2026년 12월 27일 기준으로 정리했어요. 이후에 발표된 공식 자료가 이 글보다 우선하며, 정책이 바뀌면 본문·표·FAQ·계산기를 고치고 검증일을 갱신해요.</p>
-        <p><strong>오류 정정</strong> 잘못된 부분을 발견하시면 <a href="/contact.html">문의</a> 페이지로 알려 주세요. 근거를 확인한 뒤 바로 고치고 수정 사실을 남겨요. 이 글은 참고 정보이며, 개별 세금·법률·복지 상담은 국세상담센터(126)·보건복지상담센터(129)·주소지 행정복지센터에서 확인해 주세요.</p>
-      </div>
-
-      <a class="back bottom" href="/?cat=tax">← 세금·금융 목록으로</a>
+<a class="back bottom" href="/?cat=tax">← 세금·금융 목록으로</a>
   </article>
 </main>
 
