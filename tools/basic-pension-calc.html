@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027년 기초연금 예상 수령액 계산기 (1~3월·4월 이후·연간·소급) | 꿀픽온</title>
-<meta name="description" content="가구 형태(단독·부부)와 예상 소득 구간을 고르면 2027년 기초연금 1~3월 금액, 4월 이후 개정안 통과 시 월·연 예상액, 월 증가액, 전년도 대비 증가액, 1~3월 소급 27,270원을 비교해 드려요.">
+<meta name="description" content="기초연금을 누가 받는지(혼자·부부 중 한 명·부부 모두)와 예상 소득 구간만 고르면 2027년 4월 이후 월 예상 수령액, 4월부터 오르는 금액, 연간 예상액, 1~3월 소급액을 바로 비교해 드려요.">
 <meta name="theme-color" content="#F6F7F9">
 <meta name="google-site-verification" content="c9q0mPgnVYNEy0Kth0BAli4FNg-K2eduwnEeSlYm92I" />
 <!-- Google tag (gtag.js) -->
@@ -20,7 +20,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="꿀픽온">
 <meta property="og:title" content="2027년 기초연금 예상 수령액 계산기 (1~3월·4월 이후·소급) | 꿀픽온">
-<meta property="og:description" content="가구 형태(단독·부부)와 예상 소득 구간을 고르면 2027년 기초연금 1~3월 금액, 4월 이후 개정안 통과 시 월·연 예상액, 월 증가액, 전년도 대비 증가액, 1~3월 소급 27,270원을 비교해 드려요.">
+<meta property="og:description" content="기초연금을 누가 받는지(혼자·부부 중 한 명·부부 모두)와 예상 소득 구간만 고르면 2027년 4월 이후 월 예상 수령액, 4월부터 오르는 금액, 연간 예상액, 1~3월 소급액을 바로 비교해 드려요.">
 <meta property="og:url" content="https://kkulpickon.com/tools/basic-pension-calc.html">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:image" content="https://kkulpickon.com/images/tool-basic-pension-thumb.webp">
@@ -28,18 +28,19 @@
 <meta property="og:image:height" content="450">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="2027년 기초연금 예상 수령액 계산기 (1~3월·4월 이후·소급) | 꿀픽온">
-<meta name="twitter:description" content="가구 형태(단독·부부)와 예상 소득 구간을 고르면 2027년 기초연금 1~3월 금액, 4월 이후 개정안 통과 시 월·연 예상액, 월 증가액, 전년도 대비 증가액, 1~3월 소급 27,270원을 비교해 드려요.">
+<meta name="twitter:description" content="기초연금을 누가 받는지(혼자·부부 중 한 명·부부 모두)와 예상 소득 구간만 고르면 2027년 4월 이후 월 예상 수령액, 4월부터 오르는 금액, 연간 예상액, 1~3월 소급액을 바로 비교해 드려요.">
 <meta name="twitter:image" content="https://kkulpickon.com/images/tool-basic-pension-thumb.webp">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="180x180" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/calculator-ui.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
  "@type": "WebApplication",
  "name": "2027년 기초연금 예상 수령액 계산기",
- "description": "가구 형태와 예상 소득 구간을 넣어 2027년 기초연금 1~3월 금액, 4월 이후 개정안 통과 시 월·연 예상액, 월 증가액, 전년도 대비 증가액, 1~3월 소급액을 계산하는 계산기",
+ "description": "기초연금을 누가 받는지(단독가구·부부 1인 수급·부부 2인 수급)와 예상 소득 구간을 넣어 2027년 1~3월 금액, 4월 이후 개정안 통과 시 월·연 예상액, 월 증가액, 전년도 대비 증가액, 1~3월 소급액을 계산하는 계산기",
  "url": "https://kkulpickon.com/tools/basic-pension-calc.html",
  "inLanguage": "ko-KR",
  "isPartOf": {
@@ -56,7 +57,48 @@
  }
 }
 </script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "부부 중 한 명만 받으면 단독가구인가요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "아니에요. 부부 중 한 사람만 신청해도 부부가구로 봐요. 소득인정액은 부부 소득·재산을 합산하고 선정기준액은 부부가구 기준(2026년 395만 2,000원, 단독가구의 160%)으로 판정해요. 다만 두 사람 모두 기초연금 수급자가 아니므로 20% 부부감액은 적용되지 않고 기준연금액을 그대로 받아요."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "2027년 선정기준액은 왜 없나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "법정 고시 기한이 2026년 12월 31일이라 아직 고시 전이에요. 2026년 선정기준액은 단독가구 247만 원, 부부가구 395만 2,000원이었어요. 고시가 나오면 복지로 모의계산에서 내 소득인정액과 비교해 보세요."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "국민연금을 받으면 금액이 줄어드나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "이 계산기는 감액 전 최대 금액이에요. 국민연금 급여액이 기준연금액의 150%를 넘으면 기초연금액이 줄어들 수 있고, 소득인정액과 기초연금을 더한 금액이 선정기준액을 넘으면 소득역전방지 감액이 적용돼요. 실제 수령액은 복지로 모의계산이나 주민센터에서 확인하세요."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "부부 감액은 얼마나 되나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "부부가 둘 다 받는 경우 1~3월은 각 20% 감액(1인당 279,760원, 합계 559,520원)이에요. 4월 이후 개정안이 통과되면 하위 45% 이하 부부는 각 10%만 감액되고(하위 30% 684,000원, 30~45% 약 645,820원), 45~70% 부부는 20% 감액이 그대로예요. 부부 중 한 명만 받으면 20% 감액이 적용되지 않아요."
+   }
+  }
+ ]
+}
+</script>
 <script defer src="/assets/site.js"></script>
+<script defer src="/assets/calculator-ui.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 바로가기</a>
@@ -79,45 +121,128 @@
 </header>
 <main id="main" class="wrap">
   <section class="view">
-    <div class="tool-sheet">
+    <div class="tool-sheet calc-sheet">
       <a class="back" href="/?cat=tools">← 혜택 계산기 목록으로</a>
       <span class="tag tools">혜택 계산기</span>
       <div class="tool-head">
         <h1>2027년 기초연금 예상 수령액 계산기</h1>
-        <p>가구 형태와 예상 구간만 고르면 2027년 1~3월 금액, 4월 이후 개정안 통과 시 월 예상액과 월 증가액, 연간 예상 수령액, 전년도 대비 증가액, 1~3월 소급액을 한눈에 비교해 드려요.</p>
+        <p>두 가지만 고르면 2027년 4월 이후 월 예상 수령액, 지금보다 오르는 금액, 연간 예상액, 1~3월 소급액을 바로 확인할 수 있어요.</p>
       </div>
 
-      <fieldset class="field">
-        <legend>가구 형태</legend>
-        <div class="chips">
-          <label class="chip"><input type="radio" name="bp-house" value="single" checked><span>단독가구</span></label>
-          <label class="chip"><input type="radio" name="bp-house" value="couple"><span>부부가구(둘 다 수급)</span></label>
-        </div>
-      </fieldset>
+      <form class="calc-form" id="bp-form" novalidate>
+        <fieldset class="calc-step">
+          <legend class="calc-step-legend"><span class="calc-step-num" aria-hidden="true">1</span>기초연금을 누가 받나요?</legend>
+          <p class="calc-step-help">가구 유형에 따라 적용되는 선정기준액과 부부 감액이 달라져요.</p>
+          <div class="calc-options calc-options-house">
+            <label class="calc-option is-checked">
+              <input type="radio" name="bp-house" value="single" checked>
+              <span class="calc-option-body">
+                <span class="calc-option-title">혼자 살며 받아요</span>
+                <span class="calc-option-desc">단독가구 · 감액 없음 · 선정기준액 247만 원(2026년)</span>
+              </span>
+            </label>
+            <label class="calc-option">
+              <input type="radio" name="bp-house" value="couple1">
+              <span class="calc-option-body">
+                <span class="calc-option-title">부부 중 한 명만 받아요</span>
+                <span class="calc-option-desc">부부가구 · 1인 수급(20% 부부감액 없음) · 부부 합산 소득·재산, 부부가구 선정기준액 적용</span>
+              </span>
+            </label>
+            <label class="calc-option">
+              <input type="radio" name="bp-house" value="couple">
+              <span class="calc-option-body">
+                <span class="calc-option-title">부부 모두 받아요</span>
+                <span class="calc-option-desc">부부가구 · 2인 수급 · 1~3월 각 20% 감액, 4월부터 하위 45% 이하 각 10%(개정안)</span>
+              </span>
+            </label>
+          </div>
+          <p class="calc-house-note" id="bp-house-note" aria-live="polite"></p>
+        </fieldset>
 
-      <fieldset class="field">
-        <legend>예상 소득 구간</legend>
-        <div class="chips">
-          <label class="chip"><input type="radio" name="bp-tier" value="t1" checked><span>하위 30% 이하</span></label>
-          <label class="chip"><input type="radio" name="bp-tier" value="t2"><span>30~45%</span></label>
-          <label class="chip"><input type="radio" name="bp-tier" value="t3"><span>45~70%</span></label>
-          <label class="chip"><input type="radio" name="bp-tier" value="unknown"><span>잘 모르겠어요</span></label>
-        </div>
-      </fieldset>
+        <fieldset class="calc-step">
+          <legend class="calc-step-legend"><span class="calc-step-num" aria-hidden="true">2</span>예상 소득 구간을 알고 계신가요?</legend>
+          <p class="calc-step-help">기초연금을 받는 만 65세 이상 중 소득인정액 순위로 나눈 구간이에요. 2027년 구간 경계 금액은 아직 발표되지 않았어요.</p>
+          <div class="calc-options calc-options-tier">
+            <label class="calc-option is-checked">
+              <input type="radio" name="bp-tier" value="t1" checked>
+              <span class="calc-option-body">
+                <span class="calc-option-title">하위 30% 이하</span>
+                <span class="calc-option-desc">4월부터 380,000원(정부안 기준 예상)</span>
+              </span>
+            </label>
+            <label class="calc-option">
+              <input type="radio" name="bp-tier" value="t2">
+              <span class="calc-option-body">
+                <span class="calc-option-title">30% 초과~45% 이하</span>
+                <span class="calc-option-desc">4월부터 358,790원(예산안 기준 예상)</span>
+              </span>
+            </label>
+            <label class="calc-option">
+              <input type="radio" name="bp-tier" value="t3">
+              <span class="calc-option-body">
+                <span class="calc-option-title">45% 초과~70% 이하</span>
+                <span class="calc-option-desc">4월부터 349,700원 동결</span>
+              </span>
+            </label>
+            <label class="calc-option">
+              <input type="radio" name="bp-tier" value="unknown">
+              <span class="calc-option-body">
+                <span class="calc-option-title">잘 모르겠어요</span>
+                <span class="calc-option-desc">세 구간 월 예상액을 막대그래프로 비교해 드려요</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+      </form>
 
-      <div class="result-grid" id="bp-result"></div>
-      <div class="verdict" id="bp-verdict" aria-live="polite"></div>
+      <div class="calc-result" id="bp-result" aria-live="polite"></div>
+
+      <section class="calc-conditions" aria-labelledby="bp-cond-title">
+        <h2 id="bp-cond-title">적용 조건과 꼭 알아둘 점</h2>
+        <ul>
+          <li><span class="calc-badge is-fixed">확정</span><strong>2027년 1~3월</strong>은 소득 구간과 상관없이 단독가구 월 최대 349,700원, 부부가구(둘 다 수급) 합계 559,520원(1인당 279,760원, 각 20% 감액)이에요. 2027년 예산(25조 7,539억 원) 반영 금액이고 1월분은 2027년 1월 25일(월)에 지급돼요. 다만 1~3월 동결과 소급은 개정안 부칙 사항이라 본회의 통과가 전제돼요.</li>
+          <li><span class="calc-badge is-est">예상</span><strong>4월 이후 금액</strong>은 기초연금법 개정안(의안 2224166) 기준 예상이에요. 하위 30% 이하 380,000원은 정부안·장관 고시 위임 금액, 30~45% 358,790원은 예산안 기준(물가 2.6% 가정) 예상액, 45~70% 349,700원은 개정안 문구상 동결이에요. 하위 45% 이하 부부를 각 10%만 감액하는 내용도 개정안에 담겨 있어요. 2026.12.27 기준 의안정보시스템 의결일자는 공란(본회의 계류)이고, 12월 29일 본회의가 예정돼 있으나 상정·표결 여부는 정해지지 않았어요.</li>
+          <li><strong>최대 수령액과 실제 수령액은 달라요.</strong> 이 계산기는 감액 전 기준연금액 최대치예요. 국민연금 급여액이 기준연금액의 150%를 넘을 때의 국민연금 연계 감액, 소득인정액과 기초연금을 더한 금액이 선정기준액을 넘을 때의 소득역전방지 감액, 직역연금 급여액에 따른 조정은 반영하지 않았어요.</li>
+          <li><strong>직역연금 수급권자와 배우자</strong>는 현행 원칙적으로 대상에서 제외돼요. 개정안은 소득인정액 하위 45% 이하인 직역연금 수급권자와 배우자에게 2027년 7월부터 기초연금을 지급하는 내용이에요.</li>
+          <li><strong>1~3월 소급</strong>은 소득 하위 45% 이하 1인당 27,270원(월 9,090원×3개월)이고 일반 수령액과 별도로 지급돼요. 부부 합계 54,540원은 감액 전 단순 합산액이며, 소급분의 부부 감액 적용 여부와 지급 시기·방법은 아직 공표되지 않았어요.</li>
+          <li><strong>한계</strong>: 예상 소득 구간에 따른 비교 도구이며 실제 수급 자격이나 소득 구간을 판정하는 도구가 아니에요. 2027년 선정기준액과 30%·45% 구간 경계 금액은 아직 고시 전(법정 기한 2026년 12월 31일)이라 임의의 소득 기준으로 구간을 판정하지 않아요.</li>
+        </ul>
+      </section>
+
+      <section class="calc-sources" aria-labelledby="bp-src-title">
+        <h3 id="bp-src-title">공식 출처와 기준일</h3>
+        <p>2026년 12월 27일 확인한 공식 출처예요. 아래 링크는 이 날 모두 정상 열림을 확인했어요.</p>
+        <ul class="calc-source-list">
+          <li><a class="calc-source-link" href="https://www.bokjiro.go.kr/ssis-tbu/twatbz/mkclAsis/mkclInsertBspnPage.do" target="_blank" rel="noopener noreferrer"><span>복지로 기초연금 모의계산</span></a></li>
+          <li><a class="calc-source-link" href="https://basicpension.mohw.go.kr/menu.es?mid=a10102010000" target="_blank" rel="noopener noreferrer"><span>기초연금 누리집 — 대상자 안내(2026년 선정기준액)</span></a></li>
+          <li><a class="calc-source-link" href="https://basicpension.mohw.go.kr/menu.es?mid=a10103020000" target="_blank" rel="noopener noreferrer"><span>기초연금 누리집 — 기초연금액 감액(부부 감액·소득역전방지)</span></a></li>
+          <li><a class="calc-source-link" href="https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8AD472FE553F45389AF8159694651C" target="_blank" rel="noopener noreferrer"><span>기초연금법 개정안(의안 2224166)</span></a></li>
+          <li><a class="calc-source-link" href="https://www.mohw.go.kr/board.es?mid=a10503010100&amp;bid=0027&amp;act=view&amp;list_no=1491761" target="_blank" rel="noopener noreferrer"><span>보건복지부 2027년 예산안(기초연금 개편방안)</span></a></li>
+          <li><a class="calc-source-link" href="https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B8%B0%EC%B4%88%EC%97%B0%EA%B8%88%EB%B2%95" target="_blank" rel="noopener noreferrer"><span>기초연금법(국가법령정보센터)</span></a></li>
+          <li><a class="calc-source-link" href="https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B8%B0%EC%B4%88%EC%97%B0%EA%B8%88%EB%B2%95%20%EC%8B%9C%ED%96%89%EB%A0%B9" target="_blank" rel="noopener noreferrer"><span>기초연금법 시행령(국가법령정보센터)</span></a></li>
+        </ul>
+      </section>
+
+      <div class="calc-actions" role="group" aria-label="계산 결과 활용">
+        <button type="button" class="calc-btn primary" id="bp-copy">결과 복사</button>
+        <button type="button" class="calc-btn" id="bp-share">공유하기</button>
+        <button type="button" class="calc-btn ghost" id="bp-reset">입력 초기화</button>
+      </div>
+      <p class="calc-action-note" id="bp-action-status" role="status" aria-live="polite"></p>
+      <p class="calc-action-note">복사·공유 내용에는 선택한 조건(가구 유형·소득 구간), 2027년 기준, 개정안·예산안 기준 예상이라는 안내가 함께 들어가요. 카카오톡 공유는 별도 앱 연동 없이 휴대폰 기본 공유 화면(또는 복사 후 붙여넣기)으로 이용해요.</p>
+
       <div class="tool-cta-single">
-        <a class="tool-cta primary" href="/posts/basic-pension-2027.html">자세한 기준 보기 →</a>
+        <a class="tool-cta primary" href="/posts/basic-pension-2027.html">2027년 기초연금 기준 자세히 보기 →</a>
       </div>
-      <div class="warn-box"><strong>4월 이후 금액은 개정안 통과 가정이에요.</strong> 기초연금법 일부개정법률안(대안·의안 2224166)은 2026.12.21. 법제사법위원회를 통과했고 2026.12.26. 기준 본회의 계류 중이에요(12.29. 본회의 예정, 상정·표결 여부 미정). 1~3월 단독 월 최대 349,700원은 2027년 예산(25조 7,539억 원) 반영 금액이고, 1~3월 동결·1~3월 소급은 개정안 부칙 사항이라 통과가 전제돼요. 하위 30% 380,000원은 인상안 기준, 30~45% 358,790원은 예산안 기준 예상액이에요. 2027년 선정기준액과 구간 경계는 아직 고시 전(법정 기한 2026.12.31.)이에요.</div>
-      <div class="tip" id="bp-tip" hidden></div>
-      <p class="calc-note"><strong>이 계산기는 예상 소득 구간에 따른 수령액 비교 도구이며 실제 수급 자격이나 소득 구간을 판정하는 도구가 아닙니다.</strong> 2026.12.26. 확인 기준이고 감액 전 기준연금액 최대치라 국민연금 급여액 연계 감액, 소득역전방지 감액, 직역연금 급여액에 따른 조정은 반영하지 않았어요. 2026년 연간 금액은 349,700원(단독)·559,520원(부부 합계)을 12개월로 계산한 값이에요. 소급액은 별도 지급이며 부부 54,540원은 감액 전 단순 합산액이에요. 참고: <a href="https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8AD472FE553F45389AF8159694651C" target="_blank" rel="noopener noreferrer">기초연금법 일부개정법률안(의안 2224166) ↗</a> · <a href="https://www.mohw.go.kr/board.es?mid=a10503010100&amp;bid=0027&amp;act=view&amp;list_no=1491761" target="_blank" rel="noopener noreferrer">보건복지부 2027년 예산안(기초연금 개편방안) ↗</a></p>
 
       <section class="calc-criteria" aria-label="계산 기준과 자주 묻는 질문">
         <h2>계산 기준</h2>
-        <p>2027년 1~3월은 소득 구간과 상관없이 단독가구 월 최대 349,700원, 부부가구는 각 20% 감액돼 각 279,760원·합계 559,520원이에요. 4월부터는 기초연금법 개정안(의안 2224166)대로 하위 30% 이하 380,000원, 30~45% 예산안 기준 예상 358,790원, 45~70% 349,700원(동결)으로 나뉘고, 하위 45% 이하 부부는 각 10%만 감액돼요. 연간 예상 수령액은 1~3월 3개월 + 4~12월 9개월로 계산하고, 2026년 연간(단독 4,196,400원, 부부 합계 6,714,240원)과 비교해 전년도 대비 증가액을 보여 드려요. 1~3월 물가 인상분 소급은 하위 45% 이하 1인당 월 9,090원씩 3개월, 27,270원이고 일반 수령액과 별도예요. 부부 합계 54,540원은 감액 전 단순 합산액이에요.</p>
+        <p>2027년 1~3월은 소득 구간과 상관없이 단독가구 월 최대 349,700원, 부부가구(둘 다 수급)는 각 20% 감액돼 1인당 279,760원·합계 559,520원이에요. 부부 중 한 명만 받는 '부부가구 · 1인 수급'은 부부 합산 소득·재산과 부부가구 선정기준액(2026년 395만 2,000원, 단독의 160%)으로 판정하되 20% 부부감액이 없어 1인 기준과 같은 금액이에요. 4월부터는 기초연금법 개정안(의안 2224166)대로 하위 30% 이하 380,000원, 30~45% 예산안 기준 예상 358,790원, 45~70% 349,700원(동결)으로 나뉘고, 하위 45% 이하 부부는 각 10%만 감액돼요. 연간 예상 수령액은 1~3월 3개월 + 4~12월 9개월로 계산하고, 2026년 연간(단독 4,196,400원, 부부 합계 6,714,240원)과 비교해 전년도 대비 증가액을 보여 드려요. 1~3월 물가 인상분 소급은 하위 45% 이하 1인당 월 9,090원씩 3개월, 27,270원이고 일반 수령액과 별도예요. 부부 합계 54,540원은 감액 전 단순 합산액이에요.</p>
         <h2>자주 묻는 질문</h2>
+        <div class="faq">
+          <p class="q">Q. 부부 중 한 명만 받으면 단독가구인가요?</p>
+          <p class="a">A. 아니에요. 부부 중 한 사람만 신청해도 부부가구로 봐요. 소득인정액은 부부 소득·재산을 합산하고 선정기준액은 부부가구 기준(2026년 395만 2,000원, 단독가구의 160%)으로 판정해요. 다만 두 사람 모두 기초연금 수급자가 아니므로 20% 부부감액은 적용되지 않고 기준연금액을 그대로 받아요.</p>
+        </div>
         <div class="faq">
           <p class="q">Q. 2027년 선정기준액은 왜 없나요?</p>
           <p class="a">A. 법정 고시 기한이 2026년 12월 31일이라 아직 고시 전이에요. 2026년 선정기준액은 단독가구 247만 원, 부부가구 395만 2,000원이었어요. 고시가 나오면 복지로 모의계산에서 내 소득인정액과 비교해 보세요.</p>
@@ -128,7 +253,7 @@
         </div>
         <div class="faq">
           <p class="q">Q. 부부 감액은 얼마나 되나요?</p>
-          <p class="a">A. 1~3월은 각 20% 감액(각 279,760원, 합계 559,520원)이에요. 4월 이후 개정안이 통과되면 하위 45% 이하 부부는 각 10%만 감액돼요. 45~70% 부부는 20% 감액이 그대로예요.</p>
+          <p class="a">A. 부부가 둘 다 받는 경우 1~3월은 각 20% 감액(1인당 279,760원, 합계 559,520원)이에요. 4월 이후 개정안이 통과되면 하위 45% 이하 부부는 각 10%만 감액되고(하위 30% 684,000원, 30~45% 약 645,820원), 45~70% 부부는 20% 감액이 그대로예요. 부부 중 한 명만 받으면 20% 감액이 적용되지 않아요.</p>
         </div>
       </section>
       <h2 class="related-head">함께 보면 도움 되는 글·계산기</h2>

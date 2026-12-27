@@ -44,7 +44,7 @@
   "https://kkulpickon.com/images/child-allowance-2027-thumb.webp"
  ],
  "datePublished": "2026-12-24",
- "dateModified": "2026-12-25",
+ "dateModified": "2026-12-27",
  "inLanguage": "ko-KR",
  "author": {
   "@type": "Organization",
@@ -94,9 +94,35 @@
  ]
 }
 </script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "꿀픽온",
+   "item": "https://kkulpickon.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "지원금·복지",
+   "item": "https://kkulpickon.com/?cat=welfare"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "name": "아동수당 자동지급 2027년 1월 21일 시행, 1~20일생 신청 주의",
+   "item": "https://kkulpickon.com/posts/child-allowance-2027.html"
+  }
+ ]
+}
+</script>
 <script defer src="/assets/site.js"></script>
 <meta property="article:published_time" content="2026-12-24">
-<meta property="article:modified_time" content="2026-12-25">
+<meta property="article:modified_time" content="2026-12-27">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 바로가기</a>
@@ -122,6 +148,7 @@
       <a class="back" href="/?cat=welfare">← 지원금·복지 목록으로</a>
       <span class="tag welfare">지원금·복지</span>
       <h1>아동수당 자동지급 2027년 1월 21일 시행, 1~20일생 신청 주의</h1>
+      <p class="article-byline"><span>운영 <strong>꿀픽온</strong> · 독립 민간 정보 사이트</span><span>발행 2026.12.24</span><span>최종 검증 2026.12.27</span></p>
 
       <figure class="article-thumb">
         <img src="/images/child-allowance-2027-thumb.webp" alt="2027년 1월 21일 시행 아동수당 자동지급과 1~20일생 신청 필수 안내 썸네일" title="아동수당 자동지급 2027년 1월 21일 시행 · 1~20일생 신청 필수" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
@@ -136,7 +163,7 @@
         <p>그전처럼 출생일 포함 60일 안에 보호자가 직접 신청해야 출생한 달부터 거슬러 받을 수 있어요.</p>
       </div>
 
-      <a class="cta-top" href="/tools/checklist.html">자동지급 대상 확인하기 →</a>
+      <a class="cta-top" href="#child-check">출생일로 자동지급 대상 확인하기 ↓</a>
 
       <p>원래 아동수당을 받으려면 복지로나 행정복지센터에 신청서를 내야 했죠. 그 규칙이 2027년 1월 21일부로 없어져요.</p>
       <p>2026년 10월 1일 국회를 통과하고 10월 20일 공포된 아동수당법 개정안이 지급 신청 절차를 아예 걷어냈거든요. 시행일은 공포하고 석 달 뒤인 1월 21일입니다.</p>
@@ -217,9 +244,29 @@
       </div>
 
       <aside class="cta-mid">
-        <p>우리 아이가 어느 쪽에 해당하는지 4줄 체크리스트로 바로 확인해 보세요.</p>
-        <a class="cta-mid-btn" href="/tools/checklist.html">내 조건으로 바로 계산해 보기 →</a>
+        <p>출생일만 넣으면 자동지급 대상인지, 직접 신청해야 하면 출생일 포함 60일 마감일이 언제인지 바로 확인할 수 있어요.</p>
+        <a class="cta-mid-btn" href="#child-check">내 아이 출생일로 확인하기 ↓</a>
       </aside>
+
+      <section class="ca-check" id="child-check" aria-labelledby="ca-check-title">
+        <h2 id="ca-check-title">출생일로 신청 필요 여부·기한 확인하기</h2>
+        <p class="ca-check-help">아이가 태어난 날(또는 출산 예정일)을 넣으면 2027년 1월 21일 시행 이후 자동지급 대상인지, 직접 신청해야 하면 출생일 포함 60일 마감일이 언제인지 알려 드려요. 입력한 날짜는 브라우저 밖으로 전송되지 않아요.</p>
+        <div class="ca-check-row">
+          <div class="ca-check-field">
+            <label for="ca-birth">아이 출생일</label>
+            <input type="date" id="ca-birth" min="2024-01-01" max="2028-12-31">
+          </div>
+          <button type="button" class="ca-check-btn" id="ca-check-btn">확인하기</button>
+        </div>
+        <div class="presets" aria-label="예시 날짜">
+          <span class="label">예시</span>
+          <button type="button" class="preset ca-preset" data-birth="2027-01-15">2027.1.15 출생</button>
+          <button type="button" class="preset ca-preset" data-birth="2027-01-20">2027.1.20 출생</button>
+          <button type="button" class="preset ca-preset" data-birth="2027-01-25">2027.1.25 출생</button>
+        </div>
+        <div class="ca-result" id="ca-result" aria-live="polite"></div>
+        <p class="calc-note">기준: 아동수당법(법률 제22101호, 2026.10.20. 공포, 2027.1.21. 시행) 부칙 제1조~제3조. 시행 전 출생아(2027년 1월 1~20일 출생 포함)는 종전 규정에 따라 출생일 포함 60일 안에 직접 신청해야 출생한 달부터 지급돼요. 첫만남이용권은 60일 소급 기준이 없고, 시행 전 출생아는 직접 신청해 출생일부터 2년 안에 써야 해요.</p>
+      </section>
 
       <h2>첫만남이용권을 아직 신청하지 않았다면</h2>
       <p>2027년 1월 21일 기준으로 출생일부터 2년이 지나지 않았고, 첫만남이용권을 아직 신청하지 않은 아이가 있다면 새 규칙이 적용될 수 있어요.</p>
@@ -227,20 +274,23 @@
       <p>이때도 지자체가 보호자에게 이용권 정보를 안내하고 지급 여부를 정하는 절차를 거쳐요. 이미 신청했지만 아직 지급이 안 된 아이라면 예전 규칙대로 처리됩니다.</p>
 
       <h2>2027년 7월 양육지원 개편, 이름과 금액이 함께 바뀌어요.</h2>
-      <p>2027년 예산안에는 아동수당·부모급여·첫만남이용권을 아동기본수당과 아이맞이지원금으로 합치는 예산이 담겼어요.</p>
-      <p>아동기본수당 3조 3,252억 원, 아이맞이지원금 1조 1,135억 원 규모예요. 예산안은 2026년 12월 2일 국회 본회의를 통과했습니다.</p>
+      <p>2027년 예산에는 아동수당·부모급여·첫만남이용권을 아동기본수당과 아이맞이지원금으로 합치는 예산이 담겼어요.</p>
+      <p>아동기본수당 3조 3,252억 원, 아이맞이지원금 1조 1,135억 원 규모예요. 2027년 예산은 2026년 12월 2일 국회 본회의를 통과했습니다.</p>
       <ul>
         <li><strong>아동기본수당</strong> — 13세 미만 아동에게 기본지역 월 20만 원, 우대지역 월 30만 원이에요. 절반은 현금, 절반은 지역사랑상품권 등으로 줍니다. 0~1세를 가정에서 키우면 월 30만 원을 더해요.</li>
         <li><strong>아이맞이지원금</strong> — 첫째 1,000만 원, 둘째 1,200만 원, 셋째 이상 1,500만 원이에요. 우대지역은 500만 원을 더하고, 분기별로 네 번에 나눠 지급합니다.</li>
         <li><strong>적용 시점</strong> — 2027년 1월 1일 이후 출생아부터 소급 적용돼요. 1~6월 출생아는 기존 급여를 먼저 받고, 7월 개편 뒤 차액을 정산받습니다.</li>
       </ul>
-      <p>다만 개편의 근거인 아동수당법 개정안은 2026년 12월 24일 기준 보건복지위원회와 법제사법위원회를 통과했어요.</p>
-      <p>아직 국회 본회의 의결 전입니다. 금액과 시행일은 본회의 결과와 시행령을 확인해야 합니다.</p>
+      <p>개편의 근거인 아동수당법 개정안(대안·의안 2224172)은 2026년 12월 7일 국회 보건복지위원회, 12월 21일 법제사법위원회를 통과했고, 2026년 12월 27일 기준 국회 본회의에 계류 중이에요. 12월 29일 본회의가 예고돼 있지만 상정·표결 여부는 정해지지 않았어요.</p>
+      <p>개정안이 통과되면 법 이름이 '아동기본수당법'으로 바뀌고 2027년 7월 1일부터 시행돼요. 대상은 2027년 1월 1일 이후 출생아이고, 2027년 1~6월 출생아는 기존 급여를 먼저 받은 뒤 7월 이후 차액을 정산받아요. 금액과 지역 구분은 시행령에서 정해지므로 본회의 결과와 시행령·보건복지부 안내를 확인해 주세요.</p>
 
       <div class="official-links">
-        <p><strong>공식 사이트에서 직접 확인</strong> — 신청·지급 조건은 바뀐 내용이 있는지 한 번 더 확인해 보세요.</p>
-        <a href="https://www.bokjiro.go.kr" target="_blank" rel="noopener noreferrer">복지로 ↗</a>
-        <a href="https://www.korea.kr" target="_blank" rel="noopener noreferrer">대한민국 정책브리핑 ↗</a>
+        <p><strong>공식 원문에서 직접 확인</strong> — 2026년 12월 27일 기준으로 모두 열림을 확인한 공식 자료예요.</p>
+        <a href="https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&amp;chrClsCd=010202&amp;efYd=20270121&amp;lsiSeq=291247" target="_blank" rel="noopener noreferrer">아동수당법(법률 제22101호·2027.1.21. 시행) ↗</a>
+        <a href="https://www.mohw.go.kr/board.es?act=view&amp;bid=0027&amp;list_no=1492126&amp;mid=a10503010100" target="_blank" rel="noopener noreferrer">보건복지부 2026.10.1. 보도자료(신청주의 개선 6법) ↗</a>
+        <a href="https://www.korea.kr/multi/visualNewsView.do?newsId=148972937" target="_blank" rel="noopener noreferrer">정책브리핑 카드뉴스(달라지는 복지급여) ↗</a>
+        <a href="https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_B900C080BA61439E8CE28D048BEC89" target="_blank" rel="noopener noreferrer">아동수당법 개정안(대안·의안 2224172) ↗</a>
+        <a href="https://www.korea.kr/common/download.do?fileId=198602646&amp;tblKey=GMN" target="_blank" rel="noopener noreferrer">보건복지부 2027년 예산 확정 보도참고자료(2026.12.3.) ↗</a>
       </div>
 
       <h2>자주 묻는 질문</h2>
@@ -278,6 +328,14 @@
             <p>2026년 7% 할인은 끝났어요. 2027년 1월 개편과 사용처별 환급 조건을 확인해 보세요.</p>
           </div>
         </a>
+      </div>
+
+      <p class="article-source">기준일 2026.12.27 · 운영 꿀픽온(독립 민간 정보 사이트) · 참고: 아동수당법(법률 제22101호) 제5조·제9조·제10조·제10조의2 및 부칙, 보건복지부 2026.10.1. 보도자료, 아동수당법 일부개정법률안(대안·의안 2224172), 보건복지부 2027년 예산 확정 보도참고자료(2026.12.3.)</p>
+
+      <div class="article-trust">
+        <p><strong>운영 주체</strong> 꿀픽온(kkulpickon.com) — 정부·공공기관과 무관한 <strong>독립 민간 정보 사이트</strong>예요. 정부나 공공기관의 공식 사이트가 아니에요.</p>
+        <p><strong>검증·업데이트</strong> 법령·고시·보도자료 같은 공식 1차 자료를 확인해 2026년 12월 27일 기준으로 정리했어요. 이후에 발표된 공식 자료가 이 글보다 우선하며, 정책이 바뀌면 본문·표·FAQ·계산기를 고치고 검증일을 갱신해요.</p>
+        <p><strong>오류 정정</strong> 잘못된 부분을 발견하시면 <a href="/contact.html">문의</a> 페이지로 알려 주세요. 근거를 확인한 뒤 바로 고치고 수정 사실을 남겨요. 이 글은 참고 정보이며, 개별 세금·법률·복지 상담은 국세상담센터(126)·보건복지상담센터(129)·주소지 행정복지센터에서 확인해 주세요.</p>
       </div>
 
       <a class="back bottom" href="/?cat=welfare">← 지원금·복지 목록으로</a>
