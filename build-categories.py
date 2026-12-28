@@ -29,7 +29,7 @@ def active_header(cat):
 def path(cat,page):return '/category/'+cat+('' if page==1 else '-'+str(page))+'.html'
 def category_head(cat,page,entries):
  title,desc=CATS[cat]; url=BASE+path(cat,page); name=title+(' · '+str(page)+'페이지' if page>1 else '')+' | 꿀픽온'
- h=head
+ h=re.sub(r'(/assets/home-v21\.css)(?:\?v=\d+)?(?=")',r'\1?v=39',head)
  h=re.sub(r'<title>.*?</title>','<title>'+html.escape(name)+'</title>',h,flags=re.S)
  h=re.sub(r'(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*(">)',lambda m:m[1]+html.escape(desc,quote=True)+m[2],h)
  h=re.sub(r'(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*(">)',lambda m:m[1]+html.escape(name,quote=True)+m[2],h)
@@ -65,7 +65,7 @@ for cat,(title,desc) in CATS.items():
    extra='<section class="v18-block" aria-labelledby="category-guide-title"><h2 class="v18-sec-title" id="category-guide-title">생활경제 가이드</h2><div class="v18-guide-grid">'+''.join(cards)+'</div>'+pagination(cat,page,count)+'</section>'
    if related:extra+='<section class="v18-block" aria-labelledby="category-calc-title"><h2 class="v18-sec-title" id="category-calc-title">관련 계산기</h2><div class="v18-tool-grid">'+''.join(related)+'</div></section>'
   crumb=f'<nav class="v26-category-crumb" aria-label="현재 위치"><a href="/">홈</a> <span aria-hidden="true">›</span> '+(f'<a href="{path(cat,1)}">{title}</a> <span aria-hidden="true">›</span> <span aria-current="page">{page}페이지</span>' if page>1 else f'<span aria-current="page">{title}</span>')+'</nav>'
-  content='<!DOCTYPE html>\n<html lang="ko">\n'+category_head(cat,page,entries)+'\n<body class="v18-home v21-home v26-category">\n<a class="skip" href="#main">본문으로 바로가기</a>\n'+active_header(cat)+'\n<div class="mobile-backdrop" id="mobile-backdrop" hidden></div>\n<main id="main" class="wrap v18-main">'+crumb+'<header class="v26-category-head"><h1>'+title+'</h1><p>'+desc+'</p></header>'+extra+'</main>\n'+footer+'\n</body>\n</html>\n'
+  content='<!DOCTYPE html>\n<html lang="ko">\n'+category_head(cat,page,entries)+'\n<body class="v18-home v21-home v26-category">\n<a class="skip" href="#main">본문으로 바로가기</a>\n'+active_header(cat)+'\n<div class="mobile-backdrop" id="mobile-backdrop" hidden></div>\n<main id="main" class="wrap v18-main">'+crumb+'<header class="v26-category-head" data-category-theme="'+cat+'"><h1>'+title+'</h1><p>'+desc+'</p></header>'+extra+'</main>\n'+footer+'\n</body>\n</html>\n'
   (R/url.lstrip('/')).write_text(content)
 # Update category URLs in sitemap without fabricating updated article facts.
 p=R/'sitemap.xml';ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns);tree=ET.parse(p);root=tree.getroot()

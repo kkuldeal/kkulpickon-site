@@ -81,3 +81,10 @@ body.v21-home{background:#fff;color:#25354a}
   .v26-category .v18-block {margin-top:38px}
   .v26-category .v18-block > .v18-sec-title {margin-bottom:18px}
 }
+
+/* V39: category-specific pastel tint only for the category banner. */
+.v26-category .v26-category-head[data-category-theme="welfare"]{background:#EAF5EF;border-color:#D7E9DE}
+.v26-category .v26-category-head[data-category-theme="tax"]{background:#F3EDF9;border-color:#E6DAF0}
+.v26-category .v26-category-head[data-category-theme="work"]{background:#EAF3FC;border-color:#DCE9F6}
+.v26-category .v26-category-head[data-category-theme="life"]{background:#FFF5E6;border-color:#F1E3CC}
+.v26-category .v26-category-head[data-category-theme="tools"]{background:#FCEEF3;border-color:#F3DCE5}
