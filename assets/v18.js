@@ -38,14 +38,33 @@
     var CAT_NAME = { welfare: '지원금·복지', tax: '세금·금융', life: '생활·꿀팁', tools: '혜택 계산기' };
     var catView = null;
 
-    /* 분류 보기 안내 바 (스크립트로 생성) */
-    var catBar = document.createElement('div');
-    catBar.className = 'v18-catbar';
-    catBar.id = 'v18-catbar';
-    catBar.hidden = true;
-    catBar.innerHTML = '<span id="v18-catbar-text"></span><a href="/">← 전체 보기</a>';
-    homeMain.insertBefore(catBar, homeMain.firstChild);
-    var catBarText = $('v18-catbar-text');
+    /* 핵심 가이드 — 최신순(data-date 내림차순) 정렬 (같은 날짜는 기존 순서 유지) */
+    var guideGrid = guideCards.length ? guideCards[0].parentNode : null;
+    if (guideGrid) {
+      guideCards.slice().sort(function (a, b) {
+        var da = a.getAttribute('data-date') || '';
+        var db = b.getAttribute('data-date') || '';
+        if (da === db) return 0;
+        return da < db ? 1 : -1;
+      }).forEach(function (c) { guideGrid.appendChild(c); });
+      guideCards = $all('.v18-guide-card', homeMain);
+    }
+
+    function isAfter(a, b) {
+      return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING);
+    }
+
+    /* 계산기 섹션을 가이드 섹션 앞(기본·혜택 계산기) 또는 뒤(관련 계산기)로 이동 */
+    function placeCalcsAfterGuides() {
+      if (blockCalcs && blockGuides && blockCalcs.parentNode === blockGuides.parentNode && !isAfter(blockCalcs, blockGuides)) {
+        blockGuides.parentNode.insertBefore(blockCalcs, blockGuides.nextSibling);
+      }
+    }
+    function placeCalcsBeforeGuides() {
+      if (blockCalcs && blockGuides && blockCalcs.parentNode === blockGuides.parentNode && isAfter(blockCalcs, blockGuides)) {
+        blockGuides.parentNode.insertBefore(blockCalcs, blockGuides);
+      }
+    }
 
     function matches(card, tokens) {
       var hay = (card.getAttribute('data-search') || '').toLowerCase();
@@ -99,7 +118,7 @@
       if (emptyEl) emptyEl.hidden = true;
       if (statusEl) statusEl.textContent = '';
       if (blockCats) blockCats.hidden = isCat;
-      catBar.hidden = !isCat;
+      homeMain.classList.toggle('is-catview', isCat);
 
       tabs.forEach(function (t) {
         var on = (t.getAttribute('data-tab') || 'all') === (catView || 'all');
@@ -108,6 +127,7 @@
       });
 
       if (!isCat) {
+        placeCalcsBeforeGuides();
         toolCards.forEach(function (c) { c.hidden = false; });
         guideCards.forEach(function (c) { c.hidden = false; });
         if (blockCalcs) blockCalcs.hidden = false;
@@ -120,12 +140,13 @@
       }
 
       var name = CAT_NAME[catView];
-      catBarText.textContent = name + ' 전체 보기';
       if (catView === 'tools') {
+        placeCalcsBeforeGuides();
         toolCards.forEach(function (c) { c.hidden = false; });
         if (blockCalcs) blockCalcs.hidden = false;
         if (blockGuides) blockGuides.hidden = true;
-        if (calcTitle) calcTitle.textContent = name;
+        if (calcTitle) calcTitle.textContent = '혜택 계산기';
+        if (guideTitle) guideTitle.textContent = name;
         if (calcCount) calcCount.textContent = toolCards.length + '개';
         return;
       }
@@ -136,10 +157,28 @@
         c.hidden = !ok;
         if (ok) n++;
       });
-      if (blockCalcs) blockCalcs.hidden = true;
       if (blockGuides) blockGuides.hidden = false;
       if (guideTitle) guideTitle.textContent = name;
       if (guideCount) guideCount.textContent = n + '편';
+
+      /* 해당 카테고리 글 아래에 관련 계산기 섹션을 붙여 빈 화면을 줄인다 */
+      var nT = 0;
+      toolCards.forEach(function (c) {
+        var cats = (c.getAttribute('data-cats') || '').split(/\s+/);
+        var ok = cats.indexOf(catView) !== -1;
+        c.hidden = !ok;
+        if (ok) nT++;
+      });
+      if (blockCalcs) {
+        if (nT > 0) {
+          placeCalcsAfterGuides();
+          blockCalcs.hidden = false;
+          if (calcTitle) calcTitle.textContent = '관련 계산기';
+          if (calcCount) calcCount.textContent = nT + '개';
+        } else {
+          blockCalcs.hidden = true;
+        }
+      }
     }
 
     form.addEventListener('submit', function (e) { e.preventDefault(); applyFilter(); if (input.blur) input.blur(); });
@@ -715,5 +754,179 @@
       });
     });
     renderMv();
+  }
+
+  /* =================================================================
+     G) 퇴직금 · 퇴직소득세 (v19) — 근로자퇴직급여 보장법·소득세법 제48조/제55조
+        · 1일 평균임금 = 퇴직 전 3개월 임금총액(상여·연차 3/12 포함) ÷ 3개월 총일수
+        · 법정 퇴직금 = 1일 평균임금 × 30일 × 재직일수 ÷ 365 (1년 미만·주 15시간 미만 제외)
+        · 세법상 근속연수 = 1년 미만 기간 있으면 1년으로 올림
+        · 근속연수공제 → 환산급여 → 환산급여공제 → 기본세율 → × 근속연수 ÷ 12 → 지방세 10%
+     ================================================================= */
+  var svOut = $('sv-out');
+  if (svOut) {
+    var svHire = $('sv-hire'), svLeave = $('sv-leave'), svPay = $('sv-pay');
+    var svBonus = $('sv-bonus'), svLeavePay = $('sv-leavepay'), svWeekly = $('sv-weekly');
+
+    function svDate(str) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ''));
+      if (!m) return null;
+      var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      var dt = new Date(Date.UTC(y, mo - 1, d));
+      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+      return dt;
+    }
+    function svDays(a, b) { return Math.round((b.getTime() - a.getTime()) / 86400000); }
+    function svSubMonths(d, m) {
+      var first = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - m, 1));
+      var yy = first.getUTCFullYear(), mm = first.getUTCMonth();
+      var lastDay = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
+      return new Date(Date.UTC(yy, mm, Math.min(d.getUTCDate(), lastDay)));
+    }
+    function svAnniv(d, k) {
+      var y = d.getUTCFullYear() + k, mo = d.getUTCMonth();
+      var lastDay = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+      return new Date(Date.UTC(y, mo, Math.min(d.getUTCDate(), lastDay)));
+    }
+    function svTaxYears(hire, leave) {
+      var y = leave.getUTCFullYear() - hire.getUTCFullYear();
+      if (svAnniv(hire, y).getTime() > leave.getTime()) y -= 1;
+      if (y < 0) y = 0;
+      return svAnniv(hire, y).getTime() === leave.getTime() ? y : y + 1;
+    }
+    function svTaxBase(amount) {
+      var br = [[14000000, 0.06, 0], [50000000, 0.15, 1260000], [88000000, 0.24, 5760000],
+        [150000000, 0.35, 15440000], [300000000, 0.38, 19940000], [500000000, 0.40, 25940000],
+        [1000000000, 0.42, 35940000], [Infinity, 0.45, 65940000]];
+      for (var i = 0; i < br.length; i++) {
+        if (amount <= br[i][0]) return Math.max(0, amount * br[i][1] - br[i][2]);
+      }
+      return 0;
+    }
+    function svFmtDate(d) { return d.getUTCFullYear() + '.' + (d.getUTCMonth() + 1) + '.' + d.getUTCDate(); }
+
+    var renderSv = function () {
+      var hire = svDate(svHire ? svHire.value : ''), leave = svDate(svLeave ? svLeave.value : '');
+      var payMan = Math.round(clampV(numOf(svPay, 900), 0, 200000, 900));
+      var bonusMan = Math.round(clampV(numOf(svBonus, 0), 0, 200000, 0));
+      var leaveMan = Math.round(clampV(numOf(svLeavePay, 0), 0, 100000, 0));
+      var weeklyOk = (svWeekly ? svWeekly.value : 'over') !== 'under';
+
+      if (!hire || !leave) {
+        svOut.innerHTML = badgeRow('날짜를 확인해 주세요', 'is-warn') + hero('0', '입사일과 퇴사일을 입력하면 바로 계산돼요') +
+          '<p class="v18-out-warn">입사일과 퇴사일을 날짜 형식으로 입력해 주세요.</p>';
+        return;
+      }
+      if (svDays(hire, leave) < 0) {
+        svOut.innerHTML = badgeRow('날짜 확인 필요', 'is-warn') + hero('0', '퇴사일이 입사일보다 빨라요') +
+          '<p class="v18-out-warn">퇴사일은 입사일 이후여야 해요. 퇴사일에는 마지막 근무일 다음 날을 넣어 주세요.</p>';
+        return;
+      }
+
+      var days = svDays(hire, leave);
+      var start3 = svSubMonths(leave, 3);
+      var days3 = svDays(start3, leave);
+      var total3 = payMan * 10000 + (bonusMan * 10000) * 3 / 12 + (leaveMan * 10000) * 3 / 12;
+      var avg = days3 > 0 ? total3 / days3 : 0;
+      var oneYear = svAnniv(hire, 1).getTime() <= leave.getTime();
+      var ok = oneYear && weeklyOk;
+      var sev = ok ? Math.round(avg * 30 * days / 365) : 0;
+
+      var taxYears = ok ? svTaxYears(hire, leave) : 0;
+      var dedYears = 0, hwan = 0, dedHwan = 0, taxBaseAmt = 0, hwanTax = 0, tax = 0, local = 0, totalTax = 0, net = 0;
+      if (ok) {
+        if (taxYears <= 5) dedYears = 1000000 * taxYears;
+        else if (taxYears <= 10) dedYears = 5000000 + 2000000 * (taxYears - 5);
+        else if (taxYears <= 20) dedYears = 15000000 + 2500000 * (taxYears - 10);
+        else dedYears = 40000000 + 3000000 * (taxYears - 20);
+        dedYears = Math.min(dedYears, sev);
+        hwan = taxYears > 0 ? (sev - dedYears) * 12 / taxYears : 0;
+        if (hwan <= 8000000) dedHwan = hwan;
+        else if (hwan <= 70000000) dedHwan = 8000000 + (hwan - 8000000) * 0.6;
+        else if (hwan <= 100000000) dedHwan = 45200000 + (hwan - 70000000) * 0.55;
+        else if (hwan <= 300000000) dedHwan = 61700000 + (hwan - 100000000) * 0.45;
+        else dedHwan = 151700000 + (hwan - 300000000) * 0.35;
+        taxBaseAmt = Math.max(0, hwan - dedHwan);
+        hwanTax = svTaxBase(taxBaseAmt);
+        tax = Math.round(hwanTax / 12 * taxYears);
+        local = Math.round(tax * 0.1);
+        totalTax = tax + local;
+        net = sev - totalTax;
+      }
+
+      var badge, bcls;
+      if (!weeklyOk) { badge = '주 15시간 미만 · 적용 제외'; bcls = 'is-warn'; }
+      else if (!oneYear) { badge = '1년 미만 · 지급 의무 없음'; bcls = 'is-warn'; }
+      else { badge = '법정 퇴직금 지급 대상'; bcls = 'is-fixed'; }
+
+      var meta = ok
+        ? '세전 퇴직금 ' + comma(sev) + '원 · 근속 ' + taxYears + '년(' + comma(days) + '일)'
+        : '재직 ' + comma(days) + '일 · ' + (weeklyOk ? '계속근로 1년 미만' : '4주 평균 주 15시간 미만');
+
+      var lastDay = new Date(leave.getTime() - 86400000);
+      var rows = [
+        row('1일 평균임금', comma(Math.round(avg)) + '원',
+          '3개월 임금 ' + comma(total3) + '원 ÷ ' + days3 + '일 (' + svFmtDate(start3) + '~' + svFmtDate(lastDay) + ')', '', ''),
+        row('법정 퇴직금 (세전)', comma(sev) + '원',
+          ok ? '1일 평균임금 × 30일 × ' + comma(days) + '일 ÷ 365'
+             : (weeklyOk ? '계속근로 1년 미만 · 법정 지급 의무 없음' : '주 15시간 미만 · 퇴직급여제도 적용 제외'), '', ''),
+        row('근속연수공제', comma(dedYears) + '원',
+          taxYears ? '세법상 근속연수 ' + taxYears + '년 (1년 미만 기간은 1년으로 올림)' : '지급 대상 아님', '', ''),
+        row('환산급여', comma(Math.round(hwan)) + '원',
+          taxYears ? '환산급여공제 ' + comma(Math.round(dedHwan)) + '원 차감 → 과세표준 ' + comma(Math.round(taxBaseAmt)) + '원' : '—', '', ''),
+        row('퇴직소득세', comma(tax) + '원',
+          taxYears ? '환산산출세액 ' + comma(Math.round(hwanTax)) + '원 × ' + taxYears + '년 ÷ 12' : '—', '', ''),
+        row('지방소득세', comma(local) + '원', taxYears ? '퇴직소득세의 10%' : '—', '', ''),
+        row('예상 실수령액', comma(net) + '원',
+          ok ? '세전 퇴직금 − 세금 ' + comma(totalTax) + '원' : '지급 대상 아님', 'is-strong', '')
+      ];
+
+      var irpHtml = '';
+      if (ok) {
+        var irpRows = [
+          row('IRP 이전 시 세금', '0원', '퇴직소득세 과세이연 · 퇴직일 현재 연금계좌 또는 퇴직 후 60일 이내 입금', '', ''),
+          row('연금수령 10년 이하', totalTax > 0 ? '약 ' + comma(Math.round(totalTax * 0.7)) + '원' : '0원',
+            '30% 감면(원천징수세율 70%) · 10~20년 40% · 20년 초과 50%', '', '')
+        ];
+        irpHtml = '<p class="v18-rcap">IRP·연금계좌로 받으면 (세액 이연 참고)</p>' +
+          receipt('IRP 세액 이연 참고', irpRows);
+      }
+
+      var warn = '';
+      if (!weeklyOk) warn = '<p class="v18-out-warn">4주간을 평균하여 1주간의 소정근로시간이 15시간 미만이면 퇴직급여제도 적용 제외 대상이에요. (근로자퇴직급여 보장법 제4조)</p>';
+      else if (!oneYear) warn = '<p class="v18-out-warn">계속근로기간이 1년 미만이면 법정 퇴직금 지급 의무가 없어요. 다만 회사 취업규칙·근로계약에서 더 유리하게 정했다면 받을 수 있어요.</p>';
+
+      var note = '<p class="v18-out-note">실제 퇴직금·세액은 회사 급여명세서·고용노동부·국세청에서 확인하세요. 평균임금이 1일 통상임금보다 적으면 통상임금으로 계산해요. 상여금·연차수당은 3개월분(× 3/12)으로 반영했어요.</p>';
+
+      svOut.innerHTML = badgeRow(badge, bcls) + hero(comma(net), meta) +
+        receipt('퇴직금·퇴직소득세 계산 결과', rows) + irpHtml + warn + note;
+    };
+
+    [svHire, svLeave, svPay, svBonus, svLeavePay, svWeekly].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', renderSv);
+      el.addEventListener('change', renderSv);
+    });
+    [svPay, svBonus, svLeavePay].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('blur', function () {
+        var fb = el === svPay ? 900 : 0;
+        var max = el === svLeavePay ? 100000 : 200000;
+        el.value = Math.round(clampV(numOf(el, fb), 0, max, fb));
+        renderSv();
+      });
+    });
+    $all('.v18-preset[data-hire]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (svHire) svHire.value = btn.getAttribute('data-hire');
+        if (svLeave) svLeave.value = btn.getAttribute('data-leave');
+        if (svPay) svPay.value = btn.getAttribute('data-pay');
+        if (svBonus) svBonus.value = btn.getAttribute('data-bonus') || '0';
+        if (svLeavePay) svLeavePay.value = btn.getAttribute('data-leavepay') || '0';
+        if (svWeekly) svWeekly.value = btn.getAttribute('data-weekly') || 'over';
+        renderSv();
+      });
+    });
+    renderSv();
   }
 })();

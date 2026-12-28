@@ -306,15 +306,15 @@ body.v18-home {
 }
 .v18-arrow { flex: none; font-size: 18px; font-weight: 800; color: var(--v18-navy); line-height: 1; }
 
-/* 핵심 가이드 */
+/* 핵심 가이드 (v19: 왼쪽 컴팩트 가로형 썸네일 + 뱃지·제목 2줄 + 화살표) */
 .v18-guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .v18-guide-card {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
   min-width: 0;
-  min-height: 76px;
-  padding: 15px 16px 15px 16px;
+  min-height: 92px;
+  padding: 12px 14px;
   border: 1.5px solid var(--v18-line);
   border-radius: 16px;
   background: #fff;
@@ -329,7 +329,17 @@ body.v18-home {
   transform: translateY(-2px);
 }
 .v18-guide-card:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
-.v18-guide-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.v18-guide-thumb {
+  flex: 0 0 auto;
+  width: 120px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--v18-navy);
+  box-shadow: 0 1px 3px rgba(19, 41, 75, .12);
+}
+.v18-guide-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.v18-guide-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
 .v18-tag {
   display: inline-block;
   padding: 3px 9px;
@@ -343,15 +353,22 @@ body.v18-home {
 .v18-tag.tax { background: #E3F1F4; color: #0E6A7C; }
 .v18-tag.life { background: #EDF1F6; color: #48586E; }
 .v18-guide-card strong {
-  font-size: 15.5px;
-  line-height: 1.46;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.42;
   letter-spacing: -.02em;
   font-weight: 800;
   color: var(--v18-navy);
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.v18-guide-card .v18-arrow { margin-top: 24px; }
+.v18-guide-card .v18-arrow { margin-top: 0; align-self: center; }
+
+/* 카테고리 보기(?cat=): 상단 중복 바 없이 섹션부터 바로 시작 */
+.v18-main.is-catview .v18-block { margin-top: 16px; }
 
 @media (max-width: 720px) {
   .v18-hero { padding: 34px 0 14px; }
@@ -367,8 +384,10 @@ body.v18-home {
   .v18-cat-title { font-size: 17px; }
   .v18-tool-grid, .v18-guide-grid { grid-template-columns: 1fr; gap: 10px; }
   .v18-tool-card { min-height: 74px; padding: 12px 14px; }
-  .v18-guide-card { min-height: 68px; padding: 14px; }
-  .v18-guide-card .v18-arrow { margin-top: 22px; }
+  .v18-guide-card { min-height: 74px; padding: 10px 12px; gap: 10px; }
+  .v18-guide-thumb { width: 92px; }
+  .v18-guide-card strong { font-size: 13.5px; line-height: 1.4; }
+  .v18-guide-card .v18-arrow { margin-top: 0; font-size: 16px; }
 }
 @media (max-width: 400px) {
   .v18-tool-body strong { font-size: 15.5px; }
@@ -631,34 +650,6 @@ body.v18-home {
 .v18-col .calc-prose details.calc-details .calc-details-body p { margin: 12px 0 0; font-size: 15px; line-height: 1.75; color: #333D4B; }
 .v18-src-line { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #E1E8F1; font-size: 13px; line-height: 1.6; color: var(--v18-muted); }
 
-/* 카테고리 보기(?cat=)에서 쓰는 안내 */
-.v18-catbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  margin: 0 0 6px;
-  padding: 10px 14px;
-  border: 1.5px solid var(--v18-line);
-  border-radius: 14px;
-  background: #fff;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--v18-sub);
-}
-.v18-catbar a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 4px;
-  color: var(--v18-navy);
-  font-weight: 800;
-  text-decoration: none;
-  border-radius: 8px;
-}
-.v18-catbar a:hover { text-decoration: underline; }
-.v18-catbar a:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
 
 @media (max-width: 720px) {
   .v18-col { padding-top: 10px; }
@@ -1193,3 +1184,24 @@ body.v18-home {
 .v18-slim .v18-input-card .v18-field-hint { margin: 6px 0 0; }
 .v18-slim .v18-input-card .v18-group-title:first-of-type { margin-top: 4px; }
 .v18-slim .v18-input-card .v18-num-grid + .v18-group-title { margin-top: 16px; }
+
+/* =====================================================================
+   10) v19 추가 — 퇴직금 계산기 날짜 입력 (영구 표준 1열 모바일 유지)
+   ===================================================================== */
+.v18-date-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; margin-top: 2px; }
+.v18-date-field { min-width: 0; }
+.v18-date-field > label { display: block; margin: 0 0 4px; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--v18-sub); }
+.v18-date-field > label small { font-size: 12px; font-weight: 600; color: var(--v18-muted); }
+.v18-date-input {
+  display: block; width: 100%; min-width: 0; min-height: 48px; margin: 0; padding: 0 10px;
+  border: 1.5px solid #D3DCE7; border-radius: 11px; background: #F4F6F9;
+  color: var(--v18-navy); font: inherit; font-size: 15px; font-weight: 800; letter-spacing: -.01em;
+}
+.v18-date-input:focus { outline: none; border-color: var(--v18-navy); box-shadow: 0 0 0 3px rgba(19, 41, 75, .12); background: #fff; }
+@media (max-width: 640px) {
+  .v18-date-grid { grid-template-columns: 1fr !important; }
+}
+
+/* v19: 기준표 긴 설명 칸 줄바꿈 허용 (퇴직소득세 기준표) */
+.v18-slim .table-wrap td.is-wrap,
+.v18-slim .table-wrap th.is-wrap { white-space: normal; word-break: keep-all; min-width: 150px; }
