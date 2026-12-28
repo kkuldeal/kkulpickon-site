@@ -349,9 +349,9 @@ body.v18-home {
   line-height: 1.35;
   white-space: nowrap;
 }
-.v18-tag.welfare { background: var(--v18-navy-soft); color: var(--v18-navy); }
-.v18-tag.tax { background: #E3F1F4; color: #0E6A7C; }
-.v18-tag.life { background: #EDF1F6; color: #48586E; }
+.v18-tag.welfare { background: #DFF3E8; color: #236446; }
+.v18-tag.tax { background: #EEE4FA; color: #68429A; }
+.v18-tag.life { background: #FFF0D8; color: #8B530E; }
 .v18-guide-card strong {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1205,3 +1205,9 @@ body.v18-home {
 /* v19: 기준표 긴 설명 칸 줄바꿈 허용 (퇴직소득세 기준표) */
 .v18-slim .table-wrap td.is-wrap,
 .v18-slim .table-wrap th.is-wrap { white-space: normal; word-break: keep-all; min-width: 150px; }
+
+.v18-tag.work { background: #E1EEFF; color: #245C9B; }
+
+.v18-tag.tools { background: #FCE2EC; color: #A33B65; }
+
+.v18-tag.check { background: #E9EDF2; color: #48566B; }

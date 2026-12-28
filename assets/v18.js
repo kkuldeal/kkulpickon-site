@@ -159,7 +159,7 @@
       if (blockCalcs) blockCalcs.hidden = (nT === 0);
       if (blockGuides) blockGuides.hidden = (nG === 0);
 
-      statusEl.textContent = '\u2018' + q + '\u2019 검색 결과';
+      statusEl.textContent = (nT + nG === 0) ? '' : '\u2018' + q + '\u2019 검색 결과';
       if (nT + nG === 0) {
         emptyQ.textContent = '\u2018' + q + '\u2019';
         emptyEl.hidden = false;
