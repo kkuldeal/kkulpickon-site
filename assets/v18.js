@@ -1,0 +1,719 @@
+/* 꿀픽온 v18 스크립트 (dist/assets/v18.js)
+   · 홈 검색·분류 보기 + 계산기 7종(기초연금 + 6종) 렌더 — site.js · calculator-ui.js 는 건드리지 않는다.
+   · 홈: 실시간 검색 필터 · ?cat= 분류 보기
+   · 기초연금 계산기(v18-calcstool): calcstool.com/ko/basic-pension-calculator 동일 구조 —
+     가구 유형·사는 곳·본인 소득·재산·기타 소득 입력을 기본 화면에 바로 노출(탭 없음),
+     2026년 확정 기준 수급 판정 히어로 + 영수증, 2027년 예상 범위 영수증, 기준표 행 강조
+     계산 로직은 site.js 공개 API(KP.calcBasicPension / KP.calcBasicPension2026)를 그대로 쓴다. */
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function $all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+  function comma(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  /* =================================================================
+     1) 홈 화면
+     ================================================================= */
+  var homeMain = document.querySelector('.v18-main');
+  if (homeMain && $('search-form')) {
+    var form = $('search-form');
+    var input = $('site-search');
+    var clearBtn = $('search-clear');
+    var statusEl = $('search-status');
+    var emptyEl = $('search-empty');
+    var emptyQ = $('search-empty-q');
+    var resetBtn = $('search-reset');
+    var heroBox = $('hero');
+    var toolCards = $all('.v18-tool-card', homeMain);
+    var guideCards = $all('.v18-guide-card', homeMain);
+    var blockCats = $('block-categories');
+    var blockCalcs = $('block-calculators');
+    var blockGuides = $('block-guides');
+    var calcTitle = $('calc-title');
+    var guideTitle = $('guide-title');
+    var calcCount = $('calc-count');
+    var guideCount = $('guide-count');
+    var tabs = $all('.tabs .tab, .mobile-menu .m-tab');
+    var CAT_NAME = { welfare: '지원금·복지', tax: '세금·금융', life: '생활·꿀팁', tools: '혜택 계산기' };
+    var catView = null;
+
+    /* 분류 보기 안내 바 (스크립트로 생성) */
+    var catBar = document.createElement('div');
+    catBar.className = 'v18-catbar';
+    catBar.id = 'v18-catbar';
+    catBar.hidden = true;
+    catBar.innerHTML = '<span id="v18-catbar-text"></span><a href="/">← 전체 보기</a>';
+    homeMain.insertBefore(catBar, homeMain.firstChild);
+    var catBarText = $('v18-catbar-text');
+
+    function matches(card, tokens) {
+      var hay = (card.getAttribute('data-search') || '').toLowerCase();
+      for (var i = 0; i < tokens.length; i++) {
+        if (hay.indexOf(tokens[i]) === -1) return false;
+      }
+      return true;
+    }
+
+    function applyFilter() {
+      if (catView) return; /* 분류 보기에서는 검색창이 숨겨져 있음 */
+      var q = String(input.value || '').trim();
+      var tokens = q.toLowerCase().split(/\s+/).filter(function (t) { return t.length > 0; });
+      var searching = tokens.length > 0;
+      clearBtn.hidden = !searching;
+
+      if (!searching) {
+        toolCards.forEach(function (c) { c.hidden = false; });
+        guideCards.forEach(function (c) { c.hidden = false; });
+        if (blockCalcs) blockCalcs.hidden = false;
+        if (blockGuides) blockGuides.hidden = false;
+        if (blockCats) blockCats.hidden = false;
+        if (calcCount) calcCount.textContent = toolCards.length + '개';
+        if (guideCount) guideCount.textContent = guideCards.length + '편';
+        statusEl.textContent = '';
+        emptyEl.hidden = true;
+        return;
+      }
+
+      var nT = 0, nG = 0;
+      toolCards.forEach(function (c) { var ok = matches(c, tokens); c.hidden = !ok; if (ok) nT++; });
+      guideCards.forEach(function (c) { var ok = matches(c, tokens); c.hidden = !ok; if (ok) nG++; });
+      if (blockCats) blockCats.hidden = true;
+      if (blockCalcs) blockCalcs.hidden = (nT === 0);
+      if (blockGuides) blockGuides.hidden = (nG === 0);
+      if (calcCount) calcCount.textContent = nT + '개';
+      if (guideCount) guideCount.textContent = nG + '편';
+      statusEl.textContent = '\u2018' + q + '\u2019 검색 결과 · 계산기 ' + nT + '개 · 글 ' + nG + '편';
+      if (nT + nG === 0) {
+        emptyQ.textContent = '\u2018' + q + '\u2019';
+        emptyEl.hidden = false;
+      } else {
+        emptyEl.hidden = true;
+      }
+    }
+
+    function applyCatView(cat) {
+      catView = (cat && CAT_NAME[cat]) ? cat : null;
+      var isCat = !!catView;
+      if (heroBox) heroBox.hidden = isCat;
+      if (emptyEl) emptyEl.hidden = true;
+      if (statusEl) statusEl.textContent = '';
+      if (blockCats) blockCats.hidden = isCat;
+      catBar.hidden = !isCat;
+
+      tabs.forEach(function (t) {
+        var on = (t.getAttribute('data-tab') || 'all') === (catView || 'all');
+        t.classList.toggle('active', on);
+        if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+      });
+
+      if (!isCat) {
+        toolCards.forEach(function (c) { c.hidden = false; });
+        guideCards.forEach(function (c) { c.hidden = false; });
+        if (blockCalcs) blockCalcs.hidden = false;
+        if (blockGuides) blockGuides.hidden = false;
+        if (calcTitle) calcTitle.textContent = '많이 쓰는 계산기';
+        if (guideTitle) guideTitle.textContent = '핵심 가이드';
+        if (calcCount) calcCount.textContent = toolCards.length + '개';
+        if (guideCount) guideCount.textContent = guideCards.length + '편';
+        return;
+      }
+
+      var name = CAT_NAME[catView];
+      catBarText.textContent = name + ' 전체 보기';
+      if (catView === 'tools') {
+        toolCards.forEach(function (c) { c.hidden = false; });
+        if (blockCalcs) blockCalcs.hidden = false;
+        if (blockGuides) blockGuides.hidden = true;
+        if (calcTitle) calcTitle.textContent = name;
+        if (calcCount) calcCount.textContent = toolCards.length + '개';
+        return;
+      }
+
+      var n = 0;
+      guideCards.forEach(function (c) {
+        var ok = (c.getAttribute('data-cat') === catView);
+        c.hidden = !ok;
+        if (ok) n++;
+      });
+      if (blockCalcs) blockCalcs.hidden = true;
+      if (blockGuides) blockGuides.hidden = false;
+      if (guideTitle) guideTitle.textContent = name;
+      if (guideCount) guideCount.textContent = n + '편';
+    }
+
+    form.addEventListener('submit', function (e) { e.preventDefault(); applyFilter(); if (input.blur) input.blur(); });
+    input.addEventListener('input', applyFilter);
+    input.addEventListener('search', applyFilter);
+    clearBtn.addEventListener('click', function () { input.value = ''; applyFilter(); input.focus(); });
+    resetBtn.addEventListener('click', function () { input.value = ''; applyFilter(); input.focus(); });
+
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var cat0 = params.get('cat');
+      if (cat0 && cat0 !== 'all') applyCatView(cat0);
+      var q0 = params.get('q');
+      if (q0) { input.value = q0; applyFilter(); }
+    } catch (e) {}
+  }
+
+  /* =================================================================
+     2) 기초연금 계산기 — calcstool.com/ko/basic-pension-calculator 동일 구조
+        · 가구 유형·사는 곳·소득·재산 입력을 기본 화면에 바로 노출(탭 없음)
+        · 결과 카드: 2026년 확정 기준 수급 판정(히어로 + 영수증) + 2027년 예상 범위 영수증
+        · 2027년 기준표에서 선택한 소득 구간 행을 강조
+        계산 로직은 site.js 공개 API(KP.calcBasicPension / KP.calcBasicPension2026)를 그대로 쓴다. */
+  var bpOut = $('bp-out');
+  if (bpOut && window.KP && typeof window.KP.calcBasicPension === 'function' && typeof window.KP.calcBasicPension2026 === 'function') {
+    var bpHouseSel = $('bp-house-select');
+    var bpAreaSel = $('bp-area-select');
+    var bpTierSel = $('bp-tier-select');
+    var bpField = {
+      work: $('bp-work'), pub: $('bp-public'), other: $('bp-other'), a: $('bp-a'),
+      general: $('bp-general'), finance: $('bp-finance'), debt: $('bp-debt')
+    };
+    var BP_HOUSE_LABEL = { single: '단독가구', couple1: '부부 1인 수급', couple2: '부부 2인 수급' };
+    var BP_TIER_LABEL = { t1: '하위 30% 이하', t2: '30% 초과~45% 이하', t3: '45% 초과~70% 이하' };
+
+    function bpNum(el) {
+      if (!el) return 0;
+      var v = Number(String(el.value).replace(/,/g, ''));
+      return isFinite(v) && v > 0 ? v : 0;
+    }
+
+    function bpRow(dt, dd, small, rowCls, smallCls) {
+      return '<div class="calc-receipt-row' + (rowCls ? ' ' + rowCls : '') + '">' +
+        '<dt>' + dt + '</dt><dd>' + dd + (small ? '<small' + (smallCls ? ' class="' + smallCls + '"' : '') + '>' + small + '</small>' : '') + '</dd></div>';
+    }
+
+    /* 금액 범위 — 좁은 화면에서 '~' 뒤에서 줄이 바뀔 수 있게 <wbr>를 넣는다 */
+    function bpRange(min, max) {
+      return comma(min) + '~<wbr>' + comma(max) + '원';
+    }
+
+    function bpState() {
+      var house = bpHouseSel ? bpHouseSel.value : 'single';
+      var area = bpAreaSel ? bpAreaSel.value : 'metro';
+      var tier = bpTierSel ? bpTierSel.value : 'unknown';
+      if (tier !== 't1' && tier !== 't2' && tier !== 't3') tier = 'unknown';
+      var r26 = window.KP.calcBasicPension2026({
+        house: house, area: area,
+        work: bpNum(bpField.work), publicPension: bpNum(bpField.pub), other: bpNum(bpField.other), aAmount: bpNum(bpField.a),
+        general: bpNum(bpField.general), finance: bpNum(bpField.finance), debt: bpNum(bpField.debt)
+      });
+      var r27 = window.KP.calcBasicPension(house, tier);
+      return { house: house, area: area, tier: tier, r26: r26, r27: r27 };
+    }
+
+    /* --- 2026년 확정 기준 히어로 (연한 아이스네이비 + 핵심만!) --- */
+    function bpHeroHtml(st) {
+      var r = st.r26;
+      var houseText = BP_HOUSE_LABEL[r.house] || BP_HOUSE_LABEL.single;
+      var badge = r.eligible ? '수급 가능' : '선정기준액 초과';
+      var badgeCls = r.eligible ? 'is-fixed' : 'is-warn';
+      var amount = r.eligible ? comma(r.monthlyTotal) : '0';
+      return '<div class="v18-bp-badge-row">' +
+        '<span class="calc-badge ' + badgeCls + '">' + badge + '</span>' +
+        '</div>' +
+        '<section class="calc-hero v18-hero-soft" aria-label="핵심 계산 결과">' +
+        '<p class="calc-hero-amount"><span class="calc-hero-num">월 ' + amount + '</span><span class="calc-hero-unit">원</span></p>' +
+        '<p class="calc-hero-meta">' + houseText + '</p>' +
+        '</section>';
+    }
+
+    /* --- 2026년 확정 기준: 소득인정액·수급 판정 --- */
+    function bp2026DlHtml(st) {
+      var r = st.r26;
+      var houseText = BP_HOUSE_LABEL[r.house] || BP_HOUSE_LABEL.single;
+      var rows = '';
+      rows += bpRow('소득인정액', comma(r.incomeRecognized) + '원', '', 'is-strong', '');
+      rows += bpRow('소득평가액', comma(r.incomeEval) + '원', '', 'is-sub', '');
+      rows += bpRow('재산의 소득환산액', comma(r.propertyEval) + '원', '', 'is-sub', '');
+      rows += bpRow('선정기준액', comma(r.criteria) + '원', '', '', '');
+      if (r.eligible) {
+        rows += bpRow('수급 판정', '수급 가능', '', 'is-up', '');
+      } else {
+        rows += bpRow('수급 판정', '대상 아님', '', '', '');
+      }
+      var recTxt, recSmall;
+      if (!r.eligible) { recTxt = '해당 없음'; recSmall = '선정기준액 초과'; }
+      else if (r.house === 'couple2') { recTxt = '합계 ' + comma(r.monthlyTotal) + '원'; recSmall = '1인당 ' + comma(r.perPerson) + '원 · 각 20% 감액'; }
+      else if (r.house === 'couple1') { recTxt = '본인 ' + comma(r.monthlyTotal) + '원'; recSmall = '배우자 제외 · 20% 감액 없음'; }
+      else { recTxt = '본인 ' + comma(r.monthlyTotal) + '원'; recSmall = ''; }
+      rows += bpRow('받는 사람별', recTxt, recSmall, '', '');
+      return '<p class="v18-rcap">2026년 확정 기준 · 수급 판정</p>' +
+        '<dl class="calc-receipt v18-receipt" aria-label="2026년 확정 기준 소득인정액과 수급 판정">' + rows + '</dl>';
+    }
+
+    /* --- 2027년 예상: 1~3월 동결 · 4월 이후 개정안(유형별 또는 범위) · 연간 · 소급 --- */
+    function bp2027DlHtml(st) {
+      var r = st.r27;
+      var two = r.twoRecipients;
+      var rows = '';
+      var janSmall = two ? '1인당 ' + comma(r.janEach) + '원 · 동결'
+        : (r.house === 'couple1' ? '20% 감액 없음 · 동결' : '2026년과 동일');
+      if (r.unknown) {
+        rows += bpRow('2027년 4월 이후 (월)', bpRange(r.aprMinTotal, r.aprMaxTotal), '소득 구간에 따라', '', '');
+        rows += bpRow('2027년 1~3월 (월)', comma(r.janTotal) + '원', janSmall, '', '');
+        rows += bpRow('2027년 연간 예상', bpRange(r.annualMin, r.annualMax),
+          '2026년 ' + comma(r.annual2026) + '원 대비 최대 +' + comma(r.annualUpMax) + '원', 'is-strong', '');
+        rows += bpRow('1~3월 물가 소급 (예상)', comma(r.retroMax) + '원',
+          two ? '하위 45% 이하 · 1인당 27,270원' : '하위 45% 이하', '', '');
+      } else {
+        var aprSmall;
+        if (r.tier === 't3') {
+          aprSmall = two ? '1인당 ' + comma(r.aprEach) + '원 · 변동 없음' : '변동 없음 (동결)';
+        } else {
+          aprSmall = '1~3월보다 +' + comma(r.monthlyUp) + '원' + (two ? ' · 1인당 ' + comma(r.aprEach) + '원' : '');
+        }
+        rows += bpRow('2027년 4월 이후 (월)', comma(r.aprTotal) + '원', aprSmall, '', r.tier === 't3' ? '' : 'v18-delta-up');
+        rows += bpRow('2027년 1~3월 (월)', comma(r.janTotal) + '원', janSmall, '', '');
+        rows += bpRow('2027년 연간 예상', comma(r.annual) + '원',
+          r.annualUp > 0 ? '2026년 대비 +' + comma(r.annualUp) + '원' : '2026년과 동일', 'is-strong', '');
+        if (r.tier === 't3') {
+          rows += bpRow('1~3월 물가 소급 (예상)', '해당 없음', '하위 45% 초과', '', '');
+        } else {
+          rows += bpRow('1~3월 물가 소급 (예상)', comma(r.retroTotal) + '원',
+            two ? '하위 45% 이하 · 1인당 27,270원' : '하위 45% 이하', '', '');
+        }
+      }
+      var cap = '2027년 예상 · 개정안 통과 전' + (r.unknown ? ' · 소득 구간에 따른 범위' : ' · ' + BP_TIER_LABEL[r.tier]);
+      return '<p class="v18-rcap">' + cap + '</p>' +
+        '<dl class="calc-receipt v18-receipt" aria-label="2027년 예상 수령액">' + rows + '</dl>';
+    }
+
+    function bpNoteHtml(st) {
+      var html = '';
+      if (!st.r26.eligible) {
+        html += '<p class="v18-out-warn">2026년 확정 기준으로는 선정기준액을 넘어서 수급 대상이 아니에요. 2027년 선정기준액이 법정 고시 기한(2026년 12월 31일) 뒤 확정되면 복지로 모의계산으로 다시 확인해 보세요.</p>';
+      }
+      html += '<p class="v18-out-note">2026년 확정 기준 판정이며, 2027년 4월 이후 금액은 개정안(의안 2224166) 통과 전 예상치예요. 실제 수령액은 국민연금공단 조사로 확정돼요.</p>';
+      return html;
+    }
+
+    function renderBp() {
+      var st = bpState();
+      bpOut.innerHTML = bpHeroHtml(st) + bp2026DlHtml(st) + bp2027DlHtml(st) + bpNoteHtml(st);
+      var tierRows = $all('tr[data-bp-tier]');
+      tierRows.forEach(function (tr) {
+        tr.classList.toggle('is-active', !st.r27.unknown && tr.getAttribute('data-bp-tier') === st.tier);
+      });
+    }
+
+    [bpHouseSel, bpAreaSel, bpTierSel].forEach(function (el) {
+      if (el) el.addEventListener('change', renderBp);
+    });
+    [bpField.work, bpField.pub, bpField.other, bpField.a, bpField.general, bpField.finance, bpField.debt].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', renderBp);
+      el.addEventListener('change', renderBp);
+    });
+
+    renderBp();
+  }
+})();
+
+/* =====================================================================
+   꿀픽온 v18 계산기 6종 스크립트 (v18-calcs.js)
+   · 영구 UI/UX 표준(2026-12-27 확정): 초간결 단일 컬럼 입력 카드 +
+     연한 아이스네이비(#F1F5FA) 결과 박스 + 영수증식 가로줄
+   · 계산 로직은 site.js 공개 API(KP.calc*)를 그대로 쓴다. (수치 변경 없음)
+   · v18.js = preview-v18.js(홈·기초연금) + 이 파일(v18-calcs.js) 순서로 합쳐진다.
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (!window.KP) return;
+  var KP = window.KP;
+
+  function $(id) { return document.getElementById(id); }
+  function $all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+  function comma(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function numOf(el, fb) {
+    if (!el) return fb;
+    var raw = String(el.value).replace(/,/g, '').trim();
+    if (raw === '') return fb;
+    var v = Number(raw);
+    return isFinite(v) ? v : fb;
+  }
+  function clampV(v, min, max, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) return fb;
+    if (n < min) return min;
+    if (n > max) return max;
+    return n;
+  }
+  function row(dt, dd, small, cls, smallCls) {
+    return '<div class="calc-receipt-row' + (cls ? ' ' + cls : '') + '">' +
+      '<dt>' + dt + '</dt><dd>' + dd +
+      (small ? '<small' + (smallCls ? ' class="' + smallCls + '"' : '') + '>' + small + '</small>' : '') +
+      '</dd></div>';
+  }
+  function badgeRow(text, cls) {
+    return '<div class="v18-badge-row"><span class="calc-badge ' + (cls || 'is-plain') + '">' + text + '</span></div>';
+  }
+  function hero(num, meta, unit) {
+    return '<section class="calc-hero v18-hero-soft" aria-label="핵심 계산 결과">' +
+      '<p class="calc-hero-amount"><span class="calc-hero-num">' + num + '</span><span class="calc-hero-unit">' + (unit || '원') + '</span></p>' +
+      '<p class="calc-hero-meta">' + meta + '</p>' +
+      '</section>';
+  }
+  function receipt(label, rows) {
+    return '<dl class="calc-receipt v18-receipt" aria-label="' + label + '">' + rows.join('') + '</dl>';
+  }
+
+  /* =================================================================
+     A) 2027년 최저임금 주휴수당·실수령액 (KP.calcMinimumWage)
+     ================================================================= */
+  var mwOut = $('mw2-out');
+  if (mwOut) {
+    var mwRate = $('mw2-rate'), mwHours = $('mw2-hours'), mwHoliday = $('mw2-holiday'), mwMeal = $('mw2-meal');
+    var mwFamily = $('mw2-family'), mwKids = $('mw2-kids'), mwOther = $('mw2-other'), mwRatio = $('mw2-ratio');
+    var mwPen = $('mw2-ins-pen'), mwHealth = $('mw2-ins-health'), mwEmp = $('mw2-ins-emp');
+    var mwTouched = false;
+
+    var renderMw = function () {
+      var hours = Math.round(clampV(numOf(mwHours, 20), 5, 40, 20));
+      var auto = KP.calcMinimumWage(hours, {});
+      if (!mwTouched) {
+        if (mwPen) mwPen.checked = auto.autoPen;
+        if (mwHealth) mwHealth.checked = auto.autoHealth;
+        if (mwEmp) mwEmp.checked = auto.autoEmp;
+      }
+      var r = KP.calcMinimumWage(hours, {
+        rate: numOf(mwRate, 10700),
+        meal: mwMeal ? mwMeal.value : 'none',
+        other: numOf(mwOther, 0),
+        holidayMet: (mwHoliday ? mwHoliday.value : 'met') === 'met',
+        family: numOf(mwFamily, 1),
+        kids: numOf(mwKids, 0),
+        ratio: Number(mwRatio ? mwRatio.value : 100),
+        ins: {
+          pen: mwPen ? mwPen.checked : auto.autoPen,
+          health: mwHealth ? mwHealth.checked : auto.autoHealth,
+          emp: mwEmp ? mwEmp.checked : auto.autoEmp
+        }
+      });
+
+      var badge = '월 실수령 예상', bcls = 'is-fixed';
+      if (r.hours < 15) { badge = '주휴수당 없음 · 주 ' + r.hours + '시간'; bcls = 'is-plain'; }
+      else if (!r.holidayEligible) { badge = '주휴수당 미충족'; bcls = 'is-warn'; }
+
+      var meta = '주 ' + r.hours + '시간 · 세전 월 ' + comma(r.gross) + '원' + (r.holidayH > 0 ? ' · 주휴 ' + r.holidayH + '시간' : '');
+      var rows = [
+        row('주휴수당', r.holidayH > 0 ? comma(r.holidayPay) + '원' : '없음',
+          r.holidayH > 0 ? '주휴 ' + r.holidayH + '시간 · 주급 ' + comma(r.weeklyPay) + '원' : (r.hours < 15 ? '주 15시간 미만' : '요건 미충족'), '', ''),
+        row('월평균 세전 환산액', comma(r.gross) + '원', '월 ' + r.monthHr + '시간 · 시급 ' + comma(r.rate) + '원', '', ''),
+        row('4대보험 (근로자)', '-' + comma(r.ins) + '원',
+          '국민연금 ' + comma(r.pension) + ' · 건강 ' + comma(r.health) + ' · 장기요양 ' + comma(r.ltc) + ' · 고용 ' + comma(r.emp), '', ''),
+        row('소득세·지방소득세', '-' + comma(r.tax) + '원',
+          '공제대상가족 ' + r.family + '명' + (r.kids > 0 ? ' · 자녀 ' + r.kids + '명' : '') + ' · 원천징수 ' + r.ratio + '%', '', ''),
+        row('예상 월 실수령액', comma(r.net) + '원', '', 'is-strong', ''),
+        row('2026년 같은 조건 (세전)', comma(r.gross26) + '원', '2027년 +' + comma(r.diff26) + '원', '', ''),
+        row('연간 예상', '세전 ' + comma(r.annualGross) + '원', '실수령 ' + comma(r.annualNet) + '원', '', '')
+      ];
+
+      mwOut.innerHTML = badgeRow(badge, bcls) + hero('월 ' + comma(r.net), meta) +
+        receipt('2027년 최저임금 계산 결과', rows) +
+        (r.belowMin ? '<p class="v18-out-warn">입력한 시급 ' + comma(r.rate) + '원은 2027년 최저임금 10,700원보다 낮아요.</p>' : '') +
+        '<p class="v18-out-note">4대보험·소득세는 예상치예요. 장기요양 0.9994%는 2026.12.22 국무회의 의결값으로 공포 확인이 필요하고, 소득세는 2026년 개정 간이세액표 기준이에요.</p>';
+    };
+
+    [mwRate, mwHours, mwOther, mwFamily, mwKids].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', renderMw);
+      el.addEventListener('change', renderMw);
+    });
+    [mwHoliday, mwMeal, mwRatio].forEach(function (el) {
+      if (el) el.addEventListener('change', renderMw);
+    });
+    [mwPen, mwHealth, mwEmp].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('change', function () { mwTouched = true; renderMw(); });
+    });
+    $all('.v18-preset[data-hours]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (mwHours) mwHours.value = btn.getAttribute('data-hours');
+        renderMw();
+      });
+    });
+    if (mwHours) mwHours.addEventListener('blur', function () {
+      mwHours.value = Math.round(clampV(numOf(mwHours, 20), 5, 40, 20));
+      renderMw();
+    });
+    renderMw();
+  }
+
+  /* =================================================================
+     B) 2027년 월급 4대보험 변동 (KP.calcSalary2027)
+     ================================================================= */
+  var scOut = $('sc2-out');
+  if (scOut) {
+    var scSalary = $('sc2-salary');
+
+    var renderSc = function () {
+      var man = Math.round(clampV(numOf(scSalary, 300), 50, 2000, 300));
+      var r = KP.calcSalary2027(man);
+      var d = r.diff;
+      var badge = d > 0 ? '2027년 1월부터 월 +' + comma(d) + '원' : '변동 없음';
+      var bcls = d > 0 ? 'is-est' : 'is-plain';
+
+      var line = function (label, key) {
+        var delta = r.y27[key] - r.y26[key];
+        return row(label, comma(r.y27[key]) + '원',
+          '2026년 ' + comma(r.y26[key]) + '원' + (delta === 0 ? ' · 변동 없음' : '보다 +' + comma(delta) + '원'),
+          '', delta > 0 ? 'v18-delta-up' : '');
+      };
+      var rows = [
+        line('국민연금 (5.0%)', 'pension'),
+        line('건강보험 (3.595%)', 'health'),
+        line('장기요양 (13.90%)', 'ltc'),
+        line('고용보험 (0.9%)', 'emp'),
+        row('2027년 월 합계', comma(r.y27.total) + '원',
+          '2026년 ' + comma(r.y26.total) + '원 · 월 +' + comma(d) + '원 · 연 +' + comma(r.annualDiff) + '원', 'is-strong', ''),
+        row('2026년 월 합계', comma(r.y26.total) + '원', '국민연금 4.75% · 장기요양 13.14%', '', '')
+      ];
+
+      scOut.innerHTML = badgeRow(badge, bcls) + hero('월 ' + comma(r.y27.total), '2027년 4대보험 본인 부담 · 월급 ' + KP.formatWon(r.salaryMan)) +
+        receipt('2027년 4대보험 변동 계산 결과', rows) +
+        (r.capped ? '<p class="v18-out-warn">국민연금은 기준소득월액 상한 659만 원까지만 부과돼요.</p>' : '') +
+        '<p class="v18-out-note">2026.12.27 확인 기준이에요. 장기요양 0.9994%는 2026.12.22 국무회의 의결(2027년 1월분부터) 기준이고, 각 보험료는 10원 미만을 버려 실제 급여명세서와 몇 원 차이가 날 수 있어요.</p>';
+    };
+
+    if (scSalary) {
+      scSalary.addEventListener('input', renderSc);
+      scSalary.addEventListener('change', renderSc);
+      scSalary.addEventListener('blur', function () {
+        scSalary.value = Math.round(clampV(numOf(scSalary, 300), 50, 2000, 300));
+        renderSc();
+      });
+    }
+    $all('.v18-preset[data-salary]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (scSalary) scSalary.value = btn.getAttribute('data-salary');
+        renderSc();
+      });
+    });
+    renderSc();
+  }
+
+  /* =================================================================
+     C) 프리랜서 원천징수 3.3% → 2.2% (KP.calcFreelancer)
+     ================================================================= */
+  var fcOut = $('fc2-out');
+  if (fcOut) {
+    var fcAmount = $('fc2-amount'), fcJob = $('fc2-job');
+
+    var renderFc = function () {
+      var amount = Math.round(clampV(numOf(fcAmount, 500), 0, 2000, 500));
+      var job = fcJob ? fcJob.value : 'general';
+      var r = KP.calcFreelancer(amount, job);
+      var d = r.netDiff;
+
+      var badge, bcls;
+      if (r.excluded) { badge = '3.3% 유지'; bcls = 'is-plain'; }
+      else if (d > 0) { badge = '실수령 +' + comma(d) + '원'; bcls = 'is-fixed'; }
+      else { badge = '차이 없음'; bcls = 'is-plain'; }
+
+      var rows = [
+        row('지급액', KP.formatWon(r.amountMan), r.jobLabel + (r.excluded ? ' · 3.3% 유지' : ' · 2.2%'), '', ''),
+        row('2026년 원천징수 (3.3%)', comma(r.tax26) + '원', '소득세 ' + comma(r.income26) + '원 + 지방소득세 ' + comma(r.local26) + '원', '', ''),
+        row('2027년 원천징수 (' + (r.excluded ? '3.3%' : '2.2%') + ')', comma(r.tax27) + '원', '소득세 ' + comma(r.income27) + '원 + 지방소득세 ' + comma(r.local27) + '원', '', ''),
+        row('원천징수 차이', r.taxDiff !== 0 ? '-' + comma(r.taxDiff) + '원' : '0원', r.taxDiff !== 0 ? '2027년에 덜 떼는 세금' : '2026년과 같음', '', ''),
+        row('2027년 실수령액', comma(r.net27) + '원', d > 0 ? '2026년보다 +' + comma(d) + '원' : '2026년과 같음', 'is-strong', d > 0 ? 'v18-delta-up' : ''),
+        row('2026년 실수령액', comma(r.net26) + '원', '2026년 12월 31일까지 지급분', '', '')
+      ];
+
+      fcOut.innerHTML = badgeRow(badge, bcls) +
+        hero(comma(r.net27), '지급액 ' + KP.formatWon(r.amountMan) + ' · ' + (r.excluded ? r.jobLabel : '2027년 1월 이후 지급')) +
+        receipt('프리랜서 원천징수 계산 결과', rows) +
+        (r.excluded ? '<p class="v18-out-warn">' + r.jobLabel + '은 2027년에도 3.3%가 그대로 유지돼요.</p>' : '') +
+        '<p class="v18-out-note">2027년 2.2%는 미리 떼는 세금만 줄어드는 거라 5월 종합소득세 총 세액은 그대로예요. 기준은 일한 날이 아니라 지급일이에요.</p>';
+    };
+
+    if (fcAmount) {
+      fcAmount.addEventListener('input', renderFc);
+      fcAmount.addEventListener('change', renderFc);
+      fcAmount.addEventListener('blur', function () {
+        fcAmount.value = Math.round(clampV(numOf(fcAmount, 500), 0, 2000, 500));
+        renderFc();
+      });
+    }
+    if (fcJob) fcJob.addEventListener('change', renderFc);
+    $all('.v18-preset[data-amount]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (fcAmount) fcAmount.value = btn.getAttribute('data-amount');
+        renderFc();
+      });
+    });
+    renderFc();
+  }
+
+  /* =================================================================
+     D) 연금저축·IRP 세액공제 (KP.calcPension)
+     ================================================================= */
+  var pcOut = $('pc2-out');
+  if (pcOut) {
+    var pcPension = $('pc2-pension'), pcIrp = $('pc2-irp'), pcBand = $('pc2-band'), pcTax = $('pc2-tax');
+
+    var renderPc = function () {
+      var p = Math.round(clampV(numOf(pcPension, 460), 0, 900, 460));
+      var i = Math.round(clampV(numOf(pcIrp, 0), 0, 900, 0));
+      var taxRaw = pcTax ? String(pcTax.value).replace(/,/g, '').trim() : '';
+      var taxVal = taxRaw === '' ? null : Number(taxRaw);
+      if (taxVal !== null && (!isFinite(taxVal) || taxVal < 0)) taxVal = null;
+      var r = KP.calcPension(p, i, pcBand ? pcBand.value : 'low', taxVal);
+      var rateLabel = r.rate === 0.165 ? '16.5%' : '13.2%';
+      var bandLabel = r.band === 'low' ? '총급여 5,500만 원 이하' : '총급여 5,500만 원 초과';
+
+      var badge, bcls;
+      if (r.hasTax && r.cappedByTax) { badge = '결정세액 한도 ' + KP.formatWon(r.effective); bcls = 'is-warn'; }
+      else if (r.qualified >= 900) { badge = '900만 원 한도 달성'; bcls = 'is-fixed'; }
+      else if (r.qualified <= 0) { badge = '납입 전'; bcls = 'is-plain'; }
+      else { badge = '한도 채우면 +' + KP.formatWon(r.extra); bcls = 'is-est'; }
+
+      var rows = [
+        row('공제 대상 금액', KP.formatWon(r.qualified), '연금저축 ' + KP.formatWon(r.pensionCounted) + ' · IRP·DC ' + KP.formatWon(r.irpCounted), '', ''),
+        row('세액공제율', rateLabel, bandLabel + ' · 지방소득세 포함', '', ''),
+        row('최대 세액공제 효과', KP.formatWon(r.credit), '낼 세금이 충분할 때', 'is-strong', ''),
+        row('연금저축 남은 한도', KP.formatWon(r.pensionLeft), '연금저축 단독 한도 600만 원', '', ''),
+        row('합산 남은 한도', KP.formatWon(r.totalLeft), r.totalLeft > 0 ? 'IRP·DC로 채우면 +' + KP.formatWon(r.extra) : '900만 원 한도 달성', '', '')
+      ];
+      if (r.hasTax) {
+        rows.push(row('결정세액 기준 실제 공제', KP.formatWon(r.effective),
+          r.cappedByTax ? '결정세액 ' + KP.formatWon(r.tax) + '에서 멈춤 · ' + KP.formatWon(r.unusedCredit) + ' 이월 없음'
+            : '결정세액 ' + KP.formatWon(r.tax) + ' 안에서 모두 적용', '', ''));
+      } else {
+        rows.push(row('결정세액 기준 실제 공제', '결정세액 미입력', '올해 예상 결정세액을 넣으면 실제 적용액을 계산해요', '', ''));
+      }
+
+      pcOut.innerHTML = badgeRow(badge, bcls) +
+        hero(comma(Math.round(r.credit * 10000)), '최대 세액공제 효과 · ' + rateLabel + ' · 지방소득세 포함') +
+        receipt('연금저축·IRP 세액공제 계산 결과', rows) +
+        (r.pensionExcess > 0 ? '<p class="v18-out-warn">연금저축에 600만 원을 넘겨 넣은 ' + KP.formatWon(r.pensionExcess) + '은 세액공제 대상이 아니에요.</p>' : '') +
+        (r.irpExcess > 0 ? '<p class="v18-out-warn">IRP·DC 납입액 중 ' + KP.formatWon(r.irpExcess) + '은 합산 한도 900만 원을 넘어 공제에서 빠져요.</p>' : '') +
+        '<p class="v18-out-note">세액공제는 결정세액에서 빼는 금액이라 낼 세금이 없으면 효과도 0원이에요. 실제 환급액은 기납부세액에 따라 달라져요.</p>';
+    };
+
+    [pcPension, pcIrp, pcTax].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', renderPc);
+      el.addEventListener('change', renderPc);
+      el.addEventListener('blur', renderPc);
+    });
+    if (pcBand) pcBand.addEventListener('change', renderPc);
+    $all('.v18-preset[data-pension]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (pcPension) pcPension.value = btn.getAttribute('data-pension');
+        if (pcIrp) pcIrp.value = btn.getAttribute('data-irp');
+        renderPc();
+      });
+    });
+    renderPc();
+  }
+
+  /* =================================================================
+     E) 디지털 온누리 혜택 (KP.calcOnnuri)
+     ================================================================= */
+  var oncOut = $('onc-out');
+  if (oncOut) {
+    var oncAmount = $('onc-amount'), oncPlace = $('onc-place');
+
+    var renderOnc = function () {
+      var amount = Math.round(clampV(numOf(oncAmount, 50), 1, 100, 50));
+      var place = oncPlace ? oncPlace.value : 'market';
+      var r = KP.calcOnnuri(amount, place);
+      var d = Math.round(r.diff * 10000);
+      var totalRate = Math.round((0.05 + r.refundRate) * 100);
+      var badge = d > 0 ? '2027년 +' + comma(d) + '원' : '혜택 0원';
+      var bcls = d > 0 ? 'is-est' : 'is-plain';
+
+      var rows = [
+        row('지금 구매 (2026년)', '최종 부담 ' + KP.formatWon(r.finalNow), '할인 없음 · 액면가 구매', '', ''),
+        row('2027년 결제가', KP.formatWon(r.payAtBuy27), '선할인 5% · ' + KP.formatWon(r.discount27) + ' 할인', '', ''),
+        row('2027년 환급', '+' + KP.formatWon(r.refund27), r.placeLabel + ' · ' + r.refundText + ' 즉시 환급', '', ''),
+        row('2027년 최종 부담', KP.formatWon(r.final27), '결제가에서 환급을 뺀 금액', '', ''),
+        row('2027년 혜택', KP.formatWon(r.benefit27), '지금 구매보다 +' + comma(d) + '원', 'is-strong', ''),
+        row('2026년 7% 할인 (종료)', KP.formatWon(r.benefit26), '12월 24일 오후 3시 예산 소진 종료', '', '')
+      ];
+
+      oncOut.innerHTML = badgeRow(badge, bcls) +
+        hero(comma(Math.round(r.benefit27 * 10000)), r.placeLabel + ' · 선할인 5% + 환급 ' + r.refundText + ' = ' + totalRate + '%') +
+        receipt('디지털 온누리 혜택 계산 결과', rows) +
+        '<p class="v18-out-note">2026년 7% 할인은 12월 24일 오후 3시 예산 소진으로 종료됐고, 2027년 1월 1일 이후 구매분부터 환급 대상이에요. 환급률은 2026.12.23 중기부 발표 기준이에요.</p>';
+    };
+
+    if (oncAmount) {
+      oncAmount.addEventListener('input', renderOnc);
+      oncAmount.addEventListener('change', renderOnc);
+      oncAmount.addEventListener('blur', function () {
+        oncAmount.value = Math.round(clampV(numOf(oncAmount, 50), 1, 100, 50));
+        renderOnc();
+      });
+    }
+    if (oncPlace) oncPlace.addEventListener('change', renderOnc);
+    $all('.v18-preset[data-amount]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (oncAmount) oncAmount.value = btn.getAttribute('data-amount');
+        renderOnc();
+      });
+    });
+    renderOnc();
+  }
+
+  /* =================================================================
+     F) 혼인세액공제 vs 혼인지원금 (KP.calcMarriage)
+     ================================================================= */
+  var mvOut = $('mv2-out');
+  if (mvOut) {
+    var mvMe = $('mv2-me'), mvSp = $('mv2-sp'), mvMeOther = $('mv2-me-other'), mvSpOther = $('mv2-sp-other');
+
+    var renderMv = function () {
+      var me = Math.round(clampV(numOf(mvMe, 80), 0, 5000, 80));
+      var sp = Math.round(clampV(numOf(mvSp, 20), 0, 5000, 20));
+      var meO = clampV(numOf(mvMeOther, 0), 0, 5000, 0);
+      var spO = clampV(numOf(mvSpOther, 0), 0, 5000, 0);
+      var r = KP.calcMarriage(me, sp, meO, spO);
+
+      var badge = r.credit26 > 0 ? '확정 · 2026년 12월 신고' : '공제 효과 0원';
+      var bcls = r.credit26 > 0 ? 'is-fixed' : 'is-plain';
+
+      var partRow = function (label, part) {
+        var note = '소득세 ' + KP.formatWon(part.incomeTax) + ' + 지방 ' + KP.formatWon(part.localTax);
+        if (part.tax <= 0) note = '낼 세금 없음';
+        else if (part.remain <= 0) note = '다른 세액공제로 남은 세액 없음';
+        else if (part.capped) note += ' · 남은 세액 ' + KP.formatWon(part.remain) + ' 한도';
+        return row(label, KP.formatWon(part.total), note, '', '');
+      };
+      var diff = Math.abs(r.diff);
+      var rows = [
+        partRow('본인 공제', r.a),
+        partRow('배우자 공제', r.b),
+        row('2026년 혼인세액공제 합계', KP.formatWon(r.credit26), '2027년 1~2월 연말정산 때 차감', 'is-strong', ''),
+        row('2027년 혼인지원금 (정부안)', KP.formatWon(r.grant27), '미확정 · 건강가정기본법 개정안 심사 중', '', ''),
+        row('두 제도 차이', diff > 0 ? KP.formatWon(diff) : '0원', r.grant27 >= r.credit26 ? '지원금이 더 크지만 미확정' : '혼인세액공제가 더 큼', '', '')
+      ];
+
+      var tip = KP.marriageTip(r) || '';
+      mvOut.innerHTML = badgeRow(badge, bcls) +
+        hero(comma(Math.round(r.credit26 * 10000)), '2026년 혼인세액공제 · 본인 ' + KP.formatWon(r.a.total) + ' + 배우자 ' + KP.formatWon(r.b.total)) +
+        receipt('혼인세액공제·혼인지원금 비교 결과', rows) +
+        '<p class="v18-out-note">2027년 혼인지원금은 정부안(부부 100만 원)이며 근거 법안(의안 2222265)이 국회 심사 중이라 지급이 확정되지 않았어요. 미확정 지원금을 근거로 신고 시기를 추천하지 않아요.</p>' +
+        (tip ? '<p class="v18-out-note">' + tip + '</p>' : '');
+    };
+
+    [mvMe, mvSp, mvMeOther, mvSpOther].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', renderMv);
+      el.addEventListener('change', renderMv);
+      el.addEventListener('blur', renderMv);
+    });
+    $all('.v18-preset[data-me]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (mvMe) mvMe.value = btn.getAttribute('data-me');
+        if (mvSp) mvSp.value = btn.getAttribute('data-sp');
+        renderMv();
+      });
+    });
+    renderMv();
+  }
+})();

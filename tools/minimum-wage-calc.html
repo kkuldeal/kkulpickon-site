@@ -35,6 +35,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/calculator-ui.css">
+<link rel="stylesheet" href="/assets/v18.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -81,10 +82,37 @@
  ]
 }
 </script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "꿀픽온",
+   "item": "https://kkulpickon.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "혜택 계산기",
+   "item": "https://kkulpickon.com/?cat=tools"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "name": "2027년 최저임금 주휴수당·실수령액 계산기",
+   "item": "https://kkulpickon.com/tools/minimum-wage-calc.html"
+  }
+ ]
+}
+</script>
 <script defer src="/assets/site.js"></script>
 <script defer src="/assets/calculator-ui.js"></script>
+<script defer src="/assets/v18.js"></script>
 </head>
-<body>
+<body class="v18-calcpage">
 <a class="skip" href="#main">본문으로 바로가기</a>
 <header class="site-header">
   <div class="wrap header-inner">
@@ -116,170 +144,189 @@
   </div>
 </header>
 <div class="mobile-backdrop" id="mobile-backdrop" hidden></div>
+
 <main id="main" class="wrap">
-  <section class="view">
-    <div class="tool-sheet calc-sheet">
-      <a class="back" href="/?cat=tools">← 혜택 계산기 목록으로</a>
-      <span class="tag tools">혜택 계산기</span>
-      <div class="tool-head">
-        <h1>2027년 최저임금 주휴수당·실수령액 계산기</h1>
-        <p>시급과 주 소정근로시간만 넣으면 2027년 시급 10,700원 기준 <strong>월 예상 실수령액</strong>을 바로 보여 드려요. 식대 비과세·부양가족·보험 가입 여부 같은 조건은 "상세 입력"에서 바꿀 수 있어요.</p>
-      </div>
+  <div class="v18-col v18-slim">
 
-      <div class="field">
-        <label for="mw-rate-num">시급 (2027년 최저임금 10,700원)</label>
-        <div class="amount-row">
-          <div class="num-wrap"><input type="number" id="mw-rate-num" min="0" max="100000" step="10" value="10700" inputmode="numeric"><span>원</span></div>
+    <nav class="v18-crumb" aria-label="현재 위치">
+      <a href="/">홈</a><span class="v18-crumb-sep" aria-hidden="true">›</span><a href="/?cat=tools">혜택 계산기</a><span class="v18-crumb-sep" aria-hidden="true">›</span><span aria-current="page">2027년 최저임금 주휴수당·실수령액 계산기</span>
+    </nav>
+
+    <header class="v18-calc-head">
+      <h1>2027년 최저임금 주휴수당·실수령액 계산기</h1>
+      <p class="v18-calc-sub">2027년 시급 10,700원 · 주휴수당 · 4대보험 · 예상 실수령액</p>
+    </header>
+
+    <!-- ▎근무 조건 입력 (기본 화면에 바로 노출 · 탭 없음) -->
+    <section class="calc-card v18-input-card" aria-labelledby="mw2-input-title">
+      <h2 class="calc-card-title" id="mw2-input-title">근무 조건 입력</h2>
+      <div class="v18-num-grid">
+        <div class="v18-num-field">
+          <label for="mw2-rate">시급 <small>(2027년 최저 10,700원)</small></label>
+          <div class="calc-num-wrap"><input type="number" id="mw2-rate" name="mw2-rate" inputmode="numeric" min="0" max="100000" step="10" value="10700"><span>원</span></div>
+        </div>
+        <div class="v18-num-field">
+          <label for="mw2-hours">주 소정근로시간</label>
+          <div class="calc-num-wrap"><input type="number" id="mw2-hours" name="mw2-hours" inputmode="numeric" min="5" max="40" step="1" value="20"><span>시간</span></div>
+        </div>
+      </div>
+      <div class="v18-presets" aria-label="예시 불러오기">
+        <button type="button" class="v18-preset" data-hours="14">14시간</button>
+        <button type="button" class="v18-preset" data-hours="15">15시간</button>
+        <button type="button" class="v18-preset" data-hours="20">20시간</button>
+        <button type="button" class="v18-preset" data-hours="25">25시간</button>
+        <button type="button" class="v18-preset" data-hours="30">30시간</button>
+        <button type="button" class="v18-preset" data-hours="40">40시간</button>
+      </div>
+      <p class="v18-field-hint">주 15시간 이상이면 주휴수당이 붙어요</p>
+
+      <h3 class="v18-group-title">주휴·식대·공제 조건 <small>(선택)</small></h3>
+      <div class="v18-sel-grid is-2">
+        <div class="v18-sel-field">
+          <label for="mw2-holiday">주휴수당 요건</label>
+          <select class="v18-select" id="mw2-holiday" name="mw2-holiday">
+            <option value="met" selected>충족 (15시간 이상 · 개근)</option>
+            <option value="none">미충족 (결근 등)</option>
+          </select>
+        </div>
+        <div class="v18-sel-field">
+          <label for="mw2-meal">비과세 식대 (월 20만 원)</label>
+          <select class="v18-select" id="mw2-meal" name="mw2-meal">
+            <option value="none" selected>없음</option>
+            <option value="included">월급에 포함</option>
+            <option value="separate">월급과 별도</option>
+          </select>
+        </div>
+        <div class="v18-sel-field">
+          <label for="mw2-ratio">원천징수 비율</label>
+          <select class="v18-select" id="mw2-ratio" name="mw2-ratio">
+            <option value="100" selected>100% (기본)</option>
+            <option value="80">80%</option>
+            <option value="120">120%</option>
+          </select>
+        </div>
+      </div>
+      <div class="v18-num-grid">
+        <div class="v18-num-field">
+          <label for="mw2-family">공제대상가족 수 <small>(본인 포함)</small></label>
+          <div class="calc-num-wrap"><input type="number" id="mw2-family" name="mw2-family" inputmode="numeric" min="1" max="11" step="1" value="1"><span>명</span></div>
+        </div>
+        <div class="v18-num-field">
+          <label for="mw2-kids">8~20세 자녀 수</label>
+          <div class="calc-num-wrap"><input type="number" id="mw2-kids" name="mw2-kids" inputmode="numeric" min="0" max="5" step="1" value="0"><span>명</span></div>
+        </div>
+        <div class="v18-num-field">
+          <label for="mw2-other">기타 비과세 <small>(월)</small></label>
+          <div class="calc-num-wrap"><input type="number" id="mw2-other" name="mw2-other" inputmode="numeric" min="0" max="1000000" step="10000" value="0"><span>원</span></div>
         </div>
       </div>
 
-      <div class="field">
-        <label for="mw-hours-num">주 소정근로시간</label>
-        <div class="amount-row">
-          <input type="range" id="mw-hours" min="5" max="40" step="1" value="20" aria-label="주 소정근로시간 슬라이더">
-          <div class="num-wrap"><input type="number" id="mw-hours-num" min="5" max="40" step="1" value="20" inputmode="numeric"><span>시간</span></div>
-        </div>
+      <h3 class="v18-group-title">4대보험 가입 <small>(기본: 시간 기준 자동)</small></h3>
+      <div class="v18-toggles">
+        <label class="v18-toggle"><input type="checkbox" id="mw2-ins-pen" name="mw2-ins-pen" checked><span>국민연금</span></label>
+        <label class="v18-toggle"><input type="checkbox" id="mw2-ins-health" name="mw2-ins-health" checked><span>건강보험·장기요양</span></label>
+        <label class="v18-toggle"><input type="checkbox" id="mw2-ins-emp" name="mw2-ins-emp" checked><span>고용보험</span></label>
       </div>
+      <p class="v18-field-hint">월 60시간·주 15시간 기준 자동 선택(직접 변경 가능)</p>
+    </section>
 
-      <div class="presets" aria-label="예시 불러오기">
-        <span class="label">예시 불러오기</span>
-        <button type="button" class="preset mw-preset" data-hours="14">14시간</button>
-        <button type="button" class="preset mw-preset" data-hours="15">15시간</button>
-        <button type="button" class="preset mw-preset" data-hours="20">20시간</button>
-        <button type="button" class="preset mw-preset" data-hours="25">25시간</button>
-        <button type="button" class="preset mw-preset" data-hours="30">30시간</button>
-        <button type="button" class="preset mw-preset" data-hours="40">40시간</button>
+    <!-- ▎예상 실수령액 -->
+    <section class="calc-card calc-result-card" aria-labelledby="mw2-result-title">
+      <div class="calc-card-head">
+        <h2 class="calc-card-title" id="mw2-result-title">예상 실수령액</h2>
+        <span class="v18-result-note">2026.12.27 기준</span>
       </div>
+      <div class="calc-result v18-out" id="mw2-out" aria-live="polite"></div>
+      <a class="v18-detail-link" href="../posts/minimum-wage-2027.html">기준 자세히 보기 →</a>
+    </section>
 
-      <div id="mw-hero" aria-live="polite"></div>
-      <div class="verdict" id="mw-verdict" aria-live="polite"></div>
-
-      <details class="calc-details" id="mw-input-details">
-        <summary>상세 입력 (주 근무일수·식대·부양가족·원천징수 비율·보험 가입 여부)</summary>
-        <div class="calc-details-body">
-          <div class="field-pair">
-            <div class="field">
-              <label for="mw-days-num">주 근무일수</label>
-              <div class="amount-row">
-                <div class="num-wrap"><input type="number" id="mw-days-num" min="1" max="7" step="1" value="5" inputmode="numeric"><span>일</span></div>
-              </div>
-            </div>
-            <div class="field">
-              <label for="mw-family">공제대상가족 수 (본인 포함)</label>
-              <div class="amount-row">
-                <div class="num-wrap"><input type="number" id="mw-family" min="1" max="11" step="1" value="1" inputmode="numeric"><span>명</span></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="field-pair">
-            <div class="field">
-              <label for="mw-kids">8~20세 자녀 수</label>
-              <div class="amount-row">
-                <div class="num-wrap"><input type="number" id="mw-kids" min="0" max="5" step="1" value="0" inputmode="numeric"><span>명</span></div>
-              </div>
-            </div>
-            <div class="field">
-              <label for="mw-other">기타 비과세 (월)</label>
-              <div class="amount-row">
-                <div class="num-wrap"><input type="number" id="mw-other" min="0" max="1000000" step="10000" value="0" inputmode="numeric"><span>원</span></div>
-              </div>
-            </div>
-          </div>
-
-          <fieldset class="field">
-            <legend>주휴수당 지급 요건</legend>
-            <div class="chips">
-              <label class="chip"><input type="radio" name="mw-holiday" value="met" checked><span>충족 (4주 평균 15시간 이상·개근)</span></label>
-              <label class="chip"><input type="radio" name="mw-holiday" value="none"><span>미충족 (결근 등)</span></label>
-            </div>
-          </fieldset>
-
-          <fieldset class="field">
-            <legend>비과세 식대 (월 20만 원)</legend>
-            <div class="chips">
-              <label class="chip"><input type="radio" name="mw-meal" value="none" checked><span>없음</span></label>
-              <label class="chip"><input type="radio" name="mw-meal" value="included"><span>월급에 포함</span></label>
-              <label class="chip"><input type="radio" name="mw-meal" value="separate"><span>월급과 별도</span></label>
-            </div>
-          </fieldset>
-
-          <fieldset class="field">
-            <legend>소득세 원천징수 비율</legend>
-            <div class="chips">
-              <label class="chip"><input type="radio" name="mw-ratio" value="80"><span>80%</span></label>
-              <label class="chip"><input type="radio" name="mw-ratio" value="100" checked><span>100%</span></label>
-              <label class="chip"><input type="radio" name="mw-ratio" value="120"><span>120%</span></label>
-            </div>
-          </fieldset>
-
-          <fieldset class="field">
-            <legend>보험별 가입 여부 (기본값은 시간 기준 자동)</legend>
-            <div class="chips">
-              <label class="chip"><input type="checkbox" id="mw-ins-pen" checked><span>국민연금</span></label>
-              <label class="chip"><input type="checkbox" id="mw-ins-health" checked><span>건강보험·장기요양</span></label>
-              <label class="chip"><input type="checkbox" id="mw-ins-emp" checked><span>고용보험</span></label>
-            </div>
-            <p class="calc-note">월 소정근로시간 60시간 이상이면 국민연금·건강보험, 주 15시간 이상이면 고용보험이 기본으로 켜져요. 사업장 사정에 따라 직접 바꿀 수 있어요.</p>
-            <div class="presets"><button type="button" class="preset" id="mw-auto">가입 기준 자동으로 맞추기</button></div>
-          </fieldset>
-        </div>
-      </details>
-
-      <details class="calc-details" id="mw-result-details">
-        <summary>주휴수당·4대보험·연간 급여 상세 계산 내역</summary>
-        <div class="calc-details-body">
-          <div class="result-grid" id="mw-result"></div>
-        </div>
-      </details>
-
-      <div class="calc-actions" role="group" aria-label="계산 결과 활용" style="margin-top:16px">
-        <button type="button" class="calc-btn primary" id="mw-copy">결과 복사</button>
-        <button type="button" class="calc-btn ghost" id="mw-reset">입력 초기화</button>
+    <!-- ▎2027년 최저임금 기준표 -->
+    <section class="calc-card" aria-labelledby="mw2-table-title">
+      <h2 class="calc-card-title" id="mw2-table-title">2027년 최저임금 기준표</h2>
+      <p class="v18-table-hint" aria-hidden="true">↔ 좌우 스크롤</p>
+      <div class="table-wrap" role="region" aria-label="2027년 최저임금 주 소정근로시간별 기준표" tabindex="0">
+        <table>
+          <caption class="sr-only">2027년 최저임금 주 소정근로시간별 월평균 세전·공제·예상 실수령액</caption>
+          <thead>
+            <tr><th scope="col">주 소정근로시간</th><th scope="col">주휴시간</th><th scope="col">월평균 세전</th><th scope="col">공제 합계</th><th scope="col">예상 월 실수령</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>14시간</td><td>없음</td><td>650,917원</td><td>59,150원</td><td>591,767원</td></tr>
+            <tr><td>15시간</td><td>3시간</td><td>836,893원</td><td>83,590원</td><td>753,303원</td></tr>
+            <tr><td>20시간</td><td>4시간</td><td>1,115,857원</td><td>113,460원</td><td>1,002,397원</td></tr>
+            <tr><td>25시간</td><td>5시간</td><td>1,394,821원</td><td>146,610원</td><td>1,248,211원</td></tr>
+            <tr><td>30시간</td><td>6시간</td><td>1,673,786원</td><td>180,910원</td><td>1,492,876원</td></tr>
+            <tr><td>40시간</td><td>8시간</td><td>2,236,300원</td><td>253,080원</td><td>1,983,220원</td></tr>
+          </tbody>
+        </table>
       </div>
-      <p class="calc-action-note" id="mw-action-status" role="status" aria-live="polite"></p>
+      <p class="calc-table-note">시급 10,700원 · 식대 없음 · 공제대상가족 1명 · 보험 자동 가입 기준이에요. 주 15시간 미만은 주휴수당이 없어요.</p>
+      <p class="v18-src-line">*출처: 고용노동부고시 제2026-60호(2027년 적용 최저임금) · 고용노동부·국민연금공단 요율 · 2026.12.27 확인</p>
+    </section>
 
-      <div class="tool-cta-single">
-        <a class="tool-cta primary" href="/posts/minimum-wage-2027.html">자세한 기준 보기 →</a>
-      </div>
-      <div class="warn-box"><strong>4대보험·소득세는 예상치예요.</strong> 2027년 국민연금 5.0%·건강보험 3.595%·장기요양 0.9994%(건강보험료의 13.90%, 2026.12.22. 국무회의 의결·공포 확인 필요)·고용보험 0.9%(현행) 기준이에요. 소득세는 2026.2.27. 개정 근로소득 간이세액표(2027년 표 공표 전)를 참고용으로 적용했고, 실제 급여명세서와 차이가 날 수 있어요. 이 계산기는 예상 급여 비교 도구이며 실제 임금·보험료·세금을 확정하지 않아요.</div>
-      <div class="tip" id="mw-tip" hidden></div>
-      <p class="calc-note">2027년 최저임금 시간급 10,700원(고용노동부고시 제2026-60호) 기준이에요. 주 40시간은 고시의 월 환산 기준시간 209시간을 쓰고, 그 밖의 시간은 (주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12를 중간 반올림 없이 계산해 원 단위만 반올림해요. 국민연금은 월 소득에서 1,000원 미만을 버린 기준소득월액(하한 41만 원·상한 659만 원)의 5%, 건강보험은 3.595%, 장기요양은 건강보험료의 13.90%, 고용보험은 0.9%이고 각 보험료는 10원 미만을 버려요. 산재보험은 사업주가 전액 부담해 근로자 공제에 없어요. 참고: <a href="https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283564" target="_blank" rel="noopener noreferrer">2027년 적용 최저임금 고시 ↗</a></p>
+    <!-- ▎계산 기준 · 공식 자료 -->
+    <section class="calc-card calc-prose" aria-labelledby="mw2-src-title">
+      <h2 class="calc-card-title" id="mw2-src-title">계산 기준 · 공식 자료</h2>
+      <ul class="v18-crit-list">
+        <li><strong>시급 10,700원 (2027년 확정)</strong> 고용노동부고시 제2026-60호 · 일급 85,600원 · 월 209시간 2,236,300원</li>
+        <li><strong>주휴수당</strong> 4주 평균 주 소정근로시간 15시간 이상 + 소정근로일 개근 시 (주 소정근로시간 ÷ 40) × 8시간</li>
+        <li><strong>월 환산</strong> 주 40시간은 209시간, 그 밖의 시간은 (주 소정 + 주휴) × 365 ÷ 7 ÷ 12 · 중간 반올림 없이 원 단위만 반올림</li>
+        <li><strong>4대보험 (2027년)</strong> 국민연금 5.0%(기준소득월액 하한 41만·상한 659만 원) · 건강보험 3.595% · 장기요양은 건강보험료의 13.90% · 고용보험 0.9%</li>
+        <li><strong>소득세</strong> 2026.2.27. 개정 근로소득 간이세액표(2027년 표 공표 전) · 지방소득세는 소득세의 10%</li>
+        <li><strong>장기요양 요율</strong> 0.9994%는 2026.12.22. 국무회의 의결값으로 공포 확인이 필요해요.</li>
+      </ul>
+      <ul class="v18-src-list">
+        <li><a href="https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283564" target="_blank" rel="noopener noreferrer" title="2027년 최저임금 고시"><span class="v18-src-ico" aria-hidden="true">🏛️</span><span class="v18-src-txt">2027년 최저임금 고시</span></a></li>
+        <li><a href="https://www.minimumwage.go.kr/customer/notice/view.do?bultnId=4774" target="_blank" rel="noopener noreferrer" title="최저임금위원회 고시"><span class="v18-src-ico" aria-hidden="true">⚖️</span><span class="v18-src-txt">최저임금위원회 고시</span></a></li>
+        <li><a href="https://moel.go.kr/news/cardinfo/view.do?bbs_seq=20260800283" target="_blank" rel="noopener noreferrer" title="고용노동부 카드뉴스"><span class="v18-src-ico" aria-hidden="true">📄</span><span class="v18-src-txt">고용노동부 카드뉴스</span></a></li>
+        <li><a href="https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95/%EC%A0%9C55%EC%A1%B0" target="_blank" rel="noopener noreferrer" title="근로기준법 제55조"><span class="v18-src-ico" aria-hidden="true">📜</span><span class="v18-src-txt">근로기준법 제55조</span></a></li>
+      </ul>
+      <p class="calc-verified"><strong>기준일 2026-12-27</strong> · 2027년 최저임금은 확정 고시, 장기요양 요율은 시행령 공포 확인이 필요해요.</p>
+    </section>
 
-      <section class="calc-criteria" aria-label="계산 기준과 자주 묻는 질문">
-        <h2>계산 기준</h2>
-        <p>주휴수당은 4주 평균 주 소정근로시간이 15시간 이상이고 소정근로일을 개근했을 때 생겨요. 주휴시간은 통상근로자가 주 40시간·주 5일인 사업장을 기준으로 (주 소정근로시간 ÷ 40) × 8시간이고 최대 8시간이에요. 주휴수당 요건을 못 채우면 주휴시간 없이 주 소정근로시간만으로 계산해요. 국민연금은 월 소득에서 1,000원 미만을 버린 기준소득월액(하한 41만 원·상한 659만 원)의 5%, 건강보험은 월급여의 3.595%, 장기요양은 건강보험료의 13.90%, 고용보험은 월급여의 0.9%를 근로자가 부담해요. 소득세는 2026.2.27. 개정 근로소득 간이세액표 별표 2에서 공제대상가족 수(1~11명) 세액을 찾고, 8~20세 자녀 수별 금액(1명 20,830원, 2명 45,830원, 3명 이상은 45,830원+2명 초과 1명당 33,330원)을 뺀 뒤 원천징수 비율(80·100·120%)을 곱해 계산해요. 지방소득세는 소득세의 10%예요.</p>
-        <h2>자주 묻는 질문</h2>
-        <div class="faq">
-          <p class="q">Q. 주 14시간과 15시간은 실수령이 얼마나 차이 나요?</p>
-          <p class="a">A. 주 14시간은 주휴수당이 없어 세전 650,917원, 주 15시간은 주휴 3시간분(32,100원)이 붙어 836,893원이에요. 4대보험·세금을 빼면 14시간은 591,767원, 15시간은 753,303원으로 월 161,536원 차이예요.</p>
-        </div>
-        <div class="faq">
-          <p class="q">Q. 식대 비과세 20만 원을 받으면 얼마가 달라지나요?</p>
-          <p class="a">A. 월급에 포함된 식대라면 과세 대상 월급여에서 20만 원을 빼고 소득세와 4대보험을 계산해요. 주 20시간(세전 1,115,857원)이면 20만 원을 뺀 915,857원에 대해 계산해 실수령이 1,002,397원에서 1,024,377원으로 21,980원 늘어요. 월급과 별도로 받는 식대라면 세전 수령액에 20만 원을 더하고 과세 대상 월급여에서만 빼요.</p>
-        </div>
-      </section>
-      <h2 class="related-head">함께 보면 도움 되는 글·계산기</h2>
-      <div class="related-cards">
-        <a class="related-card" href="/posts/minimum-wage-2027.html">
-          <div class="rc-thumb"><img src="/images/minimum-wage-2027-thumb.webp" alt="2027년 최저임금 시급 10,700원과 세후 실수령액 안내 썸네일" title="2027년 최저임금 · 세후 실수령액은? · 시급 10,700원" width="800" height="450" loading="lazy" decoding="async"></div>
-          <div class="rc-body">
-            <span class="tag life">생활·꿀팁</span>
-            <h3>2027년 최저임금 10,700원｜월급·실수령액·주휴수당 계산</h3>
-            <p>주 14시간과 15시간 차이, 주 시간별 실수령액, 4대보험 가입 조건을 정리했어요.</p>
-          </div>
-        </a>
-        <a class="related-card" href="/tools/salary-2027-calc.html">
-          <div class="rc-thumb"><img src="/images/tool-salary-2027-calc-thumb.webp" alt="2027년 월급 4대보험 변동 계산기 카드 썸네일" title="2027년 월급 4대보험 변동 계산기 · 2026 vs 2027 월 공제액 비교" width="800" height="450" loading="lazy" decoding="async"></div>
-          <div class="rc-body">
-            <span class="tag tools">혜택 계산기</span>
-            <h3>2027년 월급 4대보험 변동 계산기</h3>
-            <p>세전 월급을 넣으면 2026년과 2027년 4대보험 본인 부담을 비교해요.</p>
-          </div>
-        </a>
+    <!-- ▎자주 묻는 질문 (얇은 가로선 + + / FAQPage JSON-LD 100% 일치) -->
+    <section class="calc-card" aria-labelledby="mw2-faq-title">
+      <h2 class="calc-card-title" id="mw2-faq-title">자주 묻는 질문</h2>
+      <div class="v18-faq">
+        <details class="v18-faq-item">
+          <summary><span class="v18-faq-q">주 14시간과 15시간은 실수령이 얼마나 차이 나요?</span></summary>
+          <div class="v18-faq-a"><p>주 14시간은 주휴수당이 없어 세전 650,917원, 주 15시간은 주휴 3시간분(32,100원)이 붙어 836,893원이에요. 4대보험·세금을 빼면 14시간은 591,767원, 15시간은 753,303원으로 월 161,536원 차이예요.</p></div>
+        </details>
+        <details class="v18-faq-item">
+          <summary><span class="v18-faq-q">식대 비과세 20만 원을 받으면 얼마가 달라지나요?</span></summary>
+          <div class="v18-faq-a"><p>월급에 포함된 식대라면 과세 대상 월급여에서 20만 원을 빼고 소득세와 4대보험을 계산해요. 주 20시간(세전 1,115,857원)이면 20만 원을 뺀 915,857원에 대해 계산해 실수령이 1,002,397원에서 1,024,377원으로 21,980원 늘어요. 월급과 별도로 받는 식대라면 세전 수령액에 20만 원을 더하고 과세 대상 월급여에서만 빼요.</p></div>
+        </details>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- ▎함께 쓰면 좋은 도구 (계산기·체크리스트 알약 칩만) -->
+    <section class="calc-card" aria-labelledby="mw2-tools-title">
+      <h2 class="calc-card-title" id="mw2-tools-title">함께 쓰면 좋은 도구</h2>
+      <div class="v18-chip-links">
+        <a class="v18-pill" href="/tools/basic-pension-calc.html">기초연금 계산기</a>
+        <a class="v18-pill" href="/tools/salary-2027-calc.html">4대보험 변동 계산기</a>
+        <a class="v18-pill" href="/tools/freelancer-calc.html">프리랜서 원천징수 계산기</a>
+        <a class="v18-pill" href="/tools/pension-calc.html">연금저축·IRP 세금 계산기</a>
+        <a class="v18-pill" href="/tools/onnuri-calc.html">디지털 온누리 혜택 계산기</a>
+        <a class="v18-pill" href="/tools/marriage-calc.html">혼인세액공제·혼인지원금 계산기</a>
+        <a class="v18-pill" href="/tools/checklist.html">연말·연초 마감 체크리스트</a>
+      </div>
+    </section>
+
+    <!-- 최저임금 실수령액 계산 방법 (카드 밖 설명 섹션) -->
+    <section class="v18-howto" aria-labelledby="mw2-howto-title">
+      <h2 id="mw2-howto-title">최저임금 실수령액 계산 방법</h2>
+      <h3>1단계 · 주휴수당과 월 환산 시간 구하기</h3>
+      <p>주휴수당은 4주 평균 주 소정근로시간이 15시간 이상이고 소정근로일을 개근했을 때 생겨요. 주휴시간은 (주 소정근로시간 ÷ 40) × 8시간이고, 월평균 기준시간은 주 40시간이면 209시간, 그 밖의 시간은 (주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12로 계산해요.</p>
+      <h3>2단계 · 세전 월급여 구하기</h3>
+      <p>월평균 기준시간에 시급 10,700원을 곱하면 2027년 월평균 세전 환산액이에요. 2026년 시급 10,320원으로 같은 조건을 계산해 인상분도 함께 보여 드려요.</p>
+      <h3>3단계 · 4대보험·소득세 빼기</h3>
+      <p>국민연금은 기준소득월액(하한 41만 원·상한 659만 원)의 5%, 건강보험은 3.595%, 장기요양은 건강보험료의 13.90%, 고용보험은 0.9%를 근로자가 부담해요. 소득세는 간이세액표에서 공제대상가족 수와 8~20세 자녀 수를 반영해 계산하고 지방소득세 10%를 더해요.</p>
+      <h3>4단계 · 실제 급여명세서와 비교</h3>
+      <p>이 계산기는 4대보험·소득세를 예상한 참고용 도구예요. 2027년 간이세액표와 장기요양 시행령이 공표되면 금액이 조금 달라질 수 있으니 실제 급여명세서와 함께 확인하세요.</p>
+    </section>
+
+  </div>
 </main>
 
 <footer class="site-footer">

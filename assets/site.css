@@ -131,7 +131,7 @@
   .checklist li label{display:flex;gap:12px;align-items:flex-start;background:#FAFBFC;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;font-size:14.5px;line-height:1.55}
   .checklist input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none;cursor:pointer}
   .checklist input:checked + span{color:var(--muted);text-decoration:line-through}
-  .checklist .check-link{display:inline-block;margin-left:4px;font-size:13px;font-weight:700;color:var(--accent-strong);text-decoration:none;white-space:nowrap;border-radius:6px;line-height:1.5}
+  .checklist .check-link{display:inline-flex;align-items:center;min-height:44px;vertical-align:middle;margin-left:4px;font-size:13px;font-weight:700;color:var(--accent-strong);text-decoration:none;white-space:nowrap;border-radius:6px;line-height:1.5}
   .checklist .check-link:hover{text-decoration:underline}
   .checklist .check-link:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
@@ -436,3 +436,9 @@
   .num-wrap input{height:44px}
   input[type=range]{height:44px}
   .chip span{display:inline-flex;align-items:center;min-height:44px}
+
+  /* ---------- v18: 우측 하단 ↑ TOP 버튼 (전 페이지 공통, 44x44) ---------- */
+  .v18-top-btn{position:fixed;right:16px;bottom:24px;z-index:60;width:44px;height:44px;border-radius:50%;border:0;background:#13294B;color:#fff;font-size:20px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(19,41,75,.28);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease;-webkit-tap-highlight-color:transparent}
+  .v18-top-btn.is-show{opacity:1;pointer-events:auto;transform:translateY(0)}
+  .v18-top-btn:hover{background:#1D3B6B}
+  .v18-top-btn:focus-visible{outline:3px solid #2563EB;outline-offset:2px}

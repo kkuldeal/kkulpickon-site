@@ -1,6 +1,6 @@
 /* 꿀픽온 공통 계산기 UI 헬퍼 (calculator-ui.js) — v15
    - 여러 계산기에서 함께 쓰는 UI 동작만 모은 파일(계산 로직·정책 데이터는 site.js의 KP.KKP_DATA / KP.calc*).
-   - 제공: KPUI.toast(msg) / KPUI.copyText(text) / KPUI.shareText(data, fallbackText) / KPUI.bindActions(opts)
+   - 제공: KPUI.toast(msg) / KPUI.copyText(text) / KPUI.shareText(data, fallbackText) / KPUI.bindActions(opts) / KPUI.bindTabs(opts)
    - 공유: navigator.share를 지원하면 기기 공유 시트를 열고, 없거나 실패하면 결과 복사로 안내한다.
      카카오톡 SDK는 앱키가 없으므로 쓰지 않는다(가짜 SDK 구현 금지). 모바일에서는 기기 공유 시트에서
      카카오톡을 고르거나, 복사한 내용을 카카오톡에 붙여넣어 공유한다.
@@ -133,5 +133,51 @@
     }
   }
 
-  root.KPUI = { toast: toast, copyText: copyText, shareText: shareText, bindActions: bindActions };
+  /* 모드 전환 탭(role=tablist) — 탭 버튼과 패널을 연결한다.
+     opts: { tabs: [버튼...], attr: 'data-bp-mode'(선택), panelFor: function(tab){return 패널 el},
+             onChange: function(mode){...} }
+     각 탭은 aria-controls로 패널 id를 가리킨다. 좌우/위아래 화살표·Home·End 키를 지원한다.
+     반환값: { activate: function(tab, focus), tabs: [...] } */
+  function bindTabs(opts) {
+    opts = opts || {};
+    var tabs = (opts.tabs || []).filter(function (t) { return !!t; });
+    if (!tabs.length) return null;
+    var attr = opts.attr || 'data-mode';
+
+    function panelOf(tab) {
+      if (typeof opts.panelFor === 'function') return opts.panelFor(tab);
+      var id = tab.getAttribute('aria-controls');
+      return id ? document.getElementById(id) : null;
+    }
+    function activate(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = (t === tab);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.classList.toggle('is-active', on);
+        t.tabIndex = on ? 0 : -1;
+        var panel = panelOf(t);
+        if (panel) panel.hidden = !on;
+      });
+      if (focus && typeof tab.focus === 'function') tab.focus();
+      if (typeof opts.onChange === 'function') opts.onChange(tab.getAttribute(attr) || '');
+    }
+
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { activate(t); });
+      t.addEventListener('keydown', function (e) {
+        var k = e.key, next = -1;
+        if (k === 'ArrowRight' || k === 'ArrowDown') next = (i + 1) % tabs.length;
+        else if (k === 'ArrowLeft' || k === 'ArrowUp') next = (i - 1 + tabs.length) % tabs.length;
+        else if (k === 'Home') next = 0;
+        else if (k === 'End') next = tabs.length - 1;
+        if (next >= 0) { e.preventDefault(); activate(tabs[next], true); }
+      });
+    });
+
+    var initial = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
+    activate(initial);
+    return { activate: activate, tabs: tabs };
+  }
+
+  root.KPUI = { toast: toast, copyText: copyText, shareText: shareText, bindActions: bindActions, bindTabs: bindTabs };
 })(typeof window !== 'undefined' ? window : this);

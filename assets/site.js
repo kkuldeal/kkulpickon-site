@@ -2119,3 +2119,24 @@
     });
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+
+/* ---------- v18: 우측 하단 ↑ TOP 버튼 (전 페이지 공통) ---------- */
+(function () {
+  function initTopBtn() {
+    if (document.querySelector('.v18-top-btn')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'v18-top-btn';
+    btn.setAttribute('aria-label', '맨 위로 이동');
+    btn.textContent = '\u2191';
+    btn.addEventListener('click', function () {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    });
+    document.body.appendChild(btn);
+    function sync() { btn.classList.toggle('is-show', (window.scrollY || window.pageYOffset || 0) > 300); }
+    window.addEventListener('scroll', sync, { passive: true });
+    sync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTopBtn);
+  else initTopBtn();
+})();
