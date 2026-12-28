@@ -2141,3 +2141,78 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTopBtn);
   else initTopBtn();
 })();
+
+/* V35: show a table swipe hint only when its contents actually overflow. */
+(function () {
+  'use strict';
+  function initTableSwipeHints() {
+    var main = document.getElementById('main');
+    if (!main) return;
+    var entries = [];
+    var nextId = 0;
+    var pending = false;
+
+    function refresh() {
+      pending = false;
+      entries.forEach(function (entry) {
+        var wrap = entry.wrap;
+        // A collapsed/hidden table must never display a hint.
+        var overflow = wrap.clientWidth > 0 && wrap.scrollWidth > wrap.clientWidth;
+        if (entry.hint.hidden !== !overflow) entry.hint.hidden = !overflow;
+        var ids = (wrap.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        var existing = ids.indexOf(entry.hint.id);
+        if (overflow && existing === -1) {
+          ids.push(entry.hint.id);
+          wrap.setAttribute('aria-describedby', ids.join(' '));
+        } else if (!overflow && existing !== -1) {
+          ids.splice(existing, 1);
+          if (ids.length) wrap.setAttribute('aria-describedby', ids.join(' '));
+          else wrap.removeAttribute('aria-describedby');
+        }
+      });
+    }
+
+    function schedule() {
+      if (pending) return;
+      pending = true;
+      window.requestAnimationFrame(refresh);
+    }
+
+    var observer = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(schedule) : null;
+    function register(wrap) {
+      if (entries.some(function (entry) { return entry.wrap === wrap; })) return;
+      var table = wrap.querySelector('table');
+      if (!table || !wrap.parentNode) return;
+      var hint = document.createElement('div');
+      hint.className = 'kkul-table-swipe-hint';
+      do { hint.id = 'kkul-table-swipe-' + (++nextId); } while (document.getElementById(hint.id));
+      hint.hidden = true;
+      var icon = document.createElement('span');
+      icon.className = 'kkul-table-swipe-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = '↔';
+      hint.appendChild(icon);
+      hint.appendChild(document.createTextNode('좌우로 밀기'));
+      wrap.parentNode.insertBefore(hint, wrap);
+      entries.push({wrap: wrap, hint: hint});
+      // Width changes from viewport rotation, font loading or folded sections.
+      if (observer) {
+        observer.observe(wrap);
+        observer.observe(table);
+      }
+    }
+
+    Array.prototype.forEach.call(main.querySelectorAll('.table-wrap'), register);
+    if (!entries.length) return;
+    refresh();
+    window.addEventListener('resize', schedule, {passive: true});
+    window.addEventListener('pageshow', schedule);
+    main.addEventListener('toggle', schedule, true);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTableSwipeHints);
+  } else {
+    initTableSwipeHints();
+  }
+})();
