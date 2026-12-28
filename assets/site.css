@@ -444,7 +444,8 @@
   .v18-top-btn:hover{background:#1D3B6B}
   .v18-top-btn:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
 
-/* V35: horizontal table guidance, outside the scrolling area. */
+/* V36: only the automatic table swipe guidance is used. */
+#main .bs-table-hint, #main .v18-table-hint {display:none!important}
 #main .kkul-table-swipe-hint {
   display:flex;align-items:center;justify-content:flex-end;gap:4px;
   margin:16px 2px 0;padding:0;

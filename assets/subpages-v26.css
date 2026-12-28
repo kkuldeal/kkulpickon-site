@@ -222,3 +222,34 @@ body.v26-subpage{--bg:#fff;--ink:#25354a;--sub:#536678;--accent:#427baf;--accent
 .v26-subpage .tool-sheet .related-card .rc-body p{margin:0;font-size:13.5px;line-height:1.6;color:#536678;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .v26-calc .v18-slim .v18-receipt .calc-receipt-row dd small{font-size:14px!important}
 .v26-calc .v18-slim .v18-receipt .calc-receipt-row dd small.v18-delta-up{font-size:16px!important}
+
+/* V37: one rounded focus indicator per editable field.
+   The inner numeric input is transparent; its wrapper owns the focus ring. */
+.v26-subpage .calc-num-wrap input:focus,
+.v26-subpage .num-wrap input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.v26-subpage .v18-slim .calc-num-wrap:focus-within,
+.v26-subpage .calc-num-wrap:focus-within,
+.v26-subpage .num-wrap:focus-within,
+.v26-subpage .v18-select:focus,
+.v26-subpage .v18-date-input:focus,
+.v26-subpage .ca-check-field input[type="date"]:focus {
+  outline: none;
+  border-color: #427baf;
+  box-shadow: 0 0 0 3px rgba(66,123,175,.15);
+}
+/* System high-contrast modes may suppress shadows: retain an accessible
+   outline on the complete rounded field rather than its inner input. */
+@media (forced-colors: active) {
+  .v26-subpage .v18-slim .calc-num-wrap:focus-within,
+  .v26-subpage .calc-num-wrap:focus-within,
+  .v26-subpage .num-wrap:focus-within,
+  .v26-subpage .v18-select:focus,
+  .v26-subpage .v18-date-input:focus,
+  .v26-subpage .ca-check-field input[type="date"]:focus {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

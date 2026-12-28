@@ -2142,12 +2142,14 @@
   else initTopBtn();
 })();
 
-/* V35: show a table swipe hint only when its contents actually overflow. */
+/* V36: show exactly one table swipe hint, only when contents actually overflow. */
 (function () {
   'use strict';
   function initTableSwipeHints() {
     var main = document.getElementById('main');
     if (!main) return;
+    // Legacy static hints must not appear alongside the automatic hint.
+    Array.prototype.forEach.call(main.querySelectorAll('.bs-table-hint, .v18-table-hint'), function (hint) { hint.remove(); });
     var entries = [];
     var nextId = 0;
     var pending = false;

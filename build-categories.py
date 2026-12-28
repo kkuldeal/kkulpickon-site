@@ -59,7 +59,7 @@ for cat,(title,desc) in CATS.items():
   extra=''
   if cat=='tools':
    entries=tools
-   extra='<section class="v18-block" aria-labelledby="category-calc-title"><h2 class="v18-sec-title" id="category-calc-title">생활경제 계산기</h2><div class="v18-tool-grid">'+''.join(tools)+'</div></section><section class="v18-block"><h2 class="v18-sec-title">체크리스트</h2><a class="v18-guide-card" href="/tools/checklist.html"><span class="v18-guide-body"><strong>연말·연초 마감 체크리스트</strong><span class="v21-guide-summary">해당하는 항목과 신청 기한을 확인하세요.</span></span></a></section>'
+   extra='<section class="v18-block" aria-labelledby="category-calc-title"><h2 class="v18-sec-title" id="category-calc-title">생활경제 계산기</h2><div class="v18-tool-grid">'+''.join(tools)+'</div></section><section class="v18-block"><h2 class="v18-sec-title">체크리스트</h2><a class="v18-guide-card" href="/tools/checklist.html"><span class="v18-guide-body"><strong>연말·연초 혜택 체크리스트</strong><span class="v21-guide-summary">해당하는 항목과 신청 기한을 확인하세요.</span></span></a></section>'
   else:
    entries=cards
    extra='<section class="v18-block" aria-labelledby="category-guide-title"><h2 class="v18-sec-title" id="category-guide-title">생활경제 가이드</h2><div class="v18-guide-grid">'+''.join(cards)+'</div>'+pagination(cat,page,count)+'</section>'
