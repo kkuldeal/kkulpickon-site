@@ -32,10 +32,10 @@
     var blockGuides = $('block-guides');
     var calcTitle = $('calc-title');
     var guideTitle = $('guide-title');
-    var calcCount = $('calc-count');
-    var guideCount = $('guide-count');
+    var pageNav = $('guide-pagination');
+    var PAGE_SIZE = 6;
     var tabs = $all('.tabs .tab, .mobile-menu .m-tab');
-    var CAT_NAME = { welfare: '지원금·복지', tax: '세금·금융', life: '생활·꿀팁', tools: '혜택 계산기' };
+    var CAT_NAME = { welfare: '지원금·복지', tax: '세금·환급', work: '월급·퇴직', life: '생활비·절약', tools: '계산기' };
     var catView = null;
 
     /* 핵심 가이드 — 최신순(data-date 내림차순) 정렬 (같은 날짜는 기존 순서 유지) */
@@ -74,7 +74,64 @@
       return true;
     }
 
-    function applyFilter() {
+    /* All article links remain in the HTML. Pagination applies to the filtered set. */
+    function pageUrl(page) {
+      var qs = new URLSearchParams();
+      if (catView) qs.set('cat', catView);
+      else if (String(input.value || '').trim()) qs.set('q', String(input.value).trim());
+      if (page > 1) qs.set('page', String(page));
+      return window.location.pathname + (qs.toString() ? '?' + qs.toString() : '');
+    }
+
+    function renderGuidePage(cards, wantedPage) {
+      var totalPages = Math.max(1, Math.ceil(cards.length / PAGE_SIZE));
+      var requested = Number(wantedPage);
+      var page = Number.isInteger(requested) && requested > 0 ? Math.min(requested, totalPages) : 1;
+      guideCards.forEach(function (c) { c.hidden = true; });
+      cards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).forEach(function (c) { c.hidden = false; });
+      if (!pageNav) return;
+      pageNav.textContent = '';
+      pageNav.hidden = totalPages < 2;
+      if (pageNav.hidden) return;
+
+      function addLink(label, target, ariaLabel, active, disabled) {
+        var el = document.createElement(disabled ? 'span' : 'a');
+        el.className = 'v22-page-link' + (active ? ' is-current' : '') + (disabled ? ' is-disabled' : '');
+        el.textContent = label;
+        if (disabled) el.setAttribute('aria-disabled', 'true');
+        else el.href = pageUrl(target) + '#block-guides';
+        el.setAttribute('aria-label', ariaLabel);
+        if (active) el.setAttribute('aria-current', 'page');
+        pageNav.appendChild(el);
+      }
+      addLink('‹', page - 1, '이전 페이지', false, page === 1);
+      var numbers = [];
+      if (totalPages <= 7) {
+        for (var i = 1; i <= totalPages; i++) numbers.push(i);
+      } else if (page <= 4) {
+        numbers = [1, 2, 3, 4, 5, 6, null, totalPages];
+      } else if (page >= totalPages - 3) {
+        numbers = [1, null, totalPages - 5, totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+      } else {
+        numbers = [1, null, page - 1, page, page + 1, null, totalPages];
+      }
+      numbers.forEach(function (n) {
+        if (n === null) {
+          var dots = document.createElement('span');
+          dots.className = 'v22-page-dots';
+          dots.textContent = '…';
+          dots.setAttribute('aria-hidden', 'true');
+          pageNav.appendChild(dots);
+        } else addLink(String(n), n, n + ' 페이지', page === n, false);
+      });
+      addLink('›', page + 1, '다음 페이지', false, page === totalPages);
+    }
+
+    function syncSearchUrl() {
+      try { window.history.replaceState(null, '', pageUrl(1)); } catch (e) {}
+    }
+
+    function applyFilter(wantedPage) {
       if (catView) return; /* 분류 보기에서는 검색창이 숨겨져 있음 */
       var q = String(input.value || '').trim();
       var tokens = q.toLowerCase().split(/\s+/).filter(function (t) { return t.length > 0; });
@@ -83,12 +140,11 @@
 
       if (!searching) {
         toolCards.forEach(function (c) { c.hidden = false; });
-        guideCards.forEach(function (c) { c.hidden = false; });
+        renderGuidePage(guideCards, wantedPage);
         if (blockCalcs) blockCalcs.hidden = false;
         if (blockGuides) blockGuides.hidden = false;
         if (blockCats) blockCats.hidden = false;
-        if (calcCount) calcCount.textContent = toolCards.length + '개';
-        if (guideCount) guideCount.textContent = guideCards.length + '편';
+
         statusEl.textContent = '';
         emptyEl.hidden = true;
         return;
@@ -96,13 +152,14 @@
 
       var nT = 0, nG = 0;
       toolCards.forEach(function (c) { var ok = matches(c, tokens); c.hidden = !ok; if (ok) nT++; });
-      guideCards.forEach(function (c) { var ok = matches(c, tokens); c.hidden = !ok; if (ok) nG++; });
+      var matchedGuides = guideCards.filter(function (c) { return matches(c, tokens); });
+      nG = matchedGuides.length;
+      renderGuidePage(matchedGuides, wantedPage);
       if (blockCats) blockCats.hidden = true;
       if (blockCalcs) blockCalcs.hidden = (nT === 0);
       if (blockGuides) blockGuides.hidden = (nG === 0);
-      if (calcCount) calcCount.textContent = nT + '개';
-      if (guideCount) guideCount.textContent = nG + '편';
-      statusEl.textContent = '\u2018' + q + '\u2019 검색 결과 · 계산기 ' + nT + '개 · 글 ' + nG + '편';
+
+      statusEl.textContent = '\u2018' + q + '\u2019 검색 결과';
       if (nT + nG === 0) {
         emptyQ.textContent = '\u2018' + q + '\u2019';
         emptyEl.hidden = false;
@@ -111,8 +168,8 @@
       }
     }
 
-    function applyCatView(cat) {
-      catView = (cat && CAT_NAME[cat]) ? cat : null;
+    function applyCatView(cat, wantedPage) {
+      catView = (cat && Object.prototype.hasOwnProperty.call(CAT_NAME, cat)) ? cat : null;
       var isCat = !!catView;
       if (heroBox) heroBox.hidden = isCat;
       if (emptyEl) emptyEl.hidden = true;
@@ -129,13 +186,12 @@
       if (!isCat) {
         placeCalcsBeforeGuides();
         toolCards.forEach(function (c) { c.hidden = false; });
-        guideCards.forEach(function (c) { c.hidden = false; });
+        renderGuidePage(guideCards, wantedPage);
         if (blockCalcs) blockCalcs.hidden = false;
         if (blockGuides) blockGuides.hidden = false;
-        if (calcTitle) calcTitle.textContent = '많이 쓰는 계산기';
-        if (guideTitle) guideTitle.textContent = '핵심 가이드';
-        if (calcCount) calcCount.textContent = toolCards.length + '개';
-        if (guideCount) guideCount.textContent = guideCards.length + '편';
+        if (calcTitle) calcTitle.textContent = '알아두면 유용한 계산기';
+        if (guideTitle) guideTitle.textContent = '생활경제 가이드';
+
         return;
       }
 
@@ -145,21 +201,17 @@
         toolCards.forEach(function (c) { c.hidden = false; });
         if (blockCalcs) blockCalcs.hidden = false;
         if (blockGuides) blockGuides.hidden = true;
-        if (calcTitle) calcTitle.textContent = '혜택 계산기';
+        if (pageNav) pageNav.hidden = true;
+        if (calcTitle) calcTitle.textContent = '계산기';
         if (guideTitle) guideTitle.textContent = name;
-        if (calcCount) calcCount.textContent = toolCards.length + '개';
+
         return;
       }
 
-      var n = 0;
-      guideCards.forEach(function (c) {
-        var ok = (c.getAttribute('data-cat') === catView);
-        c.hidden = !ok;
-        if (ok) n++;
-      });
+      var matchingCategory = guideCards.filter(function (c) { return c.getAttribute('data-cat') === catView; });
+      renderGuidePage(matchingCategory, wantedPage);
       if (blockGuides) blockGuides.hidden = false;
       if (guideTitle) guideTitle.textContent = name;
-      if (guideCount) guideCount.textContent = n + '편';
 
       /* 해당 카테고리 글 아래에 관련 계산기 섹션을 붙여 빈 화면을 줄인다 */
       var nT = 0;
@@ -174,26 +226,31 @@
           placeCalcsAfterGuides();
           blockCalcs.hidden = false;
           if (calcTitle) calcTitle.textContent = '관련 계산기';
-          if (calcCount) calcCount.textContent = nT + '개';
+
         } else {
           blockCalcs.hidden = true;
         }
       }
     }
 
-    form.addEventListener('submit', function (e) { e.preventDefault(); applyFilter(); if (input.blur) input.blur(); });
-    input.addEventListener('input', applyFilter);
-    input.addEventListener('search', applyFilter);
-    clearBtn.addEventListener('click', function () { input.value = ''; applyFilter(); input.focus(); });
-    resetBtn.addEventListener('click', function () { input.value = ''; applyFilter(); input.focus(); });
+    function filterFromInput() { applyFilter(1); syncSearchUrl(); }
+    form.addEventListener('submit', function (e) { e.preventDefault(); filterFromInput(); if (input.blur) input.blur(); });
+    input.addEventListener('input', filterFromInput);
+    input.addEventListener('search', filterFromInput);
+    clearBtn.addEventListener('click', function () { input.value = ''; filterFromInput(); input.focus(); });
+    resetBtn.addEventListener('click', function () { input.value = ''; filterFromInput(); input.focus(); });
 
     try {
       var params = new URLSearchParams(window.location.search);
       var cat0 = params.get('cat');
-      if (cat0 && cat0 !== 'all') applyCatView(cat0);
       var q0 = params.get('q');
-      if (q0) { input.value = q0; applyFilter(); }
-    } catch (e) {}
+      var initialPage = params.get('page') || 1;
+      if (cat0 && Object.prototype.hasOwnProperty.call(CAT_NAME, cat0)) applyCatView(cat0, initialPage);
+      else {
+        if (q0) input.value = q0;
+        applyFilter(initialPage);
+      }
+    } catch (e) { applyFilter(1); }
   }
 
   /* =================================================================
@@ -766,7 +823,7 @@
   var svOut = $('sv-out');
   if (svOut) {
     var svHire = $('sv-hire'), svLeave = $('sv-leave'), svPay = $('sv-pay');
-    var svBonus = $('sv-bonus'), svLeavePay = $('sv-leavepay'), svWeekly = $('sv-weekly');
+    var svBonus = $('sv-bonus'), svLeavePay = $('sv-leavepay'), svWeekly = $('sv-weekly'), svOrdinary = $('sv-ordinary');
 
     function svDate(str) {
       var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ''));
@@ -830,7 +887,10 @@
       var avg = days3 > 0 ? total3 / days3 : 0;
       var oneYear = svAnniv(hire, 1).getTime() <= leave.getTime();
       var ok = oneYear && weeklyOk;
-      var sev = ok ? Math.round(avg * 30 * days / 365) : 0;
+      var ordinaryRaw = svOrdinary ? Number(svOrdinary.value) : 0;
+      var ordinary = isFinite(ordinaryRaw) && ordinaryRaw > 0 ? Math.min(100000000, ordinaryRaw) : 0;
+      var wageBasis = Math.max(avg, ordinary);
+      var sev = ok ? Math.round(wageBasis * 30 * days / 365) : 0;
 
       var taxYears = ok ? svTaxYears(hire, leave) : 0;
       var dedYears = 0, hwan = 0, dedHwan = 0, taxBaseAmt = 0, hwanTax = 0, tax = 0, local = 0, totalTax = 0, net = 0;
@@ -860,15 +920,16 @@
       else { badge = '법정 퇴직금 지급 대상'; bcls = 'is-fixed'; }
 
       var meta = ok
-        ? '세전 퇴직금 ' + comma(sev) + '원 · 근속 ' + taxYears + '년(' + comma(days) + '일)'
+        ? '예상 세전 퇴직금 ' + comma(sev) + '원 · 근속 ' + taxYears + '년(' + comma(days) + '일)'
         : '재직 ' + comma(days) + '일 · ' + (weeklyOk ? '계속근로 1년 미만' : '4주 평균 주 15시간 미만');
 
       var lastDay = new Date(leave.getTime() - 86400000);
       var rows = [
         row('1일 평균임금', comma(Math.round(avg)) + '원',
           '3개월 임금 ' + comma(total3) + '원 ÷ ' + days3 + '일 (' + svFmtDate(start3) + '~' + svFmtDate(lastDay) + ')', '', ''),
-        row('법정 퇴직금 (세전)', comma(sev) + '원',
-          ok ? '1일 평균임금 × 30일 × ' + comma(days) + '일 ÷ 365'
+        row('적용 1일 임금', comma(Math.round(wageBasis)) + '원', ordinary > 0 ? '평균임금과 입력한 통상임금 중 큰 값 적용' : '통상임금 미입력 · 평균임금 기준 추정', '', ''),
+        row('예상 퇴직금 (세전)', comma(sev) + '원',
+          ok ? '적용 1일 임금 × 30일 × ' + comma(days) + '일 ÷ 365'
              : (weeklyOk ? '계속근로 1년 미만 · 법정 지급 의무 없음' : '주 15시간 미만 · 퇴직급여제도 적용 제외'), '', ''),
         row('근속연수공제', comma(dedYears) + '원',
           taxYears ? '세법상 근속연수 ' + taxYears + '년 (1년 미만 기간은 1년으로 올림)' : '지급 대상 아님', '', ''),
@@ -896,13 +957,14 @@
       if (!weeklyOk) warn = '<p class="v18-out-warn">4주간을 평균하여 1주간의 소정근로시간이 15시간 미만이면 퇴직급여제도 적용 제외 대상이에요. (근로자퇴직급여 보장법 제4조)</p>';
       else if (!oneYear) warn = '<p class="v18-out-warn">계속근로기간이 1년 미만이면 법정 퇴직금 지급 의무가 없어요. 다만 회사 취업규칙·근로계약에서 더 유리하게 정했다면 받을 수 있어요.</p>';
 
-      var note = '<p class="v18-out-note">실제 퇴직금·세액은 회사 급여명세서·고용노동부·국세청에서 확인하세요. 평균임금이 1일 통상임금보다 적으면 통상임금으로 계산해요. 상여금·연차수당은 3개월분(× 3/12)으로 반영했어요.</p>';
+      if (ok && !ordinary) warn += '<p class="v18-out-warn">통상임금이 미입력되어 평균임금만으로 계산한 예상치입니다. 1일 통상임금이 더 높다면 입력하여 다시 계산하세요.</p>';
+      var note = '<p class="v18-out-note">실제 퇴직금·세액은 회사 급여명세서·고용노동부·국세청에서 확인하세요. 입력한 통상임금이 평균임금보다 높으면 통상임금을 적용합니다. 상여금·연차수당은 조건을 충족하는 연간 금액의 3개월분(× 3/12)으로 단순화하여 반영합니다.</p>';
 
       svOut.innerHTML = badgeRow(badge, bcls) + hero(comma(net), meta) +
         receipt('퇴직금·퇴직소득세 계산 결과', rows) + irpHtml + warn + note;
     };
 
-    [svHire, svLeave, svPay, svBonus, svLeavePay, svWeekly].forEach(function (el) {
+    [svHire, svLeave, svPay, svBonus, svLeavePay, svWeekly, svOrdinary].forEach(function (el) {
       if (!el) return;
       el.addEventListener('input', renderSv);
       el.addEventListener('change', renderSv);
@@ -924,6 +986,7 @@
         if (svBonus) svBonus.value = btn.getAttribute('data-bonus') || '0';
         if (svLeavePay) svLeavePay.value = btn.getAttribute('data-leavepay') || '0';
         if (svWeekly) svWeekly.value = btn.getAttribute('data-weekly') || 'over';
+        if (svOrdinary) svOrdinary.value = '';
         renderSv();
       });
     });

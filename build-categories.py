@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Regenerate static category landing pages from the homepage cards; run from project root."""
+from pathlib import Path
+import re, html, json, math, xml.etree.ElementTree as ET
+R=Path(__file__).resolve().parent if Path(__file__).name=='build-categories.py' else Path('v26')
+if not (R/'index.html').exists(): R=Path.cwd()
+BASE='https://kkulpickon.com'
+CATS={
+'welfare':('지원금·복지','기초연금·아동수당 등 생활 속 지원제도의 대상, 지급 조건, 신청 방법을 확인하세요.'),
+'tax':('세금·환급','연말정산과 세액공제, 원천징수·세금 환급의 조건과 계산 기준을 살펴보세요.'),
+'work':('월급·퇴직','최저임금, 월급 실수령액, 4대보험과 퇴직금의 계산 기준을 확인하세요.'),
+'life':('생활비·절약','교통비 환급, 상품권, 건강보험 등 일상 지출을 줄일 수 있는 정보를 모았습니다.'),
+'tools':('계산기','월급·퇴직금, 지원금과 세금의 예상 금액을 개인 조건에 맞춰 계산해 보세요.')
+}
+source=(R/'index.html').read_text(); head=re.search(r'<head>.*?</head>',source,re.S)[0]
+header=re.search(r'<header class="site-header">.*?</header>',source,re.S)[0]
+footer=re.search(r'<footer class="site-footer">.*?</footer>',source,re.S)[0]
+guides=re.findall(r'<a class="v18-guide-card"[^>]*>.*?</a>',source,re.S)
+tools=re.findall(r'<a class="v18-tool-card"[^>]*>.*?</a>',source,re.S)
+def attr(a,k):
+ m=re.search(r'\b'+re.escape(k)+r'="([^"]*)"',a); return html.unescape(m[1]) if m else ''
+guides=sorted(guides,key=lambda a:attr(a,'data-date'),reverse=True)
+def active_header(cat):
+ def edit(m):
+  tag=m[0]; key=attr(tag,'data-tab'); tag=re.sub(r' aria-current="page"','',tag);tag=tag.replace('class="tab active"','class="tab"').replace('class="m-tab active"','class="m-tab"')
+  if key==cat:tag=tag.replace('class="tab"','class="tab active"').replace('class="m-tab"','class="m-tab active"').replace(' data-tab=', ' aria-current="page" data-tab=')
+  return tag
+ return re.sub(r'<a class="(?:m-)?tab(?: active)?"[^>]*>',edit,header)
+def path(cat,page):return '/category/'+cat+('' if page==1 else '-'+str(page))+'.html'
+def category_head(cat,page,entries):
+ title,desc=CATS[cat]; url=BASE+path(cat,page); name=title+(' · '+str(page)+'페이지' if page>1 else '')+' | 꿀픽온'
+ h=head
+ h=re.sub(r'<title>.*?</title>','<title>'+html.escape(name)+'</title>',h,flags=re.S)
+ h=re.sub(r'(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*(">)',lambda m:m[1]+html.escape(desc,quote=True)+m[2],h)
+ h=re.sub(r'(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*(">)',lambda m:m[1]+html.escape(name,quote=True)+m[2],h)
+ h=re.sub(r'(<link rel="canonical" href=")[^"]*(">)',lambda m:m[1]+url+m[2],h)
+ h=re.sub(r'(<meta property="og:url" content=")[^"]*(">)',lambda m:m[1]+url+m[2],h)
+ h=re.sub(r'<script type="application/ld\+json">.*?</script>','',h,flags=re.S)
+ data={'@context':'https://schema.org','@graph':[{'@type':'CollectionPage','name':title,'url':url,'description':desc,'inLanguage':'ko-KR','isPartOf':{'@type':'WebSite','name':'꿀픽온','url':BASE+'/'},'mainEntity':{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'url':BASE+attr(card,'href')} for i,card in enumerate(entries)]}},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'꿀픽온','item':BASE+'/'},{'@type':'ListItem','position':2,'name':title,'item':BASE+path(cat,1)}]+([{'@type':'ListItem','position':3,'name':str(page)+'페이지','item':url}] if page>1 else [])}]}
+ h=h.replace('</head>','<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False)+'</script>\n</head>')
+ return h
+def pagination(cat,page,total):
+ if total<2:return ''
+ links=[]
+ for p in range(1,total+1):
+  active=' is-current' if p==page else ''
+  links.append(f'<a class="v22-page-link{active}" href="{path(cat,p)}"'+(' aria-current="page"' if p==page else '')+f' aria-label="{p} 페이지">{p}</a>')
+ return '<nav class="v22-pagination" aria-label="카테고리 페이지 선택">'+''.join(links)+'</nav>'
+dest=R/'category';dest.mkdir(exist_ok=True)
+for old in dest.glob('*.html'):
+ if re.fullmatch(r'(welfare|tax|work|life|tools)(-\d+)?\.html',old.name):old.unlink()
+paths=[]
+for cat,(title,desc) in CATS.items():
+ matching=[a for a in guides if attr(a,'data-cat')==cat]
+ related=[a for a in tools if cat in attr(a,'data-cats').split()]
+ count=1 if cat=='tools' else max(1,math.ceil(len(matching)/6))
+ for page in range(1,count+1):
+  cards=matching[(page-1)*6:page*6]; url=path(cat,page);paths.append(url)
+  extra=''
+  if cat=='tools':
+   entries=tools
+   extra='<section class="v18-block" aria-labelledby="category-calc-title"><h2 class="v18-sec-title" id="category-calc-title">생활경제 계산기</h2><div class="v18-tool-grid">'+''.join(tools)+'</div></section><section class="v18-block"><h2 class="v18-sec-title">체크리스트</h2><a class="v18-guide-card" href="/tools/checklist.html"><span class="v18-guide-body"><strong>연말·연초 마감 체크리스트</strong><span class="v21-guide-summary">해당하는 항목과 신청 기한을 확인하세요.</span></span></a></section>'
+  else:
+   entries=cards
+   extra='<section class="v18-block" aria-labelledby="category-guide-title"><h2 class="v18-sec-title" id="category-guide-title">생활경제 가이드</h2><div class="v18-guide-grid">'+''.join(cards)+'</div>'+pagination(cat,page,count)+'</section>'
+   if related:extra+='<section class="v18-block" aria-labelledby="category-calc-title"><h2 class="v18-sec-title" id="category-calc-title">관련 계산기</h2><div class="v18-tool-grid">'+''.join(related)+'</div></section>'
+  crumb=f'<nav class="v26-category-crumb" aria-label="현재 위치"><a href="/">홈</a> <span aria-hidden="true">›</span> '+(f'<a href="{path(cat,1)}">{title}</a> <span aria-hidden="true">›</span> <span aria-current="page">{page}페이지</span>' if page>1 else f'<span aria-current="page">{title}</span>')+'</nav>'
+  content='<!DOCTYPE html>\n<html lang="ko">\n'+category_head(cat,page,entries)+'\n<body class="v18-home v21-home v26-category">\n<a class="skip" href="#main">본문으로 바로가기</a>\n'+active_header(cat)+'\n<div class="mobile-backdrop" id="mobile-backdrop" hidden></div>\n<main id="main" class="wrap v18-main">'+crumb+'<header class="v26-category-head"><h1>'+title+'</h1><p>'+desc+'</p></header>'+extra+'</main>\n'+footer+'\n</body>\n</html>\n'
+  (R/url.lstrip('/')).write_text(content)
+# Update category URLs in sitemap without fabricating updated article facts.
+p=R/'sitemap.xml';ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns);tree=ET.parse(p);root=tree.getroot()
+for n in list(root):
+ loc=n.find('{'+ns+'}loc')
+ if loc is not None and '/category/' in (loc.text or ''):root.remove(n)
+for url in paths:
+ e=ET.SubElement(root,'{'+ns+'}url');ET.SubElement(e,'{'+ns+'}loc').text=BASE+url
+ET.indent(tree,space='  ');tree.write(p,encoding='utf-8',xml_declaration=True)
+print('Built',len(paths),'category pages.')

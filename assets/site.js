@@ -2,13 +2,14 @@
 (function (root) {
   'use strict';
 
-  var TABS = ['all', 'welfare', 'tax', 'life', 'tools'];
+  var TABS = ['all', 'welfare', 'tax', 'work', 'life', 'tools'];
   var TAB_COPY = {
     all: ['최근 글', '지금 챙겨야 할 지원금·세금·생활 절약 정보만 모았어요.'],
     welfare: ['지원금·복지', '몰라서 못 받거나 기간 놓쳐 사라지는 지원금, 미리 챙겨 드려요.'],
-    tax: ['세금·금융', '복잡한 세금·공제·금융 혜택, 한 푼이라도 더 아끼는 기준을 알려 드려요.'],
-    life: ['생활·꿀팁', '바뀌는 할인·환급 혜택과 일상에서 바로 써먹는 절약 팁을 담았어요.'],
-    tools: ['혜택 계산기', '내 금액만 넣으면 유불리를 바로 비교해 드려요.']
+    tax: ['세금·환급', '세금과 공제, 환급 기준을 확인하세요.'],
+    work: ['월급·퇴직', '월급, 4대보험과 퇴직금 계산 기준을 확인하세요.'],
+    life: ['생활비·절약', '바뀌는 할인·환급 혜택과 일상에서 바로 써먹는 절약 팁을 담았어요.'],
+    tools: ['계산기', '내 금액만 넣으면 유불리를 바로 비교해 드려요.']
   };
   var ONNURI_PLACES = {
     market: { label: '전통시장', refund: 0.05, refundText: '5%' },
@@ -900,8 +901,8 @@
     var loadMoreWrap = $('load-more-wrap');
     var loadMoreBtn = $('load-more');
     var PAGE_SIZE = 6;
-    var SECTION_LIMIT = { welfare: 3, tax: 3, life: 3, tools: 4 };
-    var CAT_TITLE = { welfare: '지원금·복지', tax: '세금·금융', life: '생활·꿀팁', tools: '혜택 계산기' };
+    var SECTION_LIMIT = { welfare: 3, tax: 3, work: 3, life: 3, tools: 4 };
+    var CAT_TITLE = { welfare: '지원금·복지', tax: '세금·환급', work: '월급·퇴직', life: '생활비·절약', tools: '계산기' };
 
     var entries = [];
     catGrids.forEach(function (g) {
