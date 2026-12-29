@@ -253,3 +253,71 @@ body.v26-subpage{--bg:#fff;--ink:#25354a;--sub:#536678;--accent:#427baf;--accent
     outline-offset: 2px;
   }
 }
+
+
+/* V46 — shared calculator spacing (desktop/mobile).
+   Scoped to calculator cards; no change to columns, colors or calculation logic. */
+.v26-calc .v18-slim .v18-input-card {
+  --calc-section-before: 28px;
+  --calc-section-after: 16px;
+  --calc-field-row-gap: 20px;
+  --calc-field-label-gap: 8px;
+}
+.v26-calc .v18-slim .v18-input-card > .v18-group-title,
+.v26-calc .v18-slim .v18-input-card > .v18-group-title:first-of-type,
+.v26-calc .v18-slim .v18-input-card > .v18-num-grid + .v18-group-title {
+  margin: var(--calc-section-before) 0 var(--calc-section-after);
+  font-size: 19px;
+  line-height: 1.5;
+}
+.v26-calc .v18-slim .v18-input-card > .v18-sel-grid,
+.v26-calc .v18-slim .v18-input-card > .v18-num-grid,
+.v26-calc .v18-slim .v18-input-card > .v18-date-grid {
+  row-gap: var(--calc-field-row-gap);
+  margin-top: var(--calc-field-row-gap);
+}
+.v26-calc .v18-slim .v18-input-card > .calc-card-title + :is(.v18-sel-grid,.v18-num-grid,.v18-date-grid),
+.v26-calc .v18-slim .v18-input-card > .v18-group-title + :is(.v18-sel-grid,.v18-num-grid,.v18-date-grid,.v18-toggles) {
+  margin-top: 0;
+}
+.v26-calc .v18-slim .v18-input-card > .v18-presets {
+  margin-top: 12px;
+}
+.v26-calc .v18-slim .v18-input-card > .v18-field-hint,
+.v26-calc .v18-slim .v18-input-card > .v18-26-note {
+  margin: 8px 0 0;
+  line-height: 1.55;
+}
+.v26-calc .v18-slim .v18-input-card :is(.v18-num-field,.v18-date-field) > label {
+  margin: 0 0 var(--calc-field-label-gap);
+  line-height: 1.5;
+}
+.v26-calc .v18-slim .v18-input-card .v18-sel-field {
+  gap: var(--calc-field-label-gap);
+}
+.v26-calc .v18-slim .v18-input-card .v18-sel-field > label {
+  margin: 0;
+  line-height: 1.5;
+}
+/* Give generated result subheadings the same clear grouping. */
+.v26-calc .v18-slim .calc-result-card .v18-rcap {
+  margin: 14px 0 2px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.v26-calc .v18-slim .calc-result-card .v18-bars-title {
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 720px) {
+  .v26-calc .v18-slim .v18-input-card {
+    --calc-section-before: 24px;
+    --calc-section-after: 14px;
+    --calc-field-row-gap: 16px;
+  }
+  .v26-calc .v18-slim .v18-input-card > .v18-group-title,
+  .v26-calc .v18-slim .v18-input-card > .v18-group-title:first-of-type,
+  .v26-calc .v18-slim .v18-input-card > .v18-num-grid + .v18-group-title {
+    font-size: 18px;
+  }
+}
