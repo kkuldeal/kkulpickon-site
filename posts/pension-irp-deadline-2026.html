@@ -135,6 +135,19 @@
 <meta property="article:published_time" content="2026-12-25">
 <meta property="article:modified_time" content="2026-12-27">
 <link rel="stylesheet" href="/assets/subpages-v26.css?v=37">
+<style>
+/* Article-local spacing and sources disclosure; no shared stylesheet update required. */
+.v26-subpage .bs-article .kkul-sources-disclosure {margin:40px 0 14px;border-top:1px solid #dfe7ef;border-bottom:1px solid #dfe7ef}
+.v26-subpage .bs-article .kkul-sources-disclosure > summary {display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:14px 2px;list-style:none;cursor:pointer;color:#25354a;font-size:19px;font-weight:700;line-height:1.5}
+.v26-subpage .bs-article .kkul-sources-disclosure > summary::-webkit-details-marker {display:none}
+.v26-subpage .bs-article .kkul-sources-disclosure > summary::marker {content:""}
+.v26-subpage .bs-article .kkul-sources-disclosure > summary:focus-visible {outline:2px solid #427baf;outline-offset:2px;border-radius:6px}
+.v26-subpage .bs-article .kkul-sources-disclosure > summary .v28-faq-icon::after {content:"+"}
+.v26-subpage .bs-article .kkul-sources-disclosure[open] > summary .v28-faq-icon::after {content:"−"}
+.v26-subpage .bs-article .kkul-sources-disclosure .bs-source {margin:0;padding:6px 12px 16px 24px}
+.v26-subpage .bs-article .kkul-sources-disclosure .bs-source li {margin:7px 0;font-size:14px;line-height:1.7}
+@media(max-width:720px){.v26-subpage .bs-article .kkul-sources-disclosure {margin-top:34px}.v26-subpage .bs-article .kkul-sources-disclosure > summary {font-size:17px}}
+</style>
 </head>
 <body class="v26-subpage v26-post">
 <a class="skip" href="#main">본문으로 바로가기</a>
@@ -376,11 +389,7 @@
       </div>
       <p>입금 뒤에는 금융사 앱에서 2026년 납입액이 늘었는지 보고, 화면을 캡처해 두세요. 회사 연말정산에서 누락될 경우 증빙으로 활용할 수 있습니다.</p>
 
-      <div class="official-links">
-        <p><strong>공식 사이트에서 직접 확인</strong> — 한도와 공제율의 원문 기준은 국세청과 국가법령정보센터에서 확인할 수 있습니다.</p>
-        <a href="https://nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875" target="_blank" rel="noopener noreferrer">국세청 연금계좌 세액공제 ↗</a>
-        <a href="https://www.law.go.kr/LSW/lsLinkProc.do?joNo=005903&amp;lsNm=%EC%86%8C%EB%93%9D%EC%84%B8%EB%B2%95&amp;mode=11" target="_blank" rel="noopener noreferrer">소득세법 제59조의3 ↗</a>
-      </div>
+      
 
       <h2 id="faq">자주 묻는 질문</h2>
       <details class="v28-article-faq"><summary><span>Q. 연금저축에만 900만 원을 넣으면 900만 원 모두 공제되나요?</span><span class="v28-faq-icon" aria-hidden="true"></span></summary><div class="v28-faq-answer"><p class="a">A. 아닙니다. 연금저축 단독 한도는 600만 원이라 300만 원은 공제에서 빠집니다.</p>
@@ -392,6 +401,17 @@
       <details class="v28-article-faq"><summary><span>Q. 900만 원을 넘겨 넣은 돈은 어떻게 되나요?</span><span class="v28-faq-icon" aria-hidden="true"></span></summary><div class="v28-faq-answer"><p class="a">A. 계좌에는 그대로 쌓이고 운용 수익의 과세도 미뤄지지만, 2026년 세액공제에는 포함되지 않습니다. 다음 해로 저절로 넘어가지 않습니다.</p>
         <p class="a">공제받지 못한 납입액은 금융회사에 납입연도 전환을 신청해야 신청한 해의 납입액으로 인정됩니다. 계좌에 넣을 수 있는 일반 납입한도는 연 1,800만 원까지입니다.</p></div></details>
 
+      <details class="kkul-sources-disclosure" id="sources"><summary><span>참고 자료 및 출처</span><span class="v28-faq-icon" aria-hidden="true"></span></summary>
+      <ul class="bs-source">
+        <li>국세청</li>
+        <li>국가법령정보센터(소득세법 제59조의3)</li>
+        <li>금융사 연말 공지</li>
+        <li><strong>공식 사이트에서 직접 확인</strong> — 한도와 공제율의 원문 기준은 국세청과 국가법령정보센터에서 확인할 수 있습니다.</li>
+        <li><a href="https://nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875" target="_blank" rel="noopener noreferrer">국세청 연금계좌 세액공제 ↗</a></li>
+        <li><a href="https://www.law.go.kr/LSW/lsLinkProc.do?joNo=005903&amp;lsNm=%EC%86%8C%EB%93%9D%EC%84%B8%EB%B2%95&amp;mode=11" target="_blank" rel="noopener noreferrer">소득세법 제59조의3 ↗</a></li>
+      </ul>
+      </details>
+      <p class="article-source">정보 확인 기준: 2026.12.27</p>
       <h2 id="related" class="related-head">함께 보면 좋은 정보</h2>
       <div class="related-cards">
         <a class="related-card" href="/tools/pension-calc.html">
@@ -412,8 +432,6 @@
         </a>
       </div>
 
-<p class="article-source">기준일 2026.12.27 · 참고: 국세청, 국가법령정보센터(소득세법 제59조의3), 금융사 연말 공지</p>
-      <p class="article-source article-publication">작성 꿀픽온 · 발행 <time datetime="2026-12-25">2026.12.25</time> · 수정 <time datetime="2026-12-27">2026.12.27</time></p>
 
       <a class="back bottom" href="/category/tax.html">← 세금·환급 목록으로</a>
   </article>
