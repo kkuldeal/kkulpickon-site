@@ -6,6 +6,7 @@ import argparse, datetime, html, json, re, shutil, subprocess, sys, xml.etree.El
 from lxml import html as LH
 
 BASE='https://kkulpickon.com'
+RETIRED={'/tools/checklist.html'}
 CATS={'welfare':'지원금·복지','tax':'세금·환급','work':'월급·퇴직','life':'생활비·절약','tools':'계산기'}
 E=lambda s:html.escape(str(s),quote=True)
 DEFAULT_ICON='<svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h2m4 0h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
@@ -29,7 +30,7 @@ def parse_schema(d):
         if isinstance(data,dict) and data.get('@type') in ('Article','BlogPosting','WebPage','SoftwareApplication','WebApplication'):yield data
 def require(ok,msg):
     if not ok:raise ValueError(msg)
-def entry(p,root,overrides):
+def entry(p,root,overrides,group_config):
     url='/'+p.relative_to(root).as_posix();d=LH.parse(str(p));o=overrides.get(url,{})
     kind=meta(d,'kkul:kind') or o.get('kind') or ('post' if p.parent.name=='posts' else 'tool')
     require(kind in ('post','tool','checklist'),f'{url}: invalid kind')
@@ -43,6 +44,11 @@ def entry(p,root,overrides):
         crumb=first(d,'//nav[contains(@class,"bs-crumb")]/a[last()]/@href')
         cat=Path(crumb).stem if crumb else ''
     require(cat in CATS and cat!='tools',f'{url}: set <meta name="kkul:category" content="tax"> (welfare/tax/work/life)')
+    tool_group=''
+    if kind=='tool':
+        tool_group=meta(d,'kkul:tool-group') or o.get('tool_group') or group_config['category_defaults'][cat]
+        require(tool_group in group_config['groups'],f'{url}: invalid calculator group {tool_group}')
+
     published=meta(d,'article:published_time') or next((s.get('datePublished','') for s in parse_schema(d) if s.get('datePublished')),'')
     raw_date=meta(d,'kkul:date') or o.get('date') or published
     date=valid_date(raw_date)
@@ -62,13 +68,13 @@ def entry(p,root,overrides):
     tags=list(dict.fromkeys(x.strip() for x in tags if x.strip()))
     if not tags:tags=[x for x in re.findall(r'[가-힣]{2,}|[A-Za-z]{3,}',title) if x not in ('계산기','얼마','방법','조건','기준','확인')]
     search=norm(' '.join([o.get('search',''),title,summary,' '.join(tags)]))
-    return {'url':url,'kind':kind,'category':cat,'date':date,'sort_time':sort_time,'modified':modified,'rank':o.get('rank',-1),'title':title,'link_title':o.get('link_title',title) if not meta(d,'kkul:card-title') else title,'summary':summary,'image':img,'alt':alt,'tags':tags,'search':search,'icon':o.get('icon',DEFAULT_ICON),'related':o.get('related',[])}
+    return {'url':url,'kind':kind,'category':cat,'tool_group':tool_group,'date':date,'sort_time':sort_time,'modified':modified,'rank':o.get('rank',-1),'title':title,'link_title':o.get('link_title',title) if not meta(d,'kkul:card-title') else title,'summary':summary,'image':img,'alt':alt,'tags':tags,'search':search,'icon':o.get('icon',DEFAULT_ICON),'related':o.get('related',[])}
 def guidesort(x):return (-int(x['date'].replace('-','') or '0'),-int(x['sort_time'] or '0'),x['rank'],x['url'])
 def toolsort(x):return (0 if x['rank']<0 else 1,-int(x['date'].replace('-','') or '0'),x['rank'],x['url'])
 def guide(e):
     return f'<a class="v18-guide-card" href="{E(e["url"])}" data-cat="{E(e["category"])}" data-date="{E(e["date"])}" data-search="{E(e["search"])}" title="{E(e["link_title"])}"> <span class="v18-guide-thumb"><img src="{E(e["image"])}" alt="{E(e["alt"])}" width="128" height="72" loading="lazy" decoding="async"></span> <span class="v18-guide-body"><strong>{E(e["title"])}</strong> <span class="v21-guide-summary">{E(e["summary"])}</span></span></a>'
 def tool(e):
-    return f'<a class="v18-tool-card" href="{E(e["url"])}" data-tool="{E(e["title"])}" data-cats="{E(e["category"])}" data-search="{E(e["search"])}"><span class="v18-tool-ico" aria-hidden="true">{e["icon"]}</span> <span class="v18-tool-body"><strong>{E(e["title"])}</strong> <span>{E(e["summary"])}</span></span> <span class="v18-arrow" aria-hidden="true">→</span></a>'
+    return f'<a class="v18-tool-card" href="{E(e["url"])}" data-tool="{E(e["title"])}" data-cats="{E(e["category"])}" data-tool-group="{E(e["tool_group"])}" data-search="{E(e["search"])}"><span class="v18-tool-ico" aria-hidden="true">{e["icon"]}</span> <span class="v18-tool-body"><strong>{E(e["title"])}</strong> <span>{E(e["summary"])}</span></span> <span class="v18-arrow" aria-hidden="true">→</span></a>'
 def swap_grid(src,cls,items):
     pattern=rf'(<div class="{re.escape(cls)}"[^>]*>).*?(</div>)'
     out,n=re.subn(pattern,lambda m:m[1]+'\n'+'\n'.join(items)+'\n'+m[2],src,count=1,flags=re.S)
@@ -144,6 +150,8 @@ def copy_site(root,out):
 def sitemap(out,entries):
     p=out/'sitemap.xml';ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns)
     tree=ET.parse(p);rt=tree.getroot()
+    for n in list(rt):
+        if n.findtext('{'+ns+'}loc') in {BASE+u for u in RETIRED}:rt.remove(n)
     locs={x.findtext('{'+ns+'}loc'):x for x in rt}
     for e in entries:
         u=BASE+e['url'];n=locs.get(u)
@@ -160,6 +168,13 @@ def validate(root,out,entries,relations):
     home=LH.parse(str(out/'index.html'))
     assert {a.get('href') for a in home.xpath('//a[contains(@class,"v18-guide-card")]')}=={x['url'] for x in entries if x['kind']=='post'}
     assert {a.get('href') for a in home.xpath('//a[contains(@class,"v18-tool-card")]')}=={x['url'] for x in entries if x['kind']=='tool'}
+    all_tools=LH.parse(str(out/'category/tools.html'))
+    grouped=all_tools.xpath('//section[contains(@class,"kkul-tool-group")]//a[contains(@class,"v18-tool-card")]')
+    expected={e['url']:e['tool_group'] for e in entries if e['kind']=='tool'}
+    assert len(grouped)==len(expected)
+    assert {a.get('href'):a.get('data-tool-group') for a in grouped}==expected
+    assert all(a.xpath('ancestor::section[contains(@class,"kkul-tool-group")]/@data-group')==[expected[a.get('href')]] for a in grouped)
+    assert not all_tools.xpath('//a[@href="/tools/checklist.html"]')
     cat_urls=set()
     for p in (out/'category').glob('*.html'):
         d=LH.parse(str(p));cards=d.xpath('//a[contains(@class,"v18-guide-card")]')
@@ -170,11 +185,13 @@ def validate(root,out,entries,relations):
     ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
     urls_xml={x.text for x in ET.parse(out/'sitemap.xml').findall('.//s:loc',ns)}
     assert {BASE+u for u in urls}<=urls_xml
+    assert not ({BASE+u for u in RETIRED}&urls_xml)
     assert all((out/unquote(urlsplit(u).path).lstrip('/')).exists() for u in urls_xml), 'Missing sitemap target'
     for p in [out/'index.html',*list((out/'category').glob('*.html')),*[out/u.lstrip('/') for u in urls]]:
         d=LH.parse(str(p))
         assert len(d.xpath('//h1'))==1,p
         for s in d.xpath('//script[@type="application/ld+json"]'):json.loads(s.text or '{}')
+        assert not any(v in RETIRED for v in d.xpath('//@href')),(p,'retired checklist link')
         for v in d.xpath('//@href|//@src'):
             path=local(v)
             if path and path!='/':
@@ -196,7 +213,8 @@ def main():
     require(root!=out and out not in root.parents,'Output must not overwrite source/ancestor')
     config=json.loads((root/'content/catalog.json').read_text())
     overrides=config['entries'];paths=sorted([*root.glob('posts/*.html'),*root.glob('tools/*.html')])
-    entries=[entry(p,root,overrides) for p in paths]
+    group_config=json.loads((root/'content/tool-groups.json').read_text())
+    entries=[entry(p,root,overrides,group_config) for p in paths if '/'+p.relative_to(root).as_posix() not in RETIRED]
     missing=set(overrides)-{x['url'] for x in entries};require(not missing,f'Previously registered content missing: {missing}')
     posts=sorted([x for x in entries if x['kind']=='post'],key=guidesort)
     tools=sorted([x for x in entries if x['kind']=='tool'],key=toolsort)
@@ -205,9 +223,12 @@ def main():
     p=out/'index.html';src=p.read_text()
     src=swap_grid(src,'v18-guide-grid',[guide(x) for x in posts]);src=swap_grid(src,'v18-tool-grid',[tool(x) for x in tools]);p.write_text(src)
     shutil.copy2(root/'build-categories.py',out/'build-categories.py')
+    (out/'content').mkdir(exist_ok=True)
+    shutil.copy2(root/'content/tool-groups.json',out/'content/tool-groups.json')
     # Existing V44 category renderer retains exactly the existing visual style, and adds page 2+ as required.
     subprocess.run([sys.executable,str(out/'build-categories.py')],check=True)
     (out/'build-categories.py').unlink()
+    shutil.rmtree(out/'content')
     relations={x['url']:add_related(out/x['url'].lstrip('/'),x,entries) for x in entries}
     sitemap(out,entries)
     validate(root,out,entries,relations)

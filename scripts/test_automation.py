@@ -20,6 +20,9 @@ with TemporaryDirectory() as tmp:
         (root/'posts'/name).write_text(data);urls.append('/posts/'+name)
     src=root/'tools/salary-2027-calc.html';name='v45-test-calculator.html';toolurl='/tools/'+name
     data=src.read_text().replace(src.name,name).replace('</head>','<meta name="kkul:kind" content="tool"><meta name="kkul:category" content="work"><meta name="kkul:card-title" content="테스트 급여 계산기"><meta name="kkul:date" content="2028-01-01"><meta name="kkul:keywords" content="알바,4대보험,월급,국민연금,건강보험,고용보험,근로시간"></head>',1)
+    # Test a previously empty directory group without changing article-category linkage.
+    data=re.sub(r'<meta name="kkul:tool-group" content="[^"]*">','',data)
+    data=data.replace('</head>','<meta name="kkul:tool-group" content="utilities"></head>',1)
     (root/'tools'/name).write_text(data)
     out=Path(tmp)/'_site'
     run([sys.executable,str(root/'scripts/build_site.py'),'--output',str(out)],check=True,stdout=-1)
@@ -29,6 +32,8 @@ with TemporaryDirectory() as tmp:
     assert (out/'category/work-2.html').exists()
     assert len(extract(out/'category/work.html','//a[@class="v18-guide-card"]'))==6
     assert toolurl in extract(out/'category/work.html','//a[@class="v18-tool-card"]/@href')
+    assert extract(out/'category/tools.html','//section[@data-group="utilities"]//a[@class="v18-tool-card"]/@href')==[toolurl]
+    assert not extract(out/'category/tools.html','//a[@href="/tools/checklist.html"]')
     for u in urls:
         assert u in extract(home,'//a[@class="v18-guide-card"]/@href')
         assert len(extract(out/u[1:],'//div[@class="related-cards"]/a')) in (2,4)
@@ -36,8 +41,9 @@ with TemporaryDirectory() as tmp:
     assert set(related)&set(urls),related
     locs={x.text for x in ET.parse(out/'sitemap.xml').findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
     assert all('https://kkulpickon.com'+u in locs for u in urls+[toolurl,'/category/work-2.html'])
+    assert 'https://kkulpickon.com/tools/checklist.html' not in locs
     # A second build must produce identical content.
     first={p.relative_to(out):p.read_bytes() for p in out.rglob('*') if p.is_file()}
     run([sys.executable,str(root/'scripts/build_site.py'),'--output',str(out)],check=True,stdout=-1)
     assert first=={p.relative_to(out):p.read_bytes() for p in out.rglob('*') if p.is_file()}
-    print(f'PASS: {n} new articles + calculator, latest order, page 2, category tool, backlinks, sitemap, deterministic repeat build.')
+    print(f'PASS: {n} new articles + calculator, latest order, page 2, category tool, new automatic group, retired checklist, backlinks, sitemap, deterministic repeat build.')

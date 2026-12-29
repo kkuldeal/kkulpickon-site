@@ -1,0 +1,19 @@
+{
+  "groups": {
+    "welfare": "지원금·복지",
+    "finance": "금융",
+    "tax": "세금·환급",
+    "labor": "급여·노무",
+    "property": "부동산",
+    "utilities": "전기요금·공과금",
+    "date": "날짜·시간",
+    "study": "수학·학업",
+    "living": "생활 계산"
+  },
+  "category_defaults": {
+    "welfare": "welfare",
+    "tax": "tax",
+    "work": "labor",
+    "life": "living"
+  }
+}

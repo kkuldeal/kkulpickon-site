@@ -27,3 +27,8 @@
 
 ## 점검
 로컬에서 `python -m pip install -r scripts/requirements.txt` 후 `python scripts/build_site.py --output _site` 실행. `python scripts/test_automation.py` 는 임시 폴더에서 신규 글·계산기, 카테고리 2페이지, 새 링크·사이트맵을 검사합니다. 빌드 오류가 발생하면 배포되지 않으므로 Actions의 오류 로그에서 누락 파일이나 메타데이터를 수정합니다.
+
+## V47 계산기 분야별 자동 분류
+신규 계산기 HTML head에 `<meta name="kkul:tool-group" content="utilities">`를 추가합니다. 기존 주제 카테고리(kkul:category)는 메인/게시글 관련 계산기 연결용이며 계산기 분야(kkul:tool-group)는 별개입니다.
+분야 ID: welfare(지원금·복지), finance(금융), tax(세금·환급), labor(급여·노무), property(부동산), utilities(전기요금·공과금), date(날짜·시간), study(수학·학업), living(생활 계산). 비어 있는 분야는 표시하지 않습니다. 기존 계산기는 자동 분류됩니다. 새 분야의 첫 계산기가 추가되면 해당 영역과 바로가기 버튼이 자동 생성됩니다.
+체크리스트는 카탈로그와 사이트맵에서 제외됩니다. 기존 경로는 계산기 목록으로 이동시키는 안내용 리디렉션 페이지만 남겨 이전 링크에서 오류가 생기지 않도록 합니다.

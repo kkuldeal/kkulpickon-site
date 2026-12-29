@@ -5,12 +5,13 @@ import re, html, json, math, xml.etree.ElementTree as ET
 R=Path(__file__).resolve().parent if Path(__file__).name=='build-categories.py' else Path('v26')
 if not (R/'index.html').exists(): R=Path.cwd()
 BASE='https://kkulpickon.com'
+GROUPS=json.loads((R/'content/tool-groups.json').read_text())['groups']
 CATS={
 'welfare':('지원금·복지','기초연금·아동수당 등 생활 속 지원제도의 대상, 지급 조건, 신청 방법을 확인하세요.'),
 'tax':('세금·환급','연말정산과 세액공제, 원천징수·세금 환급의 조건과 계산 기준을 살펴보세요.'),
 'work':('월급·퇴직','최저임금, 월급 실수령액, 4대보험과 퇴직금의 계산 기준을 확인하세요.'),
 'life':('생활비·절약','교통비 환급, 상품권, 건강보험 등 일상 지출을 줄일 수 있는 정보를 모았습니다.'),
-'tools':('계산기','월급·퇴직금, 지원금과 세금의 예상 금액을 개인 조건에 맞춰 계산해 보세요.')
+'tools':('계산기','지원금, 세금, 급여, 생활비 등 필요한 계산기를 분야별로 찾아보세요.')
 }
 source=(R/'index.html').read_text(); head=re.search(r'<head>.*?</head>',source,re.S)[0]
 header=re.search(r'<header class="site-header">.*?</header>',source,re.S)[0]
@@ -38,6 +39,7 @@ def category_head(cat,page,entries):
  h=re.sub(r'<script type="application/ld\+json">.*?</script>','',h,flags=re.S)
  data={'@context':'https://schema.org','@graph':[{'@type':'CollectionPage','name':title,'url':url,'description':desc,'inLanguage':'ko-KR','isPartOf':{'@type':'WebSite','name':'꿀픽온','url':BASE+'/'},'mainEntity':{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'url':BASE+attr(card,'href')} for i,card in enumerate(entries)]}},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'꿀픽온','item':BASE+'/'},{'@type':'ListItem','position':2,'name':title,'item':BASE+path(cat,1)}]+([{'@type':'ListItem','position':3,'name':str(page)+'페이지','item':url}] if page>1 else [])}]}
  h=h.replace('</head>','<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False)+'</script>\n</head>')
+ if cat=='tools':h=h.replace('</head>','<link rel="stylesheet" href="/assets/tool-groups.css?v=47">\n</head>')
  return h
 def pagination(cat,page,total):
  if total<2:return ''
@@ -59,7 +61,13 @@ for cat,(title,desc) in CATS.items():
   extra=''
   if cat=='tools':
    entries=tools
-   extra='<section class="v18-block" aria-labelledby="category-calc-title"><h2 class="v18-sec-title" id="category-calc-title">생활경제 계산기</h2><div class="v18-tool-grid">'+''.join(tools)+'</div></section><section class="v18-block"><h2 class="v18-sec-title">체크리스트</h2><a class="v18-guide-card" href="/tools/checklist.html"><span class="v18-guide-body"><strong>연말·연초 혜택 체크리스트</strong><span class="v21-guide-summary">해당하는 항목과 신청 기한을 확인하세요.</span></span></a></section>'
+   sections=[];jump=[]
+   for g,label in GROUPS.items():
+    items=[a for a in tools if attr(a,'data-tool-group')==g]
+    if not items:continue
+    jump.append(f'<a href="#tool-group-{g}">{html.escape(label)}</a>')
+    sections.append(f'<section class="v18-block kkul-tool-group" data-group="{g}" id="tool-group-{g}" aria-labelledby="tool-title-{g}"><h2 class="v18-sec-title" id="tool-title-{g}">{html.escape(label)}</h2><div class="v18-tool-grid">'+''.join(items)+'</div></section>')
+   extra='<div class="kkul-tool-groups"><nav class="kkul-tool-group-nav" aria-label="계산기 분야 바로가기">'+''.join(jump)+'</nav>'+''.join(sections)+'</div>' 
   else:
    entries=cards
    extra='<section class="v18-block" aria-labelledby="category-guide-title"><h2 class="v18-sec-title" id="category-guide-title">생활경제 가이드</h2><div class="v18-guide-grid">'+''.join(cards)+'</div>'+pagination(cat,page,count)+'</section>'

@@ -1,0 +1,8 @@
+/* Scoped calculator directory styles; existing cards and grid retained. */
+.kkul-tool-groups .kkul-tool-group-nav{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0 0}
+.kkul-tool-groups .kkul-tool-group-nav a{display:inline-flex;align-items:center;min-height:39px;padding:7px 15px;border:1px solid #dce6ef;border-radius:999px;background:#f7f9fc;color:#40566d;font-size:14px;font-weight:600;text-decoration:none}
+.kkul-tool-groups .kkul-tool-group-nav a:hover{background:#eaf3fc;border-color:#b9cfe5}
+.kkul-tool-groups .kkul-tool-group-nav a:focus-visible{outline:2px solid #427baf;outline-offset:3px}
+.v26-category .kkul-tool-groups .kkul-tool-group{margin-top:36px;scroll-margin-top:130px}
+.v26-category .kkul-tool-groups .kkul-tool-group>.v18-sec-title{font-size:23px;margin-bottom:17px}
+@media(max-width:760px){.kkul-tool-groups .kkul-tool-group-nav{margin-top:19px;gap:7px}.kkul-tool-groups .kkul-tool-group-nav a{padding:7px 11px;font-size:13px;min-height:36px}.v26-category .kkul-tool-groups .kkul-tool-group{margin-top:30px;scroll-margin-top:100px}.v26-category .kkul-tool-groups .kkul-tool-group>.v18-sec-title{font-size:20px;margin-bottom:13px}}
