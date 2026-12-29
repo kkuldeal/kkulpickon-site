@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Build complete static Pages artifact without modifying source content."""
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+import argparse, datetime, html, json, re, shutil, subprocess, sys, xml.etree.ElementTree as ET
+from lxml import html as LH
+
+BASE='https://kkulpickon.com'
+CATS={'welfare':'지원금·복지','tax':'세금·환급','work':'월급·퇴직','life':'생활비·절약','tools':'계산기'}
+E=lambda s:html.escape(str(s),quote=True)
+DEFAULT_ICON='<svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h2m4 0h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+def norm(s):return ' '.join(str(s or '').split())
+def node_text(d,x):
+    a=d.xpath(x)
+    return norm(a[0].text_content()) if a else ''
+def first(d,x):
+    a=d.xpath(x);return str(a[0]) if a else ''
+def meta(d,name):return first(d,f'//meta[@name="{name}" or @property="{name}"]/@content')
+def valid_date(s):
+    try: return datetime.date.fromisoformat(str(s)[:10]).isoformat()
+    except ValueError:return ''
+def local(s):
+    p=urlsplit(s)
+    if p.netloc and p.netloc!='kkulpickon.com':return ''
+    return p.path if p.path.startswith('/') else ''
+def parse_schema(d):
+    for s in d.xpath('//script[@type="application/ld+json"]'):
+        data=json.loads(s.text or '{}')
+        if isinstance(data,dict) and data.get('@type') in ('Article','BlogPosting','WebPage','SoftwareApplication','WebApplication'):yield data
+def require(ok,msg):
+    if not ok:raise ValueError(msg)
+def entry(p,root,overrides):
+    url='/'+p.relative_to(root).as_posix();d=LH.parse(str(p));o=overrides.get(url,{})
+    kind=meta(d,'kkul:kind') or o.get('kind') or ('post' if p.parent.name=='posts' else 'tool')
+    require(kind in ('post','tool','checklist'),f'{url}: invalid kind')
+    require((kind=='post')==(p.parent.name=='posts'),f'{url}: kind/path mismatch')
+    canonical=first(d,'//link[@rel="canonical"]/@href')
+    require(canonical==BASE+url,f'{url}: canonical missing or mismatched ({canonical})')
+    require(len(d.xpath('//h1'))==1,f'{url}: expected one H1')
+    require('noindex' not in meta(d,'robots').lower(),f'{url}: noindex')
+    cat=meta(d,'kkul:category') or o.get('category') or first(d,'//a[@aria-current="page" and @data-tab!="all" and @data-tab!="tools"]/@data-tab')
+    if not cat:
+        crumb=first(d,'//nav[contains(@class,"bs-crumb")]/a[last()]/@href')
+        cat=Path(crumb).stem if crumb else ''
+    require(cat in CATS and cat!='tools',f'{url}: set <meta name="kkul:category" content="tax"> (welfare/tax/work/life)')
+    published=meta(d,'article:published_time') or next((s.get('datePublished','') for s in parse_schema(d) if s.get('datePublished')),'')
+    raw_date=meta(d,'kkul:date') or o.get('date') or published
+    date=valid_date(raw_date)
+    sort_time=''
+    if not o or meta(d,'kkul:date'):
+        try: sort_time=datetime.datetime.fromisoformat(raw_date.replace('Z','+00:00')).strftime('%H%M%S') if 'T' in raw_date else ''
+        except ValueError: pass
+    if kind=='post':require(bool(date),f'{url}: publication date missing')
+    modified=valid_date(meta(d,'article:modified_time') or next((s.get('dateModified','') for s in parse_schema(d) if s.get('dateModified')),'') or published)
+    title=meta(d,'kkul:card-title') or o.get('title') or node_text(d,'//h1')
+    summary=meta(d,'kkul:summary') or o.get('summary') or meta(d,'description')
+    img=local(meta(d,'kkul:image') or o.get('image') or meta(d,'og:image'))
+    require(bool(title and summary and img and (root/img.lstrip('/')).is_file()),f'{url}: card title/summary/image missing: {img}')
+    alt=meta(d,'kkul:alt') or o.get('alt') or first(d,f'//img[@src="{img}"]/@alt') or title+' 대표 이미지'
+    tags=meta(d,'kkul:keywords') or o.get('tags') or meta(d,'keywords')
+    if isinstance(tags,str):tags=re.split(r'[,;\s]+',tags)
+    tags=list(dict.fromkeys(x.strip() for x in tags if x.strip()))
+    if not tags:tags=[x for x in re.findall(r'[가-힣]{2,}|[A-Za-z]{3,}',title) if x not in ('계산기','얼마','방법','조건','기준','확인')]
+    search=norm(' '.join([o.get('search',''),title,summary,' '.join(tags)]))
+    return {'url':url,'kind':kind,'category':cat,'date':date,'sort_time':sort_time,'modified':modified,'rank':o.get('rank',-1),'title':title,'link_title':o.get('link_title',title) if not meta(d,'kkul:card-title') else title,'summary':summary,'image':img,'alt':alt,'tags':tags,'search':search,'icon':o.get('icon',DEFAULT_ICON),'related':o.get('related',[])}
+def guidesort(x):return (-int(x['date'].replace('-','') or '0'),-int(x['sort_time'] or '0'),x['rank'],x['url'])
+def toolsort(x):return (0 if x['rank']<0 else 1,-int(x['date'].replace('-','') or '0'),x['rank'],x['url'])
+def guide(e):
+    return f'<a class="v18-guide-card" href="{E(e["url"])}" data-cat="{E(e["category"])}" data-date="{E(e["date"])}" data-search="{E(e["search"])}" title="{E(e["link_title"])}"> <span class="v18-guide-thumb"><img src="{E(e["image"])}" alt="{E(e["alt"])}" width="128" height="72" loading="lazy" decoding="async"></span> <span class="v18-guide-body"><strong>{E(e["title"])}</strong> <span class="v21-guide-summary">{E(e["summary"])}</span></span></a>'
+def tool(e):
+    return f'<a class="v18-tool-card" href="{E(e["url"])}" data-tool="{E(e["title"])}" data-cats="{E(e["category"])}" data-search="{E(e["search"])}"><span class="v18-tool-ico" aria-hidden="true">{e["icon"]}</span> <span class="v18-tool-body"><strong>{E(e["title"])}</strong> <span>{E(e["summary"])}</span></span> <span class="v18-arrow" aria-hidden="true">→</span></a>'
+def swap_grid(src,cls,items):
+    pattern=rf'(<div class="{re.escape(cls)}"[^>]*>).*?(</div>)'
+    out,n=re.subn(pattern,lambda m:m[1]+'\n'+'\n'.join(items)+'\n'+m[2],src,count=1,flags=re.S)
+    require(n==1,f'Homepage grid not found: {cls}')
+    return out
+def tokens(s):return set(re.findall(r'[가-힣]{2,}|[a-zA-Z]{3,}',s.lower()))
+def score(a,b):
+    common=set(a['tags'])&set(b['tags'])
+    title_common=tokens(a['title'])&tokens(b['title'])
+    generic={'환급','혜택','할인','생활비','지원금','가구','복지','연금','보험','절세','등록'}
+    return sum(3 if t in generic else 12 for t in common)+2*len(title_common-generic)+(3 if a['category']==b['category'] else 0)
+def related(e,all_entries):
+    options=[x for x in all_entries if x['url']!=e['url'] and x['kind']!='checklist']
+    ordered=sorted(options,key=lambda x:(-score(e,x),guidesort(x)))
+    # Strong matches need shared topic terms. Same category alone is fallback for two.
+    strong=[x for x in ordered if score(e,x)>=12]
+    strong_posts=[x for x in strong if x['kind']=='post']
+    strong_tools=[x for x in strong if x['kind']=='tool']
+    weak_posts=[x for x in ordered if x['kind']=='post' and (x['category']==e['category'] or score(e,x)>=5)]
+    selected=[]
+    def add(x):
+        if x and x not in selected and (x['kind']!='tool' or not any(t['kind']=='tool' for t in selected)):selected.append(x)
+    for url in e['related']:
+        add(next((x for x in options if x['url']==url),None))
+    # Prefer three closely related articles and one calculator; do not fill to four with weak links.
+    if len(strong_posts)>=3 and strong_tools:
+        for x in strong_posts[:3]:add(x)
+        add(strong_tools[0])
+    elif len(strong_posts)>=4:
+        for x in strong_posts[:4]:add(x)
+    else:
+        for x in strong_posts[:1 if strong_tools else 2]:add(x)
+        if strong_tools and (strong_posts or weak_posts) and len(selected)<2:add(strong_tools[0])
+        for x in weak_posts:
+            if len(selected)>=2:break
+            add(x)
+    return selected[:4] if len(selected)>=4 else selected[:2] if len(selected)>=2 else []
+def rc(x):
+    cat='tools' if x['kind']!='post' else x['category']
+    return f'<a class="related-card" href="{E(x["url"])}"><div class="rc-thumb"><img src="{E(x["image"])}" alt="{E(x["alt"])}" width="800" height="450" loading="lazy" decoding="async"></div><div class="rc-body"><span class="tag {cat}">{CATS[cat]}</span><h3>{E(x["title"])}</h3><p>{E(x["summary"])}</p></div></a>'
+def add_related(p,e,entries):
+    src=p.read_text(); picks=related(e,entries)
+    # A marker makes rebuilding idempotent for calculator pages and newly registered posts.
+    block=f'<h2 id="related" class="related-head">함께 보면 좋은 정보</h2>\n<div class="related-cards">\n'+'\n'.join(rc(x) for x in picks)+'\n</div>'
+    # Match known exact related-card grid boundaries, never the article body or calculator logic.
+    marker=re.compile(r'<!-- kkul-related-start -->.*?<!-- kkul-related-end -->',re.S)
+    marked='<!-- kkul-related-start -->\n'+(block if picks else '')+'\n<!-- kkul-related-end -->'
+    if marker.search(src):src=marker.sub(lambda _:marked,src,count=1)
+    else:
+        old=re.compile(r'<h2\b[^>]*class="[^"]*\brelated-head\b[^"]*"[^>]*>.*?</h2>\s*<div class="related-cards">.*?</a>\s*</div>',re.S)
+        if old.search(src):src=old.sub(lambda _:marked,src,count=1)
+        elif e['kind']=='post':
+            require('</article>' in src,f'{e["url"]}: article closing tag missing')
+            back=re.search(r'<a class="back bottom"[^>]*>',src)
+            if back:src=src[:back.start()]+marked+'\n'+src[back.start():]
+            else:src=src.replace('</article>',marked+'\n</article>',1)
+        else:
+            # Keep existing calculator inputs, result, pills and help in position; add a separate section before main ends.
+            require('</main>' in src,f'{e["url"]}: main closing tag missing')
+            src=src.replace('</main>','<section class="v18-col v18-slim tool-sheet kkul-auto-related" aria-label="함께 보면 좋은 정보">\n'+marked+'\n</section>\n</main>',1)
+    p.write_text(src)
+    return [x['url'] for x in picks]
+def copy_site(root,out):
+    require(out!=root and out.name.startswith('_'), 'Use a separate output directory with a name starting with _ (e.g. _site)')
+    if out.exists():shutil.rmtree(out)
+    out.mkdir(parents=True)
+    for n in ('assets','images','posts','tools'):
+        if (root/n).is_dir():shutil.copytree(root/n,out/n)
+    for p in root.iterdir():
+        if p.is_file() and (p.suffix.lower() in ('.html','.png','.webp','.ico','.svg','.jpg','.jpeg','.txt','.xml') or p.name in ('CNAME','.nojekyll')):
+            shutil.copy2(p,out/p.name)
+    (out/'.nojekyll').touch()
+def sitemap(out,entries):
+    p=out/'sitemap.xml';ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns)
+    tree=ET.parse(p);rt=tree.getroot()
+    locs={x.findtext('{'+ns+'}loc'):x for x in rt}
+    for e in entries:
+        u=BASE+e['url'];n=locs.get(u)
+        if n is None:n=ET.SubElement(rt,'{'+ns+'}url');ET.SubElement(n,'{'+ns+'}loc').text=u
+        date=e['modified'] or e['date']
+        if date:
+            l=n.find('{'+ns+'}lastmod')
+            if l is None:l=ET.SubElement(n,'{'+ns+'}lastmod')
+            # No today's date from a build; use author-supplied article metadata, retain newer recorded dates.
+            l.text=max(l.text or '',date)
+    ET.indent(tree,space='  ');tree.write(p,encoding='utf-8',xml_declaration=True)
+def validate(root,out,entries,relations):
+    urls={x['url'] for x in entries}
+    home=LH.parse(str(out/'index.html'))
+    assert {a.get('href') for a in home.xpath('//a[contains(@class,"v18-guide-card")]')}=={x['url'] for x in entries if x['kind']=='post'}
+    assert {a.get('href') for a in home.xpath('//a[contains(@class,"v18-tool-card")]')}=={x['url'] for x in entries if x['kind']=='tool'}
+    cat_urls=set()
+    for p in (out/'category').glob('*.html'):
+        d=LH.parse(str(p));cards=d.xpath('//a[contains(@class,"v18-guide-card")]')
+        if not p.name.startswith('tools'):
+            assert len(cards)<=6,p
+            cat_urls.update(a.get('href') for a in cards)
+    assert cat_urls=={x['url'] for x in entries if x['kind']=='post'}
+    ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+    urls_xml={x.text for x in ET.parse(out/'sitemap.xml').findall('.//s:loc',ns)}
+    assert {BASE+u for u in urls}<=urls_xml
+    assert all((out/unquote(urlsplit(u).path).lstrip('/')).exists() for u in urls_xml), 'Missing sitemap target'
+    for p in [out/'index.html',*list((out/'category').glob('*.html')),*[out/u.lstrip('/') for u in urls]]:
+        d=LH.parse(str(p))
+        assert len(d.xpath('//h1'))==1,p
+        for s in d.xpath('//script[@type="application/ld+json"]'):json.loads(s.text or '{}')
+        for v in d.xpath('//@href|//@src'):
+            path=local(v)
+            if path and path!='/':
+                assert (out/unquote(path).lstrip('/')).exists(),(p,path)
+        if p.parent.name in ('posts','tools'):
+            cards=d.xpath('//div[@class="related-cards"]/a')
+            u='/'+p.relative_to(out).as_posix()
+            assert len(cards) in (0,2,4),(p,len(cards))
+            assert [x.get('href') for x in cards]==relations[u],p
+            assert len(set(relations[u]))==len(cards) and u not in relations[u],p
+            assert sum(x.get('href','').startswith('/tools/') for x in cards)<=1,p
+            assert first(d,'//link[@rel="canonical"]/@href')==BASE+u,p
+    for folder in ('assets','images'):
+        for p in (root/folder).rglob('*'):
+            if p.is_file():assert p.read_bytes()==(out/p.relative_to(root)).read_bytes(),p
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);ap.add_argument('--output',type=Path,default=Path('_site'));args=ap.parse_args()
+    root=args.root.resolve();out=args.output.resolve()
+    require(root!=out and out not in root.parents,'Output must not overwrite source/ancestor')
+    config=json.loads((root/'content/catalog.json').read_text())
+    overrides=config['entries'];paths=sorted([*root.glob('posts/*.html'),*root.glob('tools/*.html')])
+    entries=[entry(p,root,overrides) for p in paths]
+    missing=set(overrides)-{x['url'] for x in entries};require(not missing,f'Previously registered content missing: {missing}')
+    posts=sorted([x for x in entries if x['kind']=='post'],key=guidesort)
+    tools=sorted([x for x in entries if x['kind']=='tool'],key=toolsort)
+    copy_site(root,out)
+    (out/'assets/content-index.json').write_text(json.dumps([{k:v for k,v in e.items() if k not in ('icon','related')} for e in posts+tools+[x for x in entries if x['kind']=='checklist']],ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    p=out/'index.html';src=p.read_text()
+    src=swap_grid(src,'v18-guide-grid',[guide(x) for x in posts]);src=swap_grid(src,'v18-tool-grid',[tool(x) for x in tools]);p.write_text(src)
+    shutil.copy2(root/'build-categories.py',out/'build-categories.py')
+    # Existing V44 category renderer retains exactly the existing visual style, and adds page 2+ as required.
+    subprocess.run([sys.executable,str(out/'build-categories.py')],check=True)
+    (out/'build-categories.py').unlink()
+    relations={x['url']:add_related(out/x['url'].lstrip('/'),x,entries) for x in entries}
+    sitemap(out,entries)
+    validate(root,out,entries,relations)
+    report={'posts':len(posts),'calculators':len(tools),'checklists':sum(x['kind']=='checklist' for x in entries),'category_pages':len(list((out/'category').glob('*.html'))),'related':relations}
+    print(json.dumps(report,ensure_ascii=False,indent=2))
+if __name__=='__main__':main()
