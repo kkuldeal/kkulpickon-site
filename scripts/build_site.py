@@ -204,9 +204,19 @@ def validate(root,out,entries,relations):
             assert len(set(relations[u]))==len(cards) and u not in relations[u],p
             assert sum(x.get('href','').startswith('/tools/') for x in cards)<=1,p
             assert first(d,'//link[@rel="canonical"]/@href')==BASE+u,p
+    # The index is generated from the current catalog on every build. A previously
+    # uploaded static index is allowed to change, but all real assets stay intact.
+    generated_index=out/'assets/content-index.json'
+    data=json.loads(generated_index.read_text(encoding='utf-8'))
+    expected=[{k:v for k,v in e.items() if k not in ('icon','related')} for e in
+              sorted([e for e in entries if e['kind']=='post'],key=guidesort)+
+              sorted([e for e in entries if e['kind']=='tool'],key=toolsort)+
+              [e for e in entries if e['kind']=='checklist']]
+    assert data==expected,'Generated search index differs from current catalog'
     for folder in ('assets','images'):
         for p in (root/folder).rglob('*'):
-            if p.is_file():assert p.read_bytes()==(out/p.relative_to(root)).read_bytes(),p
+            if p.is_file() and p.relative_to(root).as_posix()!='assets/content-index.json':
+                assert p.read_bytes()==(out/p.relative_to(root)).read_bytes(),p
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);ap.add_argument('--output',type=Path,default=Path('_site'));args=ap.parse_args()
     root=args.root.resolve();out=args.output.resolve()
