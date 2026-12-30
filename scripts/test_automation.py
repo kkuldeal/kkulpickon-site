@@ -24,7 +24,12 @@ with TemporaryDirectory() as tmp:
     data=re.sub(r'<meta name="kkul:tool-group" content="[^"]*">','',data)
     data=data.replace('</head>','<meta name="kkul:tool-group" content="utilities"></head>',1)
     (root/'tools'/name).write_text(data)
-    out=Path(tmp)/'_site'
+    # A second new calculator within an already populated group increments its
+    # count; the first is in a previously empty group.
+    laborname='v57-test-labor-calculator.html';laborurl='/tools/'+laborname
+    labor=data.replace(name,laborname).replace('content="utilities"','content="labor"').replace('테스트 급여 계산기','테스트 기존 급여 분야 추가 계산기')
+    (root/'tools'/laborname).write_text(labor)
+    out=Path(tmp)/'_site' 
     run([sys.executable,str(root/'scripts/build_site.py'),'--output',str(out)],check=True,stdout=-1)
     home=out/'index.html'
     assert extract(home,'//a[@class="v18-guide-card"]/@href')[:n]==list(reversed(urls))
@@ -33,7 +38,15 @@ with TemporaryDirectory() as tmp:
     assert len(extract(out/'category/work.html','//a[@class="v18-guide-card"]'))==6
     assert toolurl in extract(out/'category/work.html','//a[@class="v18-tool-card"]/@href')
     assert extract(out/'category/tools.html','//section[@data-group="utilities"]//a[@class="v18-tool-card"]/@href')==[toolurl]
-    assert not extract(out/'category/tools.html','//a[@href="/tools/checklist.html"]')
+    directory=out/'category/tools.html'
+    assert not extract(directory,'//a[@href="/tools/checklist.html"]')
+    assert extract(directory,'//nav[contains(@class,"kkul-tool-group-nav")]/a[@href="#tool-group-utilities"]/span[@class="kkul-tool-count"]/text()')==['1']
+    laborcards=extract(directory,'//section[@data-group="labor"]//a[@class="v18-tool-card"]/@href')
+    assert laborurl in laborcards
+    assert extract(directory,'//nav[contains(@class,"kkul-tool-group-nav")]/a[@href="#tool-group-labor"]/span[@class="kkul-tool-count"]/text()')==[str(len(laborcards))]
+    for g in extract(directory,'//section[contains(@class,"kkul-tool-group")]/@data-group'):
+        count=len(extract(directory,f'//section[@data-group="{g}"]//a[@class="v18-tool-card"]/@href'))
+        assert extract(directory,f'//nav[contains(@class,"kkul-tool-group-nav")]/a[@href="#tool-group-{g}"]/span[@class="kkul-tool-count"]/text()')==[str(count)]
     for u in urls:
         assert u in extract(home,'//a[@class="v18-guide-card"]/@href')
         assert len(extract(out/u[1:],'//div[@class="related-cards"]/a')) in (2,4)
@@ -46,4 +59,8 @@ with TemporaryDirectory() as tmp:
     first={p.relative_to(out):p.read_bytes() for p in out.rglob('*') if p.is_file()}
     run([sys.executable,str(root/'scripts/build_site.py'),'--output',str(out)],check=True,stdout=-1)
     assert first=={p.relative_to(out):p.read_bytes() for p in out.rglob('*') if p.is_file()}
-    print(f'PASS: {n} new articles + calculator, latest order, page 2, category tool, new automatic group, retired checklist, backlinks, sitemap, deterministic repeat build.')
+    # Deleting the added calculator removes it from the count automatically.
+    (root/'tools'/laborname).unlink()
+    run([sys.executable,str(root/'scripts/build_site.py'),'--output',str(out)],check=True,stdout=-1)
+    assert extract(directory,'//nav[contains(@class,"kkul-tool-group-nav")]/a[@href="#tool-group-labor"]/span[@class="kkul-tool-count"]/text()')==[str(len(laborcards)-1)]
+    print(f'PASS: {n} new articles + 2 calculators, new/existing groups, automatic counts and decrement, latest order, page 2, related links, sitemap, deterministic rebuild.')

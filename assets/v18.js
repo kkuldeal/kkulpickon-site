@@ -1009,3 +1009,57 @@
     sources.parentNode.insertBefore(tools, sources);
   }
 })();
+
+
+/* V56 — count actual calculator links in each generated directory section.
+   No manually maintained totals: newly generated cards are included automatically. */
+(function () {
+  'use strict';
+  function initializeToolCounts() {
+    document.querySelectorAll('.kkul-tool-groups').forEach(function (root) {
+      function updateCounts() {
+        var sections = new Map();
+        root.querySelectorAll('.kkul-tool-group[id]').forEach(function (section) {
+          sections.set(section.id, section);
+        });
+        root.querySelectorAll('.kkul-tool-group-nav a[href^="#"]').forEach(function (link) {
+          var section = sections.get(link.getAttribute('href').slice(1));
+          if (!section) return;
+          var urls = new Set();
+          section.querySelectorAll('.v18-tool-grid .v18-tool-card[href]').forEach(function (card) {
+            try {
+              var url = new URL(card.getAttribute('href'), document.baseURI);
+              if (url.origin === location.origin && url.pathname.startsWith('/tools/')) {
+                urls.add(url.pathname);
+              }
+            } catch (e) { /* Ignore malformed URLs; never break calculator navigation. */ }
+          });
+          var count = link.querySelector('.kkul-tool-count');
+          if (!count) {
+            count = document.createElement('span');
+            count.className = 'kkul-tool-count';
+            link.appendChild(count);
+          }
+          var total = String(urls.size);
+          if (count.textContent !== total) count.textContent = total;
+          var title = section.querySelector('h2');
+          if (title) {
+            var label = title.textContent.trim() + ' 계산기 ' + total + '개';
+            if (link.getAttribute('aria-label') !== label) link.setAttribute('aria-label', label);
+          }
+        });
+      }
+      updateCounts();
+      // Also handles future client-side insertion/removal without hardcoded totals.
+      if (typeof MutationObserver !== 'undefined') {
+        var observer = new MutationObserver(updateCounts);
+        observer.observe(root, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+      }
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeToolCounts, {once: true});
+  } else {
+    initializeToolCounts();
+  }
+})();

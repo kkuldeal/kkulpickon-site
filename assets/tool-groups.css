@@ -24,3 +24,75 @@
   }
   .v26-category .kkul-tool-groups .v18-tool-card { min-height: 59px; }
 }
+
+
+/* V56 — directory only: actual calculator count chips and illustrated cards.
+   The front page retains its compact grid; other article lists are unchanged. */
+.v26-category .kkul-tool-groups .kkul-tool-group-nav { gap: 9px; margin-top: 22px; }
+.v26-category .kkul-tool-groups .kkul-tool-group-nav a {
+  gap: 6px; min-height: 42px; padding: 8px 15px;
+  background: #fff; border-color: #E0E7EF; color: #526477; font-weight: 600;
+}
+.v26-category .kkul-tool-groups .kkul-tool-group-nav a:hover {
+  border-color: #AFC9E2; background: #F1F7FC;
+}
+.kkul-tool-group-nav .kkul-tool-count {
+  color: #25354A; font-variant-numeric: tabular-nums;
+  font-size: 14px; font-weight: 800; white-space: nowrap;
+}
+.v26-category .kkul-tool-groups .kkul-tool-group > .v18-sec-title {
+  position: relative; padding-left: 13px; color: #26394D;
+}
+.v26-category .kkul-tool-groups .kkul-tool-group > .v18-sec-title::before {
+  display: block; content: ""; position: absolute; top: .17em; bottom: .16em;
+  left: 0; width: 4px; border-radius: 3px; background: #91B6D9;
+}
+.v26-category .kkul-tool-groups .kkul-tool-group[data-group="welfare"] > .v18-sec-title::before { background: #65B38F; }
+.v26-category .kkul-tool-groups .kkul-tool-group[data-group="tax"] > .v18-sec-title::before { background: #AA95D3; }
+.v26-category .kkul-tool-groups .kkul-tool-group[data-group="living"] > .v18-sec-title::before { background: #E2B25C; }
+.v26-category .kkul-tool-groups .v18-tool-grid { gap: 13px; }
+.v26-category .kkul-tool-groups .v18-tool-card {
+  min-height: 94px; padding: 16px 14px; gap: 12px;
+  background: #fff; border: 1px solid #E5EBF1; border-radius: 15px;
+  box-shadow: 0 2px 7px rgba(43,70,99,.035);
+}
+.v26-category .kkul-tool-groups .v18-tool-card:hover {
+  border-color: #B1CBE3; background: #FAFCFF;
+  box-shadow: 0 3px 12px rgba(43,70,99,.06); transform: none;
+}
+.v26-category .kkul-tool-groups .v18-tool-ico {
+  width: 49px; height: 49px; border-radius: 50%;
+}
+.v26-category .kkul-tool-groups .v18-tool-body { gap: 4px; }
+.v26-category .kkul-tool-groups .v18-tool-body strong {
+  font-size: 15px; font-weight: 750; line-height: 1.4;
+  color: #25354A; overflow-wrap: anywhere;
+}
+.v26-category .kkul-tool-groups .v18-tool-body > span {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; font-size: 12.5px; font-weight: 450;
+  line-height: 1.4; color: #617286; white-space: normal;
+}
+.v26-category .kkul-tool-groups .v18-tool-card .v18-arrow {
+  display: block; color: #95A8BA; font-size: 17px; line-height: 1; font-weight: 500;
+}
+@media (max-width: 760px) {
+  .v26-category .kkul-tool-groups .kkul-tool-group-nav { gap: 7px; margin-top: 17px; }
+  .v26-category .kkul-tool-groups .kkul-tool-group-nav a { padding: 7px 11px; min-height: 40px; gap: 5px; }
+  .kkul-tool-group-nav .kkul-tool-count { font-size: 13px; }
+  .v26-category .kkul-tool-groups .v18-tool-grid { gap: 9px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .v26-category .kkul-tool-groups .v18-tool-card { min-height: 84px; padding: 11px 10px; gap: 8px; border-radius: 12px; }
+  .v26-category .kkul-tool-groups .v18-tool-ico { width: 39px; height: 39px; }
+  .v26-category .kkul-tool-groups .v18-tool-body strong { font-size: 13px; }
+  .v26-category .kkul-tool-groups .v18-tool-body > span { font-size: 11.5px; }
+  .v26-category .kkul-tool-groups .v18-tool-card .v18-arrow { display: none; }
+}
+@media (max-width: 450px) {
+  /* Long Korean calculator titles and descriptions need a wider text area. */
+  .v26-category .kkul-tool-groups .v18-tool-grid { grid-template-columns: minmax(0,1fr); }
+  .v26-category .kkul-tool-groups .v18-tool-card { min-height: 75px; padding: 12px; gap: 11px; }
+  .v26-category .kkul-tool-groups .v18-tool-ico { width: 44px; height: 44px; }
+  .v26-category .kkul-tool-groups .v18-tool-body strong { font-size: 14px; }
+  .v26-category .kkul-tool-groups .v18-tool-body > span { font-size: 12px; }
+  .v26-category .kkul-tool-groups .v18-tool-card .v18-arrow { display: block; font-size: 16px; }
+}

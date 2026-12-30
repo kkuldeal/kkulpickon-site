@@ -2,7 +2,7 @@
 """Build complete static Pages artifact without modifying source content."""
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
-import argparse, datetime, html, json, re, shutil, subprocess, sys, xml.etree.ElementTree as ET
+import argparse, datetime, hashlib, html, json, re, shutil, subprocess, sys, xml.etree.ElementTree as ET
 from lxml import html as LH
 
 BASE='https://kkulpickon.com'
@@ -163,6 +163,18 @@ def sitemap(out,entries):
             # No today's date from a build; use author-supplied article metadata, retain newer recorded dates.
             l.text=max(l.text or '',date)
     ET.indent(tree,space='  ');tree.write(p,encoding='utf-8',xml_declaration=True)
+# Version only the shared calculator UI assets, using their actual bytes. This
+# updates generated Pages HTML without changing source-page URLs or the assets.
+CALCULATOR_UI_ASSETS=('/assets/v18.css','/assets/v18.js','/assets/tool-groups.css')
+def calculator_asset_versions(out):
+    return {u:hashlib.sha256((out/u.lstrip('/')).read_bytes()).hexdigest()[:12] for u in CALCULATOR_UI_ASSETS}
+def refresh_calculator_asset_refs(out):
+    versions=calculator_asset_versions(out)
+    pattern=re.compile(r'(\b(?:href|src)=")(/assets/(?:v18\.css|v18\.js|tool-groups\.css))(?:\?v=[^"]*)?(")')
+    for p in out.rglob('*.html'):
+        src=p.read_text()
+        updated=pattern.sub(lambda m:m[1]+m[2]+'?v='+versions[m[2]]+m[3],src)
+        if updated!=src:p.write_text(updated)
 def validate(root,out,entries,relations):
     urls={x['url'] for x in entries}
     home=LH.parse(str(out/'index.html'))
@@ -174,6 +186,24 @@ def validate(root,out,entries,relations):
     assert len(grouped)==len(expected)
     assert {a.get('href'):a.get('data-tool-group') for a in grouped}==expected
     assert all(a.xpath('ancestor::section[contains(@class,"kkul-tool-group")]/@data-group')==[expected[a.get('href')]] for a in grouped)
+    # Check static counts against the true set of generated calculator cards.
+    totals={}
+    for group in expected.values():totals[group]=totals.get(group,0)+1
+    nav=all_tools.xpath('//nav[contains(concat(" ",normalize-space(@class)," ")," kkul-tool-group-nav ")]/a')
+    assert len(nav)==len(totals),'Calculator group shortcut missing or duplicated'
+    seen=set()
+    for link in nav:
+        href=link.get('href','')
+        assert href.startswith('#tool-group-'),href
+        group=href[len('#tool-group-'):]
+        assert group in totals and group not in seen,href
+        seen.add(group)
+        assert link.xpath('./span[@class="kkul-tool-count"]/text()')==[str(totals[group])],(group,totals[group])
+        assert link.xpath('count(./span[@class="kkul-tool-count"])')==1
+    assert seen==set(totals)
+    versions=calculator_asset_versions(out)
+    for u in CALCULATOR_UI_ASSETS:
+        assert u+'?v='+versions[u] in all_tools.xpath('//@href|//@src'),('missing versioned asset',u)
     assert not all_tools.xpath('//a[@href="/tools/checklist.html"]')
     cat_urls=set()
     for p in (out/'category').glob('*.html'):
@@ -241,6 +271,7 @@ def main():
     shutil.rmtree(out/'content')
     relations={x['url']:add_related(out/x['url'].lstrip('/'),x,entries) for x in entries}
     sitemap(out,entries)
+    refresh_calculator_asset_refs(out)
     validate(root,out,entries,relations)
     report={'posts':len(posts),'calculators':len(tools),'checklists':sum(x['kind']=='checklist' for x in entries),'category_pages':len(list((out/'category').glob('*.html'))),'related':relations}
     print(json.dumps(report,ensure_ascii=False,indent=2))

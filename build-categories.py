@@ -65,7 +65,10 @@ for cat,(title,desc) in CATS.items():
    for g,label in GROUPS.items():
     items=[a for a in tools if attr(a,'data-tool-group')==g]
     if not items:continue
-    jump.append(f'<a href="#tool-group-{g}">{html.escape(label)}</a>')
+    # Build the count directly from the actual cards. It is present even without JS.
+    total=len({attr(a,'href') for a in items})
+    accessible=f'{label} 계산기 {total}개'
+    jump.append(f'<a href="#tool-group-{g}" aria-label="{html.escape(accessible,quote=True)}">{html.escape(label)} <span class="kkul-tool-count">{total}</span></a>')
     sections.append(f'<section class="v18-block kkul-tool-group" data-group="{g}" id="tool-group-{g}" aria-labelledby="tool-title-{g}"><h2 class="v18-sec-title" id="tool-title-{g}">{html.escape(label)}</h2><div class="v18-tool-grid">'+''.join(items)+'</div></section>')
    extra='<div class="kkul-tool-groups"><nav class="kkul-tool-group-nav" aria-label="계산기 분야 바로가기">'+''.join(jump)+'</nav>'+''.join(sections)+'</div>' 
   else:
