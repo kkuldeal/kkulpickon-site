@@ -1,7 +1,7 @@
 /* Main page only. Brand logo and shared calculator / article styles are unchanged. */
 body.v21-home{background:#fff;color:#25354a}
 .v21-home .v18-main{max-width:1000px;padding-bottom:72px}
-.v21-home .v18-hero{margin:30px 0 0;padding:44px 30px 40px;background:#eaf3fc;border:1px solid #e2edf8;border-radius:20px;text-align:center}
+.v21-home .v18-hero{margin:30px 0 0;padding:44px 30px 40px;background:#F1F5FA;border:1px solid #E0E7EF;border-radius:20px;text-align:center}
 .v21-home .v18-hero h1{font-size:clamp(27px,4vw,39px);font-weight:800;letter-spacing:-.05em;color:#30465e;line-height:1.3}
 .v21-home .v21-lead{margin:10px 0 0;font-size:16px;line-height:1.6;color:#536c85}
 .v21-home .v18-search{margin:23px auto 0;max-width:620px}
@@ -68,7 +68,7 @@ body.v21-home{background:#fff;color:#25354a}
 /* v26 static, indexable category landing pages */
 .v26-category .v26-category-crumb{display:flex;align-items:center;gap:8px;margin:26px 0 12px;color:#617286;font-size:13px}
 .v26-category .v26-category-crumb a{color:#427baf;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
-.v26-category .v26-category-head{background:#eaf3fc;border:1px solid #dce9f6;border-radius:16px;padding:32px 28px;margin:0}
+.v26-category .v26-category-head{background:#F1F5FA;border:1px solid #E0E7EF;border-radius:16px;padding:32px 28px;margin:0}
 .v26-category .v26-category-head h1{font-size:clamp(25px,4.2vw,36px);letter-spacing:-.04em;color:#30465e;margin:0;line-height:1.3}
 .v26-category .v26-category-head p{color:#536c85;line-height:1.65;margin:10px 0 0;font-size:15px}
 .v26-category .v18-block{margin-top:42px}
@@ -82,24 +82,13 @@ body.v21-home{background:#fff;color:#25354a}
   .v26-category .v18-block > .v18-sec-title {margin-bottom:18px}
 }
 
-/* V39: category-specific pastel tint only for the category banner. */
-.v26-category .v26-category-head[data-category-theme="welfare"]{background:#EAF5EF;border-color:#D7E9DE}
-.v26-category .v26-category-head[data-category-theme="tax"]{background:#F3EDF9;border-color:#E6DAF0}
-.v26-category .v26-category-head[data-category-theme="work"]{background:#EAF3FC;border-color:#DCE9F6}
-.v26-category .v26-category-head[data-category-theme="life"]{background:#FFF5E6;border-color:#F1E3CC}
-.v26-category .v26-category-head[data-category-theme="tools"]{background:#FCEEF3;border-color:#F3DCE5}
+/* V58: shared light blue-gray banners; category labels and icons remain unchanged. */
 
-
-/* V55 — 밝은 허니 크림 홈 히어로; 분야별 카테고리 배너 색상 유지. */
-.v21-home:not(.v26-category) .v18-hero {
-  background: linear-gradient(112deg, #FFF7D7 0%, #FFF9E5 48%, #FFFCF2 100%);
-  border-color: #F2E6BD;
-}
 .v21-home:not(.v26-category) .v18-hero h1 { color: #2D4258; }
 .v21-home:not(.v26-category) .v21-lead { color: #566675; }
 .v21-home:not(.v26-category) .v18-search-input {
-  border-color: #E5DFCC;
-  box-shadow: 0 2px 8px rgba(120, 98, 35, .045);
+  border-color: #D5E4F2;
+  box-shadow: 0 2px 8px rgba(48, 70, 94, .045);
 }
 .v21-home:not(.v26-category) .v18-search-input:focus {
   border-color: #427BAF;
