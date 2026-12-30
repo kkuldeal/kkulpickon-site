@@ -88,3 +88,42 @@ body.v21-home{background:#fff;color:#25354a}
 .v26-category .v26-category-head[data-category-theme="work"]{background:#EAF3FC;border-color:#DCE9F6}
 .v26-category .v26-category-head[data-category-theme="life"]{background:#FFF5E6;border-color:#F1E3CC}
 .v26-category .v26-category-head[data-category-theme="tools"]{background:#FCEEF3;border-color:#F3DCE5}
+
+
+/* V55 — 밝은 허니 크림 홈 히어로; 분야별 카테고리 배너 색상 유지. */
+.v21-home:not(.v26-category) .v18-hero {
+  background: linear-gradient(112deg, #FFF7D7 0%, #FFF9E5 48%, #FFFCF2 100%);
+  border-color: #F2E6BD;
+}
+.v21-home:not(.v26-category) .v18-hero h1 { color: #2D4258; }
+.v21-home:not(.v26-category) .v21-lead { color: #566675; }
+.v21-home:not(.v26-category) .v18-search-input {
+  border-color: #E5DFCC;
+  box-shadow: 0 2px 8px rgba(120, 98, 35, .045);
+}
+.v21-home:not(.v26-category) .v18-search-input:focus {
+  border-color: #427BAF;
+  box-shadow: 0 0 0 3px #D2E4F5;
+}
+.v21-home .v18-tool-card {
+  background: #FFFFFF;
+  border-color: #DEE7EF;
+  border-radius: 10px;
+  min-height: 68px;
+  padding: 12px;
+}
+.v21-home .v18-tool-card:hover {
+  background: #F5F9FD;
+  border-color: #AAC6E0;
+}
+.v21-home .v18-tool-card .v18-tool-ico {
+  color: var(--tool-ink);
+  background: var(--tool-tint);
+}
+.v21-home .v18-tool-body strong { overflow-wrap: anywhere; }
+@media(max-width:760px) {
+  .v21-home .v18-tool-card { min-height: 59px; padding: 9px; }
+}
+@media(max-width:350px) {
+  .v21-home .v18-tool-card { padding: 8px; }
+}

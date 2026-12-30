@@ -993,3 +993,19 @@
     renderSv();
   }
 })();
+
+
+/* V55 — UI only. Future calculator pages using the standard sections are
+   normalized to result + comparison / related tools / official sources / FAQ. */
+(function () {
+  'use strict';
+  if (!document.body.classList.contains('v26-calc')) return;
+  var column = document.querySelector('main > .v18-col.v18-slim');
+  if (!column) return;
+  var tools = column.querySelector('section[aria-labelledby$="-tools-title"]');
+  var sources = column.querySelector('section[aria-labelledby$="-src-title"]');
+  if (tools && sources && tools.parentNode === sources.parentNode &&
+      (sources.compareDocumentPosition(tools) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+    sources.parentNode.insertBefore(tools, sources);
+  }
+})();

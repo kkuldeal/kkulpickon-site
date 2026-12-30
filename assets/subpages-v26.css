@@ -321,3 +321,44 @@ body.v26-subpage{--bg:#fff;--ink:#25354a;--sub:#536678;--accent:#427baf;--accent
     font-size: 18px;
   }
 }
+
+
+/* V55 — only the automatically linked articles below calculators.
+   Remove the outer tool-sheet frame; article cards retain their individual borders. */
+.v26-calc .v18-col.kkul-auto-related {
+  margin: 0 auto 48px;
+  max-width: 740px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.v26-calc .v18-col.kkul-auto-related .related-head {
+  margin: 0 0 18px;
+  font-size: 22px;
+  line-height: 1.4;
+  color: #25354A;
+}
+.v26-calc .v18-col.kkul-auto-related .related-cards {
+  margin: 0;
+  gap: 14px;
+}
+.v26-calc .v18-col.kkul-auto-related .related-card {
+  box-shadow: none;
+  min-width: 0;
+}
+.v26-calc .v18-col.kkul-auto-related .related-card:hover {
+  transform: none;
+  border-color: #AAC6E0;
+  box-shadow: none;
+}
+/* The related section is a sibling of the calculator column; provide only one
+   inter-section gap, not the original column's large footer padding. */
+.v26-calc .v18-col:has(+ .kkul-auto-related) { padding-bottom: 32px; }
+@media(max-width:720px) {
+  .v26-calc .v18-col:has(+ .kkul-auto-related) { padding-bottom: 28px; }
+  .v26-calc .v18-col.kkul-auto-related { margin-bottom: 36px; }
+  .v26-calc .v18-col.kkul-auto-related .related-head { font-size: 20px; margin-bottom: 15px; }
+  .v26-calc .v18-col.kkul-auto-related .related-cards { gap: 12px; }
+}

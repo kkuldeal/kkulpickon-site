@@ -1209,3 +1209,91 @@ body.v18-home {
 .v18-tag.tools { background: #FCE2EC; color: #A33B65; }
 
 .v18-tag.check { background: #E9EDF2; color: #48566B; }
+
+
+/* V55 — calculator navigation: same pictograms and category palette on every surface. */
+.v18-tool-card, .v18-chip-links .v18-pill {
+  --tool-tint: #FCE9F0;
+  --tool-ink: #A14B70;
+  --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%225%22%20y%3D%223%22%20width%3D%2214%22%20height%3D%2218%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%23A14B70%22%20stroke-width%3D%221.9%22%2F%3E%3Cpath%20d%3D%22M8%207h8M8%2011h1M12%2011h1M16%2011h1M8%2015h1M12%2015h1M16%2015h1%22%20fill%3D%22none%22%20stroke%3D%22%23A14B70%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+}
+.v18-tool-card[data-tool-group="labor"],
+.v18-chip-links .v18-pill[data-tool-group="labor"],
+.v18-chip-links .v18-pill[href="/tools/severance-pay-calc.html"],
+.v18-chip-links .v18-pill[href="/tools/minimum-wage-calc.html"],
+.v18-chip-links .v18-pill[href="/tools/salary-2027-calc.html"] { --tool-tint: #E3F0FE; --tool-ink: #2C65A6; --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%225%22%20y%3D%223%22%20width%3D%2214%22%20height%3D%2218%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%232C65A6%22%20stroke-width%3D%221.9%22%2F%3E%3Cpath%20d%3D%22M8%207h8M8%2011h1M12%2011h1M16%2011h1M8%2015h1M12%2015h1M16%2015h1%22%20fill%3D%22none%22%20stroke%3D%22%232C65A6%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
+.v18-tool-card[data-tool-group="welfare"],
+.v18-chip-links .v18-pill[data-tool-group="welfare"],
+.v18-chip-links .v18-pill[href="/tools/basic-pension-calc.html"] { --tool-tint: #DFF3E7; --tool-ink: #246F4D; --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%225%22%20y%3D%223%22%20width%3D%2214%22%20height%3D%2218%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%23246F4D%22%20stroke-width%3D%221.9%22%2F%3E%3Cpath%20d%3D%22M8%207h8M8%2011h1M12%2011h1M16%2011h1M8%2015h1M12%2015h1M16%2015h1%22%20fill%3D%22none%22%20stroke%3D%22%23246F4D%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
+.v18-tool-card[data-tool-group="tax"],
+.v18-chip-links .v18-pill[data-tool-group="tax"],
+.v18-chip-links .v18-pill[href="/tools/freelancer-calc.html"],
+.v18-chip-links .v18-pill[href="/tools/pension-calc.html"],
+.v18-chip-links .v18-pill[href="/tools/marriage-calc.html"] { --tool-tint: #F0E7FA; --tool-ink: #704CA1; --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%225%22%20y%3D%223%22%20width%3D%2214%22%20height%3D%2218%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%23704CA1%22%20stroke-width%3D%221.9%22%2F%3E%3Cpath%20d%3D%22M8%207h8M8%2011h1M12%2011h1M16%2011h1M8%2015h1M12%2015h1M16%2015h1%22%20fill%3D%22none%22%20stroke%3D%22%23704CA1%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
+.v18-tool-card[data-tool-group="living"],
+.v18-chip-links .v18-pill[data-tool-group="living"],
+.v18-chip-links .v18-pill[href="/tools/onnuri-calc.html"] { --tool-tint: #FFF0D1; --tool-ink: #976009; --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%225%22%20y%3D%223%22%20width%3D%2214%22%20height%3D%2218%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%23976009%22%20stroke-width%3D%221.9%22%2F%3E%3Cpath%20d%3D%22M8%207h8M8%2011h1M12%2011h1M16%2011h1M8%2015h1M12%2015h1M16%2015h1%22%20fill%3D%22none%22%20stroke%3D%22%23976009%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
+.v18-chip-links .v18-pill[href="/tools/severance-pay-calc.html"] { --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%224%22%20y%3D%228%22%20width%3D%2216%22%20height%3D%2211%22%20rx%3D%222.5%22%20fill%3D%22none%22%20stroke%3D%22%232C65A6%22%20stroke-width%3D%221.9%22%3E%3C%2Frect%3E%3Cpath%20d%3D%22M8.5%208V6.5a2%202%200%200%201%202-2h3a2%202%200%200%201%202%202V8M4%2013h16M12%2012v2.5%22%20fill%3D%22none%22%20stroke%3D%22%232C65A6%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E"); }
+.v18-chip-links .v18-pill[href="/tools/basic-pension-calc.html"] { --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20focusable%3D%22false%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22%23246F4D%22%20stroke-width%3D%221.9%22%3E%3C%2Fcircle%3E%3Cpath%20d%3D%22M7%208l2.5%203.5L12%208l2.5%203.5L17%208M8%2012.5h8M8%2015.5h8M12%2011.5V18%22%20fill%3D%22none%22%20stroke%3D%22%23246F4D%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E"); }
+.v18-chip-links .v18-pill[href="/tools/minimum-wage-calc.html"] { --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20focusable%3D%22false%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22%232C65A6%22%20stroke-width%3D%221.9%22%3E%3C%2Fcircle%3E%3Cpath%20d%3D%22M12%207v5l3.2%202%22%20fill%3D%22none%22%20stroke%3D%22%232C65A6%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E"); }
+.v18-chip-links .v18-pill[href="/tools/salary-2027-calc.html"] { --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20focusable%3D%22false%22%3E%3Cpath%20d%3D%22M12%203c-4.4%200-8%203.2-8%207h16c0-3.8-3.6-7-8-7zM12%2010v8a2%202%200%200%200%204%200%22%20fill%3D%22none%22%20stroke%3D%22%232C65A6%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E"); }
+.v18-chip-links .v18-pill[href="/tools/freelancer-calc.html"] { --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20focusable%3D%22false%22%3E%3Cpath%20d%3D%22M6.5%2017.5l11-11%22%20fill%3D%22none%22%20stroke%3D%22%23704CA1%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%3E%3C%2Fpath%3E%3Ccircle%20cx%3D%228%22%20cy%3D%228%22%20r%3D%222.2%22%20fill%3D%22none%22%20stroke%3D%22%23704CA1%22%20stroke-width%3D%221.9%22%3E%3C%2Fcircle%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%222.2%22%20fill%3D%22none%22%20stroke%3D%22%23704CA1%22%20stroke-width%3D%221.9%22%3E%3C%2Fcircle%3E%3C%2Fsvg%3E"); }
+.v18-chip-links .v18-pill[href="/tools/pension-calc.html"] { --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20focusable%3D%22false%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%226.5%22%20rx%3D%226%22%20ry%3D%222.8%22%20fill%3D%22none%22%20stroke%3D%22%23704CA1%22%20stroke-width%3D%221.9%22%3E%3C%2Fellipse%3E%3Cpath%20d%3D%22M6%206.5v5c0%201.5%202.7%202.8%206%202.8s6-1.3%206-2.8v-5M6%2011.5v5c0%201.5%202.7%202.8%206%202.8s6-1.3%206-2.8v-5%22%20fill%3D%22none%22%20stroke%3D%22%23704CA1%22%20stroke-width%3D%221.9%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E"); }
+.v18-chip-links .v18-pill[href="/tools/onnuri-calc.html"] { --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%223%22%20y%3D%226%22%20width%3D%2218%22%20height%3D%2212%22%20rx%3D%222.5%22%20fill%3D%22none%22%20stroke%3D%22%23976009%22%20stroke-width%3D%221.9%22%3E%3C%2Frect%3E%3Cpath%20d%3D%22M3%2010.5h18M7%2015h4%22%20fill%3D%22none%22%20stroke%3D%22%23976009%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E"); }
+.v18-chip-links .v18-pill[href="/tools/marriage-calc.html"] { --tool-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20focusable%3D%22false%22%3E%3Cpath%20d%3D%22M12%2020s-7-4.4-7-9.3A4%204%200%200%201%2012%208a4%204%200%200%201%207%202.7C19%2015.6%2012%2020%2012%2020z%22%20fill%3D%22none%22%20stroke%3D%22%23704CA1%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E"); }
+
+.v18-tool-card .v18-tool-ico,
+.v21-home .v18-tool-card .v18-tool-ico {
+  color: var(--tool-ink);
+  background: var(--tool-tint);
+}
+.v26-calc .v18-slim .v18-chip-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0;
+}
+.v26-calc .v18-slim .v18-chip-links .v18-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 8px 12px 8px 8px;
+  gap: 8px;
+  border: 1px solid #DFE7EE;
+  border-radius: 9px;
+  background: #F8FAFC;
+  color: #30465E;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+}
+.v26-calc .v18-slim .v18-chip-links .v18-pill::before {
+  content: "";
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  border-radius: 7px;
+  background: var(--tool-tint) var(--tool-icon) center / 20px 20px no-repeat;
+}
+.v26-calc .v18-slim .v18-chip-links .v18-pill::after { content: none; }
+.v26-calc .v18-slim .v18-chip-links .v18-pill:hover {
+  border-color: #ADC9E2;
+  background: #F0F6FC;
+  color: #25354A;
+}
+.v26-calc .v18-slim .v18-chip-links .v18-pill:focus-visible {
+  outline: 2px solid #427BAF;
+  outline-offset: 2px;
+}
+@media (max-width: 720px) {
+  .v26-calc .v18-slim .v18-chip-links { gap: 8px; }
+  .v26-calc .v18-slim .v18-chip-links .v18-pill { font-size: 13px; min-height: 44px; padding: 7px 9px 7px 7px; }
+  .v26-calc .v18-slim .v18-chip-links .v18-pill::before { width: 27px; height: 27px; flex-basis: 27px; background-size: 19px 19px; }
+}
+@media (forced-colors: active) {
+  .v26-calc .v18-slim .v18-chip-links .v18-pill { border-color: ButtonText; }
+}
