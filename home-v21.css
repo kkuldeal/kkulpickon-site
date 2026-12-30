@@ -1,0 +1,118 @@
+/* Main page only. Brand logo and shared calculator / article styles are unchanged. */
+body.v21-home{background:#fff;color:#25354a}
+.v21-home .v18-main{max-width:1000px;padding-bottom:72px}
+.v21-home .v18-hero{margin:30px 0 0;padding:44px 30px 40px;background:#F1F5FA;border:1px solid #E0E7EF;border-radius:20px;text-align:center}
+.v21-home .v18-hero h1{font-size:clamp(27px,4vw,39px);font-weight:800;letter-spacing:-.05em;color:#30465e;line-height:1.3}
+.v21-home .v21-lead{margin:10px 0 0;font-size:16px;line-height:1.6;color:#536c85}
+.v21-home .v18-search{margin:23px auto 0;max-width:620px}
+.v21-home .v18-search-input{background:#fff;border:1px solid #d5e4f2;box-shadow:none;border-radius:12px;min-height:55px;font-size:15px;color:#30465e;font-weight:500}
+.v21-home .v18-search-input::placeholder{color:#65788b}
+.v21-home .v18-search-input:focus{border-color:#427baf;box-shadow:0 0 0 3px #d2e4f5}
+.v21-home .v18-search-status{color:#30465e}
+.v21-home .v18-block{margin-top:62px}
+.v21-home .v18-block-head{align-items:baseline;margin-bottom:22px;padding:0}
+.v21-home .v18-sec-title{padding:0;margin:0;font-size:25px;line-height:1.35;letter-spacing:-.04em;color:#25354a}
+.v21-home .v18-sec-title::before{display:none}
+.v21-home .v18-block-count{font-size:13px;font-weight:500;color:#63758a;margin:0}
+.v21-home .v18-tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.v21-home .v18-tool-card{gap:10px;min-height:84px;padding:14px 12px;border:1px solid #e4ebf3;border-radius:12px;background:#f8fafc;box-shadow:none}
+.v21-home .v18-tool-card:hover{transform:none;box-shadow:none;background:#edf5fc;border-color:#aac6e0}
+.v21-home .v18-tool-ico{width:38px;height:38px;border-radius:10px;color:#427baf;background:#e7f0fa;flex-shrink:0}
+.v21-home .v18-tool-body strong{font-size:14px;line-height:1.35;color:#30465e;font-weight:750;word-break:keep-all}
+.v21-home .v18-tool-body span,.v21-home .v18-tool-card .v18-arrow{display:none}
+.v21-home .v18-guide-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid #e8edf2}
+.v21-home .v18-guide-card{display:flex;align-items:center;gap:24px;padding:22px 0;min-height:0;border:0;border-bottom:1px solid #e8edf2;border-radius:0;box-shadow:none;background:#fff;transition:background .15s}
+.v21-home .v18-guide-card:hover{background:#f6f9fc;transform:none;box-shadow:none;border-color:#e8edf2}
+.v21-home .v18-guide-thumb{width:156px;aspect-ratio:16/10;box-shadow:none;border-radius:8px;background:#eef3f8}
+.v21-home .v18-guide-thumb img{width:100%;height:100%;object-fit:cover}
+.v21-home .v18-guide-body{display:flex;min-width:0;gap:7px;flex:1 1 auto;align-items:stretch}
+.v21-home .v18-guide-card strong{font-size:18px;color:#25354a;font-weight:750;line-height:1.42;letter-spacing:-.025em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v21-home .v21-guide-summary{display:-webkit-box;font-size:14px;color:#627387;line-height:1.55;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-overflow:ellipsis;word-break:keep-all;overflow-wrap:anywhere}
+.v21-home .v18-main.is-catview .v18-block{margin-top:36px}
+.v21-home .v18-tool-card[hidden],.v21-home .v18-guide-card[hidden],.v21-home [hidden]{display:none!important}
+@media(max-width:760px){
+ .v21-home .v18-main{padding-left:20px;padding-right:20px;padding-bottom:48px}
+ .v21-home .v18-hero{margin-top:18px;padding:27px 16px 25px;border-radius:15px}
+ .v21-home .v18-hero h1{font-size:clamp(23px,6.2vw,30px);line-height:1.35}
+ .v21-home .v21-lead{font-size:13.5px;margin-top:8px}
+ .v21-home .v18-search{margin-top:17px}
+ .v21-home .v18-search-input{min-height:50px;font-size:14px;padding-left:43px}
+ .v21-home .v18-block{margin-top:42px}
+ .v21-home .v18-block-head{margin-bottom:17px}
+ .v21-home .v18-sec-title{font-size:20px}
+ .v21-home .v18-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .v21-home .v18-tool-card{min-height:61px;padding:10px;gap:8px}
+ .v21-home .v18-tool-ico{width:32px;height:32px;border-radius:8px}
+ .v21-home .v18-tool-ico svg{width:20px;height:20px}
+ .v21-home .v18-tool-body strong{font-size:13px}
+ .v21-home .v18-guide-card{padding:17px 0;gap:13px}
+ .v21-home .v18-guide-thumb{width:104px;aspect-ratio:16/11}
+ .v21-home .v18-guide-body{gap:5px}
+ .v21-home .v18-guide-card strong{font-size:15px;line-height:1.4}
+ .v21-home .v21-guide-summary{font-size:12.5px}
+}
+@media(max-width:350px){.v21-home .v18-main{padding-left:14px;padding-right:14px}.v21-home .v18-guide-thumb{width:89px}.v21-home .v18-tool-card{padding:8px;gap:6px}}
+@media(prefers-reduced-motion:reduce){.v21-home .v18-guide-card,.v21-home .v18-tool-card{transition:none}}
+
+/* v22: numbered article pagination (only real pages; compact on mobile). */
+.v21-home #block-guides{scroll-margin-top:120px}
+.v21-home .v22-pagination{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:36px 0 0}
+.v21-home .v22-page-link,.v21-home .v22-page-dots{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 8px;border-radius:9px;color:#526477;font-size:14px;font-weight:600;text-decoration:none;line-height:1;box-sizing:border-box}
+.v21-home a.v22-page-link:hover,.v21-home a.v22-page-link:focus-visible{background:#edf4fb;color:#305f90;outline:none}
+.v21-home a.v22-page-link:focus-visible{outline:2px solid #427baf;outline-offset:2px}
+.v21-home .v22-page-link.is-current{background:#e4effa;color:#285b89;font-weight:800}
+.v21-home .v22-page-link.is-disabled{color:#b4bec9}
+.v21-home .v22-page-dots{min-width:22px;padding:0;color:#7b8794}
+@media(max-width:760px){.v21-home .v22-pagination{gap:4px;margin-top:28px}.v21-home .v22-page-link{min-width:34px;height:38px;padding:0 6px}.v21-home .v22-page-dots{min-width:18px}}
+
+/* v26 static, indexable category landing pages */
+.v26-category .v26-category-crumb{display:flex;align-items:center;gap:8px;margin:26px 0 12px;color:#617286;font-size:13px}
+.v26-category .v26-category-crumb a{color:#427baf;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.v26-category .v26-category-head{background:#F1F5FA;border:1px solid #E0E7EF;border-radius:16px;padding:32px 28px;margin:0}
+.v26-category .v26-category-head h1{font-size:clamp(25px,4.2vw,36px);letter-spacing:-.04em;color:#30465e;margin:0;line-height:1.3}
+.v26-category .v26-category-head p{color:#536c85;line-height:1.65;margin:10px 0 0;font-size:15px}
+.v26-category .v18-block{margin-top:42px}
+@media(max-width:760px){.v26-category .v26-category-crumb{margin:13px 0 5px}.v26-category .v26-category-head{padding:23px 17px;border-radius:12px}.v26-category .v26-category-head p{font-size:14px}.v26-category .v18-block{margin-top:34px}}
+
+/* V27: consistent editorial spacing on category pages only. */
+.v26-category .v18-block {margin-top:48px}
+.v26-category .v18-block > .v18-sec-title {margin:0 0 24px}
+@media(max-width:760px){
+  .v26-category .v18-block {margin-top:38px}
+  .v26-category .v18-block > .v18-sec-title {margin-bottom:18px}
+}
+
+/* V58: shared light blue-gray banners; category labels and icons remain unchanged. */
+
+.v21-home:not(.v26-category) .v18-hero h1 { color: #2D4258; }
+.v21-home:not(.v26-category) .v21-lead { color: #566675; }
+.v21-home:not(.v26-category) .v18-search-input {
+  border-color: #D5E4F2;
+  box-shadow: 0 2px 8px rgba(48, 70, 94, .045);
+}
+.v21-home:not(.v26-category) .v18-search-input:focus {
+  border-color: #427BAF;
+  box-shadow: 0 0 0 3px #D2E4F5;
+}
+.v21-home .v18-tool-card {
+  background: #FFFFFF;
+  border-color: #DEE7EF;
+  border-radius: 10px;
+  min-height: 68px;
+  padding: 12px;
+}
+.v21-home .v18-tool-card:hover {
+  background: #F5F9FD;
+  border-color: #AAC6E0;
+}
+.v21-home .v18-tool-card .v18-tool-ico {
+  color: var(--tool-ink);
+  background: var(--tool-tint);
+}
+.v21-home .v18-tool-body strong { overflow-wrap: anywhere; }
+@media(max-width:760px) {
+  .v21-home .v18-tool-card { min-height: 59px; padding: 9px; }
+}
+@media(max-width:350px) {
+  .v21-home .v18-tool-card { padding: 8px; }
+}
