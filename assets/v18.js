@@ -38,6 +38,77 @@
     var CAT_NAME = { welfare: '지원금·복지', tax: '세금·환급', work: '월급·퇴직', life: '생활비·절약', tools: '계산기' };
     var catView = null;
 
+    /* 홈 대표 계산기: 고정 4개 + 한국 시간 기준 시즌별 4개.
+       전체 카드와 검색 데이터는 DOM에 유지하고, 검색/분류 보기에서는 제한하지 않는다. */
+    var toolGrid = blockCalcs && blockCalcs.querySelector('.v18-tool-grid');
+    var toolMode = '';
+    var featuredMonthKey = '';
+    var FIXED_HOME_TOOLS = [
+      '/tools/basic-pension-calc.html',
+      '/tools/severance-pay-calc.html',
+      '/tools/salary-2027-calc.html',
+      '/tools/electricity-calc.html'
+    ];
+    var SEASON_HOME_TOOLS = [
+      { months: [1, 2], urls: ['/tools/minimum-wage-calc.html', '/tools/heating-electricity-calc.html', '/tools/pension-calc.html', '/tools/marriage-calc.html'] },
+      { months: [3, 4, 5], urls: ['/tools/freelancer-calc.html', '/tools/pension-calc.html', '/tools/minimum-wage-calc.html', '/tools/appliance-electricity-calc.html'] },
+      { months: [6, 7, 8], urls: ['/tools/ac-electricity-calc.html', '/tools/appliance-electricity-calc.html', '/tools/energy-efficiency-calc.html', '/tools/freelancer-calc.html'] },
+      { months: [9, 10, 11], urls: ['/tools/appliance-electricity-calc.html', '/tools/energy-efficiency-calc.html', '/tools/pension-calc.html', '/tools/onnuri-calc.html'] },
+      { months: [12], urls: ['/tools/pension-calc.html', '/tools/heating-electricity-calc.html', '/tools/minimum-wage-calc.html', '/tools/marriage-calc.html'] }
+    ];
+    function koreaCalendar(date) {
+      // UTC+9 is used as fallback for browsers lacking IANA time-zone support.
+      try {
+        var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric' }).formatToParts(date);
+        return { year: Number(parts.find(function (p) { return p.type === 'year'; }).value), month: Number(parts.find(function (p) { return p.type === 'month'; }).value) };
+      } catch (e) {
+        var kst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+        return { year: kst.getUTCFullYear(), month: kst.getUTCMonth() + 1 };
+      }
+    }
+    function restoreToolOrder() {
+      if (toolGrid && toolMode === 'featured') toolCards.forEach(function (card) { toolGrid.appendChild(card); });
+      toolMode = 'all';
+    }
+    function renderFeaturedTools(date) {
+      if (!toolGrid) return;
+      var kst = koreaCalendar(date || new Date());
+      var key = kst.year + '-' + kst.month;
+      if (toolMode === 'featured' && featuredMonthKey === key) return;
+      var season = SEASON_HOME_TOOLS.find(function (s) { return s.months.indexOf(kst.month) !== -1; });
+      var seasonalUrls = season ? season.urls.slice() : [];
+      // The existing marriage tool compares the 2026 tax credit to a 2027 proposal.
+      // Keep it featured for the 2026 year-end filing in Jan–Feb 2027 only;
+      // do not keep advertising an expired scheme on future year-ends.
+      var marriageAvailable = kst.year === 2026 && kst.month === 12 || kst.year === 2027 && kst.month <= 2;
+      if (!marriageAvailable) {
+        seasonalUrls = seasonalUrls.map(function (url) {
+          return url === '/tools/marriage-calc.html' ? '/tools/appliance-electricity-calc.html' : url;
+        });
+      }
+      var selected = [];
+      var cardByUrl = new Map();
+      toolCards.forEach(function (card) { cardByUrl.set(card.getAttribute('href'), card); });
+      function select(card) {
+        if (card && selected.length < 8 && selected.indexOf(card) === -1) selected.push(card);
+      }
+      FIXED_HOME_TOOLS.concat(seasonalUrls).forEach(function (url) { select(cardByUrl.get(url)); });
+      // Future deletions never leave an empty slot if another current calculator exists.
+      // Prefer evergreen calculators to year-specific marriage comparisons.
+      toolCards.filter(function (card) { return marriageAvailable || card.getAttribute('href') !== '/tools/marriage-calc.html'; }).forEach(select);
+      toolCards.forEach(select);
+      var remaining = toolCards.filter(function (card) { return selected.indexOf(card) === -1; });
+      selected.concat(remaining).forEach(function (card) {
+        card.hidden = selected.indexOf(card) === -1;
+        toolGrid.appendChild(card);
+      });
+      toolMode = 'featured';
+      featuredMonthKey = key;
+    }
+    function refreshFeaturedMonth() {
+      if (!catView && !String(input.value || '').trim()) renderFeaturedTools(new Date());
+    }
+
     /* 핵심 가이드 — 최신순(data-date 내림차순) 정렬 (같은 날짜는 기존 순서 유지) */
     var guideGrid = guideCards.length ? guideCards[0].parentNode : null;
     if (guideGrid) {
@@ -139,7 +210,7 @@
       clearBtn.hidden = !searching;
 
       if (!searching) {
-        toolCards.forEach(function (c) { c.hidden = false; });
+        renderFeaturedTools();
         renderGuidePage(guideCards, wantedPage);
         if (blockCalcs) blockCalcs.hidden = false;
         if (blockGuides) blockGuides.hidden = false;
@@ -150,6 +221,7 @@
         return;
       }
 
+      restoreToolOrder();
       var nT = 0, nG = 0;
       toolCards.forEach(function (c) { var ok = matches(c, tokens); c.hidden = !ok; if (ok) nT++; });
       var matchedGuides = guideCards.filter(function (c) { return matches(c, tokens); });
@@ -185,7 +257,7 @@
 
       if (!isCat) {
         placeCalcsBeforeGuides();
-        toolCards.forEach(function (c) { c.hidden = false; });
+        renderFeaturedTools();
         renderGuidePage(guideCards, wantedPage);
         if (blockCalcs) blockCalcs.hidden = false;
         if (blockGuides) blockGuides.hidden = false;
@@ -195,6 +267,7 @@
         return;
       }
 
+      restoreToolOrder();
       var name = CAT_NAME[catView];
       if (catView === 'tools') {
         placeCalcsBeforeGuides();
@@ -239,6 +312,10 @@
     input.addEventListener('search', filterFromInput);
     clearBtn.addEventListener('click', function () { input.value = ''; filterFromInput(); input.focus(); });
     resetBtn.addEventListener('click', function () { input.value = ''; filterFromInput(); input.focus(); });
+
+    // Also update when a previously opened tab returns after a month boundary.
+    window.addEventListener('pageshow', refreshFeaturedMonth);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshFeaturedMonth(); });
 
     try {
       var params = new URLSearchParams(window.location.search);

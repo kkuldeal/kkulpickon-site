@@ -116,3 +116,10 @@ body.v21-home{background:#fff;color:#25354a}
 @media(max-width:350px) {
   .v21-home .v18-tool-card { padding: 8px; }
 }
+
+/* V66 — index-only link to the complete calculator directory. */
+.v21-home #block-calculators .v18-block-head{align-items:center;flex-wrap:wrap;gap:8px 12px}
+.v21-home #block-calculators .v21-tools-all{display:inline-flex;align-items:center;gap:5px;min-height:36px;color:#536C85;font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap}
+.v21-home #block-calculators .v21-tools-all:hover{color:#2563EB;text-decoration:underline;text-underline-offset:3px}
+.v21-home #block-calculators .v21-tools-all:focus-visible{outline:2px solid #427BAF;outline-offset:3px;border-radius:4px}
+@media(max-width:760px){.v21-home #block-calculators .v21-tools-all{font-size:13px;min-height:32px}}
