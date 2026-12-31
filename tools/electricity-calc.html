@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전기요금 계산기 – 가전제품 전기세·누진제·월 추가 요금 | 꿀픽온</title>
+<meta name="description" content="온풍기, 전기장판, 에어컨 등 여러 가전제품의 소비전력과 사용시간으로 추가 전기세 및 월 전체 요금을 계산합니다. 주택용 저압·고압, 여름·겨울 누진제 및 세금·기금을 반영합니다.">
+<meta name="theme-color" content="#F6F7F9">
+<meta name="google-site-verification" content="c9q0mPgnVYNEy0Kth0BAli4FNg-K2eduwnEeSlYm92I" />
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ERDLH362Z5"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ERDLH362Z5');
+</script>
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://kkulpickon.com/tools/electricity-calc.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="꿀픽온">
+<meta property="og:title" content="전기요금 계산기 – 가전제품 전기세·누진제·월 추가 요금 | 꿀픽온">
+<meta property="og:description" content="온풍기, 전기장판, 에어컨 등 여러 가전제품의 소비전력과 사용시간으로 추가 전기세 및 월 전체 요금을 계산합니다. 주택용 저압·고압, 여름·겨울 누진제 및 세금·기금을 반영합니다.">
+<meta property="og:url" content="https://kkulpickon.com/tools/electricity-calc.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://kkulpickon.com/images/tool-electricity-calc-thumb.webp">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="전기요금 계산기 – 가전제품 전기세·누진제·월 추가 요금 | 꿀픽온">
+<meta name="twitter:description" content="온풍기, 전기장판, 에어컨 등 여러 가전제품의 소비전력과 사용시간으로 추가 전기세 및 월 전체 요금을 계산합니다. 주택용 저압·고압, 여름·겨울 누진제 및 세금·기금을 반영합니다.">
+<meta name="twitter:image" content="https://kkulpickon.com/images/tool-electricity-calc-thumb.webp">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="180x180" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
+<link rel="stylesheet" href="/assets/site.css?v=36">
+<link rel="stylesheet" href="/assets/calculator-ui.css">
+<link rel="stylesheet" href="/assets/v18.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "전기요금 계산기",
+  "description": "온풍기, 전기장판, 에어컨 등 여러 가전제품의 소비전력과 사용시간으로 추가 전기세 및 월 전체 요금을 계산합니다. 주택용 저압·고압, 여름·겨울 누진제 및 세금·기금을 반영합니다.",
+  "url": "https://kkulpickon.com/tools/electricity-calc.html",
+  "image": "https://kkulpickon.com/images/tool-electricity-calc-thumb.webp",
+  "inLanguage": "ko-KR",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "꿀픽온",
+    "url": "https://kkulpickon.com/"
+  },
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "All",
+  "browserRequirements": "Requires JavaScript",
+  "datePublished": "2026-12-31T22:07:03+09:00",
+  "dateModified": "2026-12-31T22:07:03+09:00",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "온풍기 2000W를 하루 4시간 쓰면 얼마인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "30일 동안 정격출력으로 계속 작동하면 240kWh가 추가됩니다. 평소 250kWh를 쓰는 주택용 저압 가구의 겨울철 추가 부담은 약 77,660원입니다. 기존 사용량, 계약종별, 실제 가동 조건에 따라 달라져요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "에어컨이나 냉장고는 하루 종일 정격출력으로 작동하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아닙니다. 인버터, 온도조절 및 압축기 작동에 따라 평균 소비전력이 달라집니다. 실제 측정한 평균 W나 제품의 해당 운전 모드 소비전력을 입력하면 더 현실적인 추정값을 얻을 수 있습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "아파트는 저압인가요, 고압인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아파트라고 모두 고압인 것은 아닙니다. 한전 고지서의 계약종별을 확인하거나 관리사무소에 문의하세요. 공동설비 및 계약에 따른 관리비 배분 방식 때문에 세대 실제 청구액과 다를 수 있습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "기존 사용량에 이미 에어컨 사용량이 포함돼 있으면 어떻게 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "같은 사용량을 다시 더하면 중복 계산됩니다. 가전을 추가하지 않은 기존 사용량을 넣거나, 이미 사용한 월 전체 kWh를 알고 있다면 월 전체 요금 모드를 사용하세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "여러 제품을 동시에 쓰면 각 제품 요금을 더하면 되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "전력량은 합산할 수 있지만 추가 요금은 누진제 때문에 각 제품을 따로 계산한 결과를 단순 합산한 값과 달라질 수 있습니다. 여러 제품을 추가한 뒤 가정 전체의 사용 전후 요금을 비교하세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "계산액과 실제 고지서가 왜 다를 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "할인, 복지감면, 검침 기간의 계절 변경 및 일수계산, 공동전기료, TV 수신료, 미납액 등의 영향을 받습니다. 2027년 2분기 이후 연료비조정단가 등 요율 변동도 공식 고지에서 확인해야 합니다."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "홈",
+      "item": "https://kkulpickon.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "계산기",
+      "item": "https://kkulpickon.com/category/tools.html"
+    }
+  ]
+}
+</script>
+<script defer src="/assets/site.js?v=36"></script>
+<script defer src="/assets/calculator-ui.js"></script>
+<script defer src="/assets/v18.js"></script>
+<link rel="stylesheet" href="/assets/subpages-v26.css?v=46">
+<meta name="kkul:card-title" content="전기요금 계산기">
+<meta name="kkul:tool-group" content="utilities">
+<meta name="kkul:kind" content="tool">
+<meta name="kkul:category" content="life">
+<meta name="kkul:date" content="2026-12-31T22:07:03+09:00">
+<meta name="kkul:summary" content="가전별 소비전력·사용시간, 누진제와 월 추가 요금 계산">
+<meta name="kkul:image" content="/images/tool-electricity-calc-thumb.webp">
+<meta name="kkul:alt" content="에어컨, 온풍기, 전기장판, 세탁기와 번개 모티프로 표현한 전기요금 계산기">
+<meta name="kkul:keywords" content="전기요금,전기세,온풍기,전기장판,에어컨,전기히터,난방비,누진제,소비전력,생활비,절약,공과금,가전제품,kWh,고압,저압">
+<script defer src="/assets/electricity-calc.js?v=1"></script>
+
+<style>
+/* 전기요금 계산기 전용: 기존 카드·입력·결과 디자인에서 필요한 배치만 보강. */
+.el-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0 0 19px;min-width:0}
+.el-mode label{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:9px;border:1px solid #dce4ed;border-radius:10px;background:#f8fafc;color:#40566d;font-size:14px;font-weight:700;text-align:center;cursor:pointer;line-height:1.4}
+.el-mode label:has(input:checked){background:#eaf3fc;border-color:#9fbfdd;color:#284e75}
+.el-mode input{accent-color:#427baf;flex:0 0 auto}
+.el-mode label:has(input:focus-visible){outline:2px solid #427baf;outline-offset:2px}
+.el-device-panel{margin-top:20px}
+.el-device{margin:0 0 12px;padding:13px;border:1px solid #e0e7ef;border-radius:12px;min-width:0;background:#fff}
+.el-device-heading{display:flex;gap:10px;align-items:end}
+.el-device-heading .v18-sel-field{flex:1;min-width:0}
+.el-device-heading .el-remove{min-height:42px;padding:0 12px;border-radius:9px}
+.el-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
+.el-device-usage{margin:9px 0 0;font-size:13px;font-weight:650;color:#456582;overflow-wrap:anywhere}
+.el-device-panel .v18-mini-btn{border-radius:9px}
+.el-device-panel .v18-mini-btn:disabled{opacity:.5;cursor:not-allowed}
+.el-input-note{margin:8px 0 0;color:#5c6b7b;font-size:13px;line-height:1.65;word-break:keep-all}
+.el-section-title{margin:0 0 10px;font-size:16px;line-height:1.4;color:#30465e}
+.el-device-panel .el-section-title{margin:0 0 8px}
+.el-table-compact table{min-width:0!important}
+.el-table-compact th,.el-table-compact td{white-space:normal!important;word-break:keep-all}
+.el-tier-table table{min-width:435px!important}
+.el-faq-note{font-size:13px;color:#5c6b7b}
+.el-invalid{margin-top:10px;color:#a63b34;font-size:13px;font-weight:700}
+.el-mode label:has(input:focus-visible),.el-device-panel button:focus-visible{outline:2px solid #427baf;outline-offset:2px}
+.el-device input[aria-invalid="true"],#el-baseline[aria-invalid="true"]{color:#a63b34}
+#el-out .calc-hero.v18-hero-soft{background:#f1f5fa!important;border-color:#e0e8f1!important}
+#el-out .calc-hero-meta:first-child{margin:0 0 9px!important;font-weight:700!important}
+#el-out .calc-receipt-row dd{overflow-wrap:anywhere;text-align:right;min-width:0}
+#el-out .calc-receipt-row dt{flex-shrink:0;max-width:45%}
+#el-out .calc-hero-amount{flex-wrap:wrap;overflow-wrap:anywhere}
+#el-out .calc-hero-num{max-width:100%;overflow-wrap:anywhere}
+#el-explain{margin:0;line-height:1.75;overflow-wrap:anywhere}
+.el-sources summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.el-sources summary::-webkit-details-marker{display:none}
+.el-sources summary::after{content:"+";font-size:23px;font-weight:600;color:#52677e}
+.el-sources[open] summary::after{content:"−"}
+.el-sources summary:focus-visible{outline:2px solid #427baf;outline-offset:3px}
+.el-sources summary h2{margin:0!important}
+.el-sources .v18-crit-list{margin-top:12px}
+@media(max-width:480px){
+ .el-mode{gap:6px;margin-bottom:15px}
+ .el-mode label{font-size:13px;padding:8px 5px}
+ .el-device{padding:11px}
+ .el-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .el-fields .v18-num-field:first-child{grid-column:1/-1}
+ .el-device-heading{gap:7px}
+ .el-device-heading .el-remove{padding:0 10px}
+ #el-out .calc-receipt-row dd{font-size:14px!important}
+ .el-table-compact th,.el-table-compact td{font-size:12px;padding:8px 5px!important}
+}
+</style>
+</head>
+<body class="v18-calcpage v26-subpage v26-calc">
+<a class="skip" href="#main">본문으로 바로가기</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="꿀픽온 홈">
+      <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M38.06 5.5 L51.92 13.5 Q57.98 17 57.98 24 L57.98 40 Q57.98 47 51.92 50.5 L38.06 58.5 Q32 62 25.94 58.5 L12.08 50.5 Q6.02 47 6.02 40 L6.02 24 Q6.02 17 12.08 13.5 L25.94 5.5 Q32 2 38.06 5.5 Z" fill="#2563EB"/><path d="M32 18c0 0 10.5 11 10.5 18a10.5 10.5 0 0 1-21 0c0-7 10.5-18 10.5-18Z" fill="#fff"/><circle cx="26.3" cy="38.6" r="3.2" fill="#BFDBFE"/></svg>
+      <span class="brand-text"><strong>꿀픽온</strong><small>kkulpickon.com</small></span>
+    </a>
+    <button class="nav-toggle" type="button" id="nav-toggle" aria-label="메뉴 열기" aria-controls="mobile-menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <nav class="tabs" aria-label="주제별 보기">
+    <div class="wrap tabs-inner" id="tabs">
+      <a class="tab" href="/" data-tab="all">전체</a>
+      <a class="tab" href="/category/welfare.html" data-tab="welfare">지원금·복지</a>
+      <a class="tab" href="/category/tax.html" data-tab="tax">세금·환급</a>
+      <a class="tab" href="/category/work.html" data-tab="work">월급·퇴직</a>
+      <a class="tab" href="/category/life.html" data-tab="life">생활비·절약</a>
+      <a class="tab active" href="/category/tools.html" data-tab="tools" aria-current="page">계산기</a>
+    </div>
+  </nav>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav class="m-nav wrap" aria-label="모바일 메뉴">
+      <a class="m-tab" href="/" data-tab="all">전체</a>
+      <a class="m-tab" href="/category/welfare.html" data-tab="welfare">지원금·복지</a>
+      <a class="m-tab" href="/category/tax.html" data-tab="tax">세금·환급</a>
+      <a class="m-tab" href="/category/work.html" data-tab="work">월급·퇴직</a>
+      <a class="m-tab" href="/category/life.html" data-tab="life">생활비·절약</a>
+      <a class="m-tab active" href="/category/tools.html" data-tab="tools" aria-current="page">계산기</a>
+    </nav>
+  </div>
+</header>
+<div class="mobile-backdrop" id="mobile-backdrop" hidden></div>
+
+
+<main id="main" class="wrap">
+  <div class="v18-col v18-slim">
+    <nav class="v18-crumb" aria-label="현재 위치"><a href="/">홈</a><span class="v18-crumb-sep" aria-hidden="true">›</span><a href="/category/tools.html">계산기</a></nav>
+    <header class="v18-calc-head"><h1>전기요금 계산기</h1><p class="v18-calc-sub">가전제품 추가 전기세 · 누진제 · 월 전체 전기요금</p></header>
+    <section class="calc-card v18-input-card" id="el-input" aria-labelledby="el-input-title">
+      <h2 class="calc-card-title" id="el-input-title">전기 사용량 입력</h2>
+      <fieldset class="el-mode"><legend class="sr-only">계산 방식 선택</legend>
+        <label><input type="radio" name="el-mode" id="el-mode-device" value="device" checked> 가전 추가 요금</label>
+        <label><input type="radio" name="el-mode" id="el-mode-total" value="total"> 월 전체 요금</label>
+      </fieldset>
+      <div class="v18-sel-grid is-2">
+        <div class="v18-sel-field"><label for="el-contract">계약종별</label><select class="v18-select" id="el-contract"><option value="low" selected>주택용 저압</option><option value="high">주택용 고압</option></select></div>
+        <div class="v18-sel-field"><label for="el-season">사용 계절</label><select class="v18-select" id="el-season"><option value="winter" selected>겨울 (12~2월)</option><option value="summer">여름 (7~8월)</option><option value="normal">봄·가을 (나머지)</option></select></div>
+      </div>
+      <p class="el-input-note">고지서의 주택용 저압·고압을 확인하세요. 계절은 현재 요율을 사용한 모의 비교입니다.</p>
+      <div class="v18-num-grid is-1">
+        <div class="v18-num-field"><label id="el-base-label" for="el-baseline">기존 월 전력 사용량</label><div class="calc-num-wrap"><input required type="number" id="el-baseline" inputmode="decimal" min="0" max="10000" step="any" value="250"><span>kWh</span></div></div>
+      </div>
+      <p class="el-input-note" id="el-base-hint">추가하려는 가전을 제외한 사용량을 넣어 주세요. 이미 포함되어 있다면 중복 계산됩니다.</p>
+      <div id="el-device-panel" class="el-device-panel">
+        <h3 class="el-section-title">추가 가전제품</h3>
+        <p class="el-input-note">가전 선택 시 예시값이 입력됩니다. 실제 제품의 소비전력과 가동시간으로 바꿔 주세요. 냉난방기·냉장고는 평균 소비전력을 사용하면 더 현실적입니다.</p>
+        <div id="el-devices"></div>
+        <button type="button" class="v18-mini-btn" id="el-add">＋ 가전제품 추가</button>
+        <p class="el-input-note">최대 8개까지 합산할 수 있어요.</p>
+      </div>
+      <p id="el-warning" class="el-invalid" hidden>입력 범위: 사용량 0~10,000kWh · 소비전력 0~10,000W · 하루 0~24시간 · 월 0~31일</p>
+      <noscript><p class="v18-out-warn">계산하려면 브라우저의 자바스크립트를 활성화해 주세요.</p></noscript>
+    </section>
+    <section class="calc-card calc-result-card" aria-labelledby="el-result-title">
+      <h2 class="calc-card-title" id="el-result-title">예상 전기요금</h2>
+      <div class="calc-result v18-out" id="el-out" aria-live="polite"><p>입력한 조건을 계산하고 있어요.</p></div>
+      <p class="el-input-note">부가가치세·전력산업기반기금 포함, 개별 할인·관리비·TV수신료 등 제외.</p>
+      <div class="v18-out-actions"><button type="button" class="v18-mini-btn" id="el-copy">결과 복사</button><button type="button" class="v18-mini-btn" id="el-share">공유</button><button type="button" class="v18-mini-btn" id="el-reset">초기화</button></div>
+      <p class="v18-action-status" id="el-status" aria-live="polite"></p>
+      <a class="v18-detail-link" href="#el-criteria">기준 자세히 보기 →</a>
+    </section>
+    <section class="calc-card calc-prose" aria-labelledby="el-explain-title">
+      <h2 class="calc-card-title" id="el-explain-title">계산 결과 해설</h2>
+      <p id="el-explain">가전제품 사용 전과 사용 후의 월 전기요금 차이를 계산합니다.</p>
+      <h3 class="el-section-title" style="margin-top:19px">항목별 예상 요금</h3>
+      <div class="table-wrap el-table-compact" role="region" tabindex="0" aria-label="전기요금 항목별 비교"><table><thead><tr><th scope="col">항목</th><th scope="col" id="el-before-head">사용 전</th><th scope="col" id="el-after-head">사용 후</th></tr></thead><tbody id="el-breakdown"></tbody></table></div>
+      <h3 class="el-section-title" style="margin-top:19px">누진 구간별 적용 내역</h3>
+      <p class="el-input-note" id="el-rate-caption"></p>
+      <div class="table-wrap el-tier-table" role="region" tabindex="0" aria-label="전기요금 구간별 적용 단가와 사용량"><table><thead><tr><th scope="col">누진 구간</th><th scope="col">kWh당 단가</th><th scope="col">사용량</th><th scope="col">해당 단계 기본요금</th></tr></thead><tbody id="el-tier-body"></tbody></table></div>
+      <p class="calc-table-note">기본요금은 전체 사용량에 해당하는 한 단계만 부과합니다. 1,000kWh 초과분은 슈퍼유저 적용 계절에만 별도 단가를 적용합니다.</p>
+    </section>
+    <section class="calc-card" aria-labelledby="el-tools-title">
+      <h2 class="calc-card-title" id="el-tools-title">함께 쓰면 좋은 도구</h2>
+      <div class="v18-chip-links"><a class="v18-pill" data-tool-group="living" href="/tools/onnuri-calc.html">디지털 온누리상품권 계산기</a><a class="v18-pill" data-tool-group="labor" href="/tools/salary-2027-calc.html">4대보험 계산기</a></div>
+    </section>
+    <section class="calc-card calc-prose" id="el-criteria" aria-labelledby="el-criteria-title">
+      <details class="el-sources">
+        <summary><h2 class="calc-card-title" id="el-criteria-title">계산 기준 · 공식 자료</h2></summary>
+        <ul class="v18-crit-list">
+          <li><strong>전력량</strong> 소비전력(W) ÷ 1,000 × 하루 가동시간 × 월 사용일수. 여러 제품은 합산합니다.</li>
+          <li><strong>주택용 저압</strong> 기본요금 910·1,600·7,300원, 전력량 단가 120.0·214.6·307.3원/kWh. 월 최저요금 1,000원 반영.</li>
+          <li><strong>주택용 고압</strong> 기본요금 730·1,260·6,060원, 전력량 단가 105.0·174.0·242.3원/kWh.</li>
+          <li><strong>누진 경계</strong> 7~8월 300·450kWh, 나머지 200·400kWh. 여름(7~8월)·겨울(12~2월) 1,000kWh 초과분은 저압 736.2원, 고압 601.3원/kWh.</li>
+          <li><strong>부가 요금</strong> 기후환경요금 9원/kWh, 연료비조정 +5원/kWh(2026년 4분기·2027년 1분기), 부가가치세 10%, 전력산업기반기금 2.7%.</li>
+          <li><strong>끝수 처리</strong> 전력량요금·조정요금 원 미만 절사, 부가가치세 원 단위 반올림, 기금·최종 청구액 10원 미만 절사. 가전 전력량은 소수 셋째 자리까지 모의 계산합니다.</li>
+          <li><strong>적용 범위</strong> 주택용 일반 가정, 1개월 단일 계절 가정. 할인·복지감면·공동설비 요금·TV수신료·검침기간 일수계산 등 제외. 2027년 2분기 이후 요금은 새 공식 발표에 따라 달라질 수 있습니다.</li>
+        </ul>
+        <ul class="v18-src-list">
+<li><a href="https://cyber.kepco.co.kr/ckepco/front/jsp/CY/E/E/CYEEHP00101.jsp" target="_blank" rel="noopener noreferrer"><span class="v18-src-txt">한국전력 · 주택용 저압·고압 요금표</span></a></li>
+<li><a href="https://cyber.kepco.co.kr/ckepco/front/jsp/CY/D/C/CYDCHP00401.jsp" target="_blank" rel="noopener noreferrer"><span class="v18-src-txt">한국전력 · 전기공급약관 별표 1 (월간 전기요금표)</span></a></li>
+<li><a href="https://cyber.kepco.co.kr/ckepco/front/jsp/CY/D/C/CYDCHP00108.jsp" target="_blank" rel="noopener noreferrer"><span class="v18-src-txt">한국전력 · 기본공급약관 제67조 (요금 계산)</span></a></li>
+<li><a href="https://m.easylaw.go.kr/MOB/IssueQnaRetrieve.laf?issueqaSeq=407&amp;sch=&amp;targetRow=1&amp;type=TTL" target="_blank" rel="noopener noreferrer"><span class="v18-src-txt">법제처 · 가정 전기요금 누진제 안내(2026년 6월)</span></a></li>
+<li><a href="https://kesis.keei.re.kr/boardDownload.es?bid=0019&amp;list_no=2603&amp;seq=1#page=12" target="_blank" rel="noopener noreferrer"><span class="v18-src-txt">에너지경제연구원 · 2026년 4분기 연료비·기후환경요금</span></a></li>
+<li><a href="https://www.kepco.co.kr/home/media/newsroom/notice/boardView.do?boardMngNo=14&amp;boardNo=2872" target="_blank" rel="noopener noreferrer"><span class="v18-src-txt">한국전력 · 2027년 1분기 연료비조정단가 공지</span></a></li>
+<li><a href="https://www.yna.co.kr/view/AKR20261221016151003" target="_blank" rel="noopener noreferrer"><span class="v18-src-txt">연합뉴스 · 2027년 1분기 연료비조정단가 +5원 유지</span></a></li>
+<li><a href="https://www.law.go.kr/lsInfoP.do?efYd=20261216&amp;lsiSeq=292641" target="_blank" rel="noopener noreferrer"><span class="v18-src-txt">국가법령정보센터 · 전기사업법 시행령 제36조 (기금 2.7%)</span></a></li>
+        </ul>
+        <p class="el-input-note">일부 한전 온라인 약관 표기와 개별 요금표에 차이가 있어 하계 저압 3단계는 한전 주택용 요금표·법제처 안내의 307.3원, 고압 슈퍼유저는 별표 1(C)의 601.3원을 사용했습니다. 정확한 실제 금액은 <a href="https://online.kepco.co.kr/" target="_blank" rel="noopener noreferrer">한전ON</a>에서 확인하세요.</p>
+      </details>
+    </section>
+    <section class="calc-card" aria-labelledby="el-faq-title">
+      <h2 class="calc-card-title" id="el-faq-title">자주 묻는 질문</h2><div class="v18-faq">
+<details class="v18-faq-item"><summary><span class="v18-faq-q">온풍기 2000W를 하루 4시간 쓰면 얼마인가요?</span></summary><div class="v18-faq-a"><p>30일 동안 정격출력으로 계속 작동하면 240kWh가 추가됩니다. 평소 250kWh를 쓰는 주택용 저압 가구의 겨울철 추가 부담은 약 77,660원입니다. 기존 사용량, 계약종별, 실제 가동 조건에 따라 달라져요.</p></div></details>
+<details class="v18-faq-item"><summary><span class="v18-faq-q">에어컨이나 냉장고는 하루 종일 정격출력으로 작동하나요?</span></summary><div class="v18-faq-a"><p>아닙니다. 인버터, 온도조절 및 압축기 작동에 따라 평균 소비전력이 달라집니다. 실제 측정한 평균 W나 제품의 해당 운전 모드 소비전력을 입력하면 더 현실적인 추정값을 얻을 수 있습니다.</p></div></details>
+<details class="v18-faq-item"><summary><span class="v18-faq-q">아파트는 저압인가요, 고압인가요?</span></summary><div class="v18-faq-a"><p>아파트라고 모두 고압인 것은 아닙니다. 한전 고지서의 계약종별을 확인하거나 관리사무소에 문의하세요. 공동설비 및 계약에 따른 관리비 배분 방식 때문에 세대 실제 청구액과 다를 수 있습니다.</p></div></details>
+<details class="v18-faq-item"><summary><span class="v18-faq-q">기존 사용량에 이미 에어컨 사용량이 포함돼 있으면 어떻게 하나요?</span></summary><div class="v18-faq-a"><p>같은 사용량을 다시 더하면 중복 계산됩니다. 가전을 추가하지 않은 기존 사용량을 넣거나, 이미 사용한 월 전체 kWh를 알고 있다면 월 전체 요금 모드를 사용하세요.</p></div></details>
+<details class="v18-faq-item"><summary><span class="v18-faq-q">여러 제품을 동시에 쓰면 각 제품 요금을 더하면 되나요?</span></summary><div class="v18-faq-a"><p>전력량은 합산할 수 있지만 추가 요금은 누진제 때문에 각 제품을 따로 계산한 결과를 단순 합산한 값과 달라질 수 있습니다. 여러 제품을 추가한 뒤 가정 전체의 사용 전후 요금을 비교하세요.</p></div></details>
+<details class="v18-faq-item"><summary><span class="v18-faq-q">계산액과 실제 고지서가 왜 다를 수 있나요?</span></summary><div class="v18-faq-a"><p>할인, 복지감면, 검침 기간의 계절 변경 및 일수계산, 공동전기료, TV 수신료, 미납액 등의 영향을 받습니다. 2027년 2분기 이후 연료비조정단가 등 요율 변동도 공식 고지에서 확인해야 합니다.</p></div></details>
+      </div>
+    </section>
+    <section class="v18-howto" aria-labelledby="el-howto-title"><h2 id="el-howto-title">가전제품 전기세 계산 방법</h2>
+      <h3>1. 소비전력 확인하기</h3><p>제품 라벨에서 소비전력(W)을 찾으세요. 냉방능력·난방능력(W)은 소비전력과 다릅니다. 온도조절 기기는 실제 평균 소비전력이 확인되면 그 값을 사용합니다.</p>
+      <h3>2. 가전제품 사용량 합산하기</h3><p>온풍기 2,000W × 하루 4시간 × 30일 ÷ 1,000 = 240kWh입니다. 여러 기기를 더한 뒤 전체 전기 사용량을 기준으로 누진요금을 계산합니다.</p>
+      <h3>3. 추가 요금 비교하기</h3><p>기존 사용량과 가전제품을 더한 사용량의 예상 청구액을 비교하세요. <a href="/posts/heater-electricity-cost.html">온풍기 전기요금 사용시간별 비교</a>에서는 기존 전력 사용량 100·250·400kWh별 사례를 자세히 확인할 수 있어요.</p>
+    </section>
+  </div>
+  <section class="v18-col v18-slim tool-sheet kkul-auto-related" aria-label="함께 보면 좋은 정보">
+<!-- kkul-related-start -->
+<!-- kkul-related-end -->
+  </section>
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand"><svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M38.06 5.5 L51.92 13.5 Q57.98 17 57.98 24 L57.98 40 Q57.98 47 51.92 50.5 L38.06 58.5 Q32 62 25.94 58.5 L12.08 50.5 Q6.02 47 6.02 40 L6.02 24 Q6.02 17 12.08 13.5 L25.94 5.5 Q32 2 38.06 5.5 Z" fill="#2563EB"/><path d="M32 18c0 0 10.5 11 10.5 18a10.5 10.5 0 0 1-21 0c0-7 10.5-18 10.5-18Z" fill="#fff"/><circle cx="26.3" cy="38.6" r="3.2" fill="#BFDBFE"/></svg> 꿀픽온</div>
+    <nav class="footer-links" aria-label="신뢰 페이지">
+      <a href="/about.html">소개</a>
+      <a href="/privacy.html">개인정보처리방침</a>
+      <a href="/contact.html">문의</a>
+    </nav>
+    <p>© 2026 꿀픽온 (kkulpickon.com). 이 사이트의 내용은 공개된 자료를 바탕으로 정리한 참고 정보이며, 최종 확인은 해당 기관에 문의해 주세요.</p>
+  </div>
+</footer>
+</body>
+</html>
