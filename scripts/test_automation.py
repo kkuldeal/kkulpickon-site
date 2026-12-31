@@ -47,6 +47,12 @@ with TemporaryDirectory() as tmp:
     fixture_cards=extract(out/'category/tools.html',f'//section[@data-group="{fixture_group}"]//a[@class="v18-tool-card"]/@href')
     assert toolurl in fixture_cards and len(fixture_cards)==initial_counts[fixture_group]+1
     directory=out/'category/tools.html'
+    # Directory cards have only a title; homepage metadata and captions stay intact.
+    body='//a[@class="v18-tool-card"]/span[@class="v18-tool-body"]'
+    assert not extract(directory,body+'/span')
+    assert len(extract(directory,body+'/strong'))==len(extract(directory,'//a[@class="v18-tool-card"]'))
+    assert extract(home,body+'/span')
+
     assert not extract(directory,'//a[@href="/tools/checklist.html"]')
     assert extract(directory,f'//nav[contains(@class,"kkul-tool-group-nav")]/a[@href="#tool-group-{fixture_group}"]/span[@class="kkul-tool-count"]/text()')==[str(len(fixture_cards))]
     laborcards=extract(directory,'//section[@data-group="labor"]//a[@class="v18-tool-card"]/@href')

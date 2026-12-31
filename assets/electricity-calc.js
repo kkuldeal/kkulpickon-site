@@ -29,7 +29,11 @@
     return {usage:u,contract,season,a,b,tier,segments,rates,basic,energy,climate,fuel,minimumAdjustment,subtotal,vat,fund,total,rounding:total-subtotal-vat-fund,superUsage:segments[3]};
   }
   function powerUsage(w,h,d){return w*h*d/1000;}
-  const api={calculate,powerUsage,tariffs,seasonNames,roundUsage};
+  function tierEstimates(usage){
+    if(!Number.isFinite(usage)||usage<0)throw new RangeError("Invalid electricity usage");
+    return tariffs.low.rates.map(rate=>Math.round(usage*(rate+CLIMATE+FUEL)*(1+VAT+FUND)/10)*10);
+  }
+  const api={calculate,powerUsage,tariffs,seasonNames,roundUsage,tierEstimates};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(!root.document)return;
   root.KPElectricity=api;

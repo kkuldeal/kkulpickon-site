@@ -1,0 +1,43 @@
+/* Shared presentation for the independent energy comparison calculators. */
+.energy-input .el-input-note,.el-input-note{font-size:13px;line-height:1.65;margin:8px 0 12px;color:#5c6b7b;word-break:keep-all}
+.energy-input .energy-grid{margin:12px 0 0}
+.energy-device,.el-device{margin:14px 0 0;padding:14px;border:1px solid #e0e7ef;border-radius:12px;background:#fff;min-width:0}
+.energy-device h3,.el-section-title,.energy-tiers h3{font-size:15px;color:#30465e;margin:0 0 10px}
+.el-device-heading{display:flex;gap:10px;align-items:end}
+.el-device-heading .v18-sel-field{flex:1;min-width:0}
+.el-remove{min-height:42px;padding:0 12px}
+.el-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
+.el-device-usage{margin:9px 0 0;color:#456582;font-size:13px;font-weight:650}
+#el-add{margin-top:12px}
+.energy-quick{display:flex;gap:8px;flex-wrap:wrap}
+.energy-quick button,.energy-input .v18-mini-btn{border-radius:9px}
+.energy-input button:disabled{opacity:.5;cursor:not-allowed}
+.el-invalid{color:#a63b34;font-size:13px;font-weight:700}
+.energy-input input[aria-invalid="true"]{color:#a63b34}
+#energy-result .calc-hero{background:#F1F5FA!important;border-color:#e0e8f1!important}
+#energy-result .calc-hero-amount{flex-wrap:wrap;overflow-wrap:anywhere}
+#energy-result .calc-hero-num{max-width:100%;overflow-wrap:anywhere}
+.energy-tiers{margin-top:18px}
+.energy-tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.energy-tier-grid>div{padding:13px 6px;min-width:0;border-radius:10px;border:1px solid #e2e9f1;background:#fff;text-align:center}
+.energy-tier-grid span{display:block;color:#617286;font-size:12px;margin-bottom:6px}
+.energy-tier-grid strong{display:block;color:#244f78;font-size:clamp(13px,2.5vw,17px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.energy-table{margin-top:14px}
+.energy-table table{min-width:0!important;width:100%}
+.energy-table th,.energy-table td{font-size:13px;white-space:normal!important;word-break:keep-all}
+.energy-table td{text-align:right;font-variant-numeric:tabular-nums}
+.energy-table th[scope="col"]{text-align:center}
+.energy-table:has(th:nth-child(5)) table{min-width:460px!important}
+#energy-explain{margin:0;line-height:1.75;overflow-wrap:anywhere}
+#energy-details{margin-top:17px}
+#energy-result .calc-receipt{margin-top:14px}
+#energy-result .calc-receipt-row dd{overflow-wrap:anywhere;text-align:right;min-width:0}
+#energy-result .calc-receipt-row dt{flex-shrink:0;max-width:55%}
+.el-sources summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.el-sources summary::-webkit-details-marker{display:none}
+.el-sources summary::after{content:"+";font-size:23px;color:#52677e}
+.el-sources[open] summary::after{content:"−"}
+.el-sources summary:focus-visible,.energy-input button:focus-visible{outline:2px solid #427baf;outline-offset:3px}
+.el-sources summary h2{margin:0!important}
+.el-sources .v18-crit-list{margin-top:12px}
+@media(max-width:480px){.energy-device,.el-device{padding:11px}.el-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.el-fields .v18-num-field:first-child{grid-column:1/-1}.energy-tier-grid{gap:5px}.energy-tier-grid>div{padding:10px 3px}.energy-table th,.energy-table td{font-size:12px;padding:8px 5px!important}}

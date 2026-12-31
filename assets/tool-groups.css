@@ -96,3 +96,10 @@
   .v26-category .kkul-tool-groups .v18-tool-body > span { font-size: 12px; }
   .v26-category .kkul-tool-groups .v18-tool-card .v18-arrow { display: block; font-size: 16px; }
 }
+
+/* V65 — 계산기 모아보기는 제목만 표시한다. 홈과 일반 카테고리 카드에는 영향 없음. */
+.v26-category .kkul-tool-groups .v18-tool-card{min-height:72px;padding:12px 14px;align-items:center}
+.v26-category .kkul-tool-groups .v18-tool-ico{width:42px;height:42px}
+.v26-category .kkul-tool-groups .v18-tool-body{gap:0;justify-content:center}
+.v26-category .kkul-tool-groups .v18-tool-body>span{display:none}
+@media(max-width:760px){.v26-category .kkul-tool-groups .v18-tool-card{min-height:64px;padding:10px}.v26-category .kkul-tool-groups .v18-tool-ico{width:38px;height:38px}}

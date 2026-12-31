@@ -34,3 +34,24 @@ for(const contract of ['low','high'])for(const season of ['summer','winter','nor
  }
 }
 console.log('PASS: appliance usage, article amounts, low/high seasonal tariff boundaries, super-user, minimum, totals & monotonicity (12,006 bills).');
+const {tierEstimates}=require('../assets/electricity-calc.js');
+const {usage,annual,efficiency,efficiencyLimit}=require('../assets/appliance-electricity-calc.js');
+assert.deepEqual(tierEstimates(0),[0,0,0]);
+assert.deepEqual(tierEstimates(216),[32620,55650,78210]);
+assert.deepEqual(tierEstimates(240),[36240,61830,86910]);
+assert.throws(()=>tierEstimates(-1),RangeError);
+assert.equal(usage(1800,8,30,50),216);
+assert.equal(usage(1800,5,30,55),148.5);
+assert.equal(usage(100,8,30),24);
+assert.equal(usage(2000,5,30,0),0);
+assert.equal(annual(30,'month'),360);
+assert.equal(efficiencyLimit('year'),100000);
+assert.equal(annual(efficiencyLimit('month'),'month'),100000);
+const a={kwh:360,price:900000},b={kwh:480,price:750000};
+assert.deepEqual(efficiency(a,b,'year',250),{aa:360,bb:480,ca:90000,cb:120000,saving:30000,winner:'A',premium:150000,payback:5});
+assert.equal(efficiency(b,a,'year',250).winner,'B');
+assert.equal(efficiency(a,a,'year',250).payback,null);
+assert.equal(efficiency(a,b,'year',0).payback,null);
+assert.equal(efficiency({...a,price:700000},b,'year',250).payback,null);
+assert.equal(efficiency({...a,kwh:30},{...b,kwh:40},'month',250).payback,5);
+console.log('PASS: independent tier estimates, appliance usage, AC load, energy label conversion, payback and edge cases.');

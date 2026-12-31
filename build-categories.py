@@ -21,6 +21,8 @@ tools=re.findall(r'<a class="v18-tool-card"[^>]*>.*?</a>',source,re.S)
 def attr(a,k):
  m=re.search(r'\b'+re.escape(k)+r'="([^"]*)"',a); return html.unescape(m[1]) if m else ''
 guides=sorted(guides,key=lambda a:attr(a,'data-date'),reverse=True)
+def directory_card(card):
+ return re.sub(r'(<span class="v18-tool-body">\s*<strong>.*?</strong>)\s*<span>.*?</span>(\s*</span>)',r'\1\2',card,count=1,flags=re.S)
 def active_header(cat):
  def edit(m):
   tag=m[0]; key=attr(tag,'data-tab'); tag=re.sub(r' aria-current="page"','',tag);tag=tag.replace('class="tab active"','class="tab"').replace('class="m-tab active"','class="m-tab"')
@@ -60,16 +62,21 @@ for cat,(title,desc) in CATS.items():
   cards=matching[(page-1)*6:page*6]; url=path(cat,page);paths.append(url)
   extra=''
   if cat=='tools':
-   entries=tools
+   entries=[]
    sections=[];jump=[]
    for g,label in GROUPS.items():
     items=[a for a in tools if attr(a,'data-tool-group')==g]
     if not items:continue
+    if g=='utilities':
+     # General-purpose calculators first, then specialized comparisons.
+     order=['/tools/electricity-calc.html','/tools/appliance-electricity-calc.html','/tools/heating-electricity-calc.html','/tools/ac-electricity-calc.html','/tools/energy-efficiency-calc.html']
+     items.sort(key=lambda a:order.index(attr(a,'href')) if attr(a,'href') in order else len(order))
+    entries.extend(items)
     # Build the count directly from the actual cards. It is present even without JS.
     total=len({attr(a,'href') for a in items})
     accessible=f'{label} 계산기 {total}개'
     jump.append(f'<a href="#tool-group-{g}" aria-label="{html.escape(accessible,quote=True)}">{html.escape(label)} <span class="kkul-tool-count">{total}</span></a>')
-    sections.append(f'<section class="v18-block kkul-tool-group" data-group="{g}" id="tool-group-{g}" aria-labelledby="tool-title-{g}"><h2 class="v18-sec-title" id="tool-title-{g}">{html.escape(label)}</h2><div class="v18-tool-grid">'+''.join(items)+'</div></section>')
+    sections.append(f'<section class="v18-block kkul-tool-group" data-group="{g}" id="tool-group-{g}" aria-labelledby="tool-title-{g}"><h2 class="v18-sec-title" id="tool-title-{g}">{html.escape(label)}</h2><div class="v18-tool-grid">'+''.join(directory_card(a) for a in items)+'</div></section>')
    extra='<div class="kkul-tool-groups"><nav class="kkul-tool-group-nav" aria-label="계산기 분야 바로가기">'+''.join(jump)+'</nav>'+''.join(sections)+'</div>' 
   else:
    entries=cards
