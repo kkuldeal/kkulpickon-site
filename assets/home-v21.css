@@ -47,6 +47,9 @@ body.v21-home{background:#fff;color:#25354a}
  .v21-home .v18-tool-body strong{font-size:13px}
  .v21-home .v18-guide-card{padding:17px 0;gap:13px}
  .v21-home .v18-guide-thumb{width:104px;aspect-ratio:16/11}
+ /* V73 — square mobile index thumbnails; existing image bytes, desktop and categories unchanged. */
+ .v21-home:not(.v26-category) .v18-main:not(.is-catview) #block-guides .v18-guide-thumb{aspect-ratio:1/1}
+ .v21-home:not(.v26-category) .v18-main:not(.is-catview) #block-guides .v18-guide-thumb img{object-fit:cover;object-position:50% 50%}
  .v21-home .v18-guide-body{gap:5px}
  .v21-home .v18-guide-card strong{font-size:15px;line-height:1.4}
  .v21-home .v21-guide-summary{font-size:12.5px}
