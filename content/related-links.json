@@ -17,7 +17,8 @@
     ],
     "/posts/monthly-rent-tax-credit.html": [
       "/posts/housing-benefit-rent-2027.html",
-      "/posts/pension-irp-deadline-2026.html"
+      "/posts/pension-irp-deadline-2026.html",
+      "/posts/year-end-tax-dependents.html"
     ],
     "/posts/national-pension-unemployment-credit-2027.html": [
       "/posts/unemployment-benefit-2027.html",
@@ -51,7 +52,8 @@
     ],
     "/posts/basic-pension-2027.html": [
       "/tools/basic-pension-calc.html",
-      "/posts/median-income-2027.html"
+      "/posts/median-income-2027.html",
+      "/posts/year-end-tax-dependents.html"
     ],
     "/posts/two-part-time-jobs-social-insurance.html": [
       "/posts/salary-insurance-2027.html",
@@ -84,7 +86,8 @@
     "/posts/marriage-tax-2026.html": [
       "/tools/marriage-calc.html",
       "/posts/monthly-rent-tax-credit.html",
-      "/posts/pension-irp-deadline-2026.html"
+      "/posts/pension-irp-deadline-2026.html",
+      "/posts/year-end-tax-dependents.html"
     ],
     "/posts/onnuri-2027.html": [
       "/tools/onnuri-calc.html"
@@ -144,6 +147,11 @@
       "/posts/marriage-tax-2026.html",
       "/posts/monthly-rent-tax-credit.html",
       "/posts/pension-irp-deadline-2026.html"
+    ],
+    "/posts/year-end-tax-dependents.html": [
+      "/posts/monthly-rent-tax-credit.html",
+      "/posts/basic-pension-2027.html",
+      "/posts/marriage-tax-2026.html"
     ]
   }
 }
