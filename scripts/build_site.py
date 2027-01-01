@@ -72,7 +72,8 @@ def entry(p,root,overrides,group_config):
 def guidesort(x):return (-int(x['date'].replace('-','') or '0'),-int(x['sort_time'] or '0'),x['rank'],x['url'])
 def toolsort(x):return (0 if x['rank']<0 else 1,-int(x['date'].replace('-','') or '0'),x['rank'],x['url'])
 def guide(e):
-    return f'<a class="v18-guide-card" href="{E(e["url"])}" data-cat="{E(e["category"])}" data-date="{E(e["date"])}" data-search="{E(e["search"])}" title="{E(e["link_title"])}"> <span class="v18-guide-thumb"><img src="{E(e["image"])}" alt="{E(e["alt"])}" width="128" height="72" loading="lazy" decoding="async"></span> <span class="v18-guide-body"><strong>{E(e["title"])}</strong> <span class="v21-guide-summary">{E(e["summary"])}</span></span></a>'
+    label=f'<span class="tag v21-guide-label {E(e["category"])}">{E(CATS[e["category"]])}</span>'
+    return f'<a class="v18-guide-card" href="{E(e["url"])}" data-cat="{E(e["category"])}" data-date="{E(e["date"])}" data-search="{E(e["search"])}" title="{E(e["link_title"])}"> <span class="v18-guide-thumb"><img src="{E(e["image"])}" alt="{E(e["alt"])}" width="128" height="72" loading="lazy" decoding="async"></span> <span class="v18-guide-body">{label} <strong>{E(e["title"])}</strong> <span class="v21-guide-summary">{E(e["summary"])}</span></span></a>'
 def tool(e):
     return f'<a class="v18-tool-card" href="{E(e["url"])}" data-tool="{E(e["title"])}" data-cats="{E(e["category"])}" data-tool-group="{E(e["tool_group"])}" data-search="{E(e["search"])}"><span class="v18-tool-ico" aria-hidden="true">{e["icon"]}</span> <span class="v18-tool-body"><strong>{E(e["title"])}</strong> <span>{E(e["summary"])}</span></span> <span class="v18-arrow" aria-hidden="true">→</span></a>'
 def swap_grid(src,cls,items):
@@ -178,7 +179,21 @@ def refresh_calculator_asset_refs(out):
 def validate(root,out,entries,relations):
     urls={x['url'] for x in entries}
     home=LH.parse(str(out/'index.html'))
-    assert {a.get('href') for a in home.xpath('//a[contains(@class,"v18-guide-card")]')}=={x['url'] for x in entries if x['kind']=='post'}
+    cards=home.xpath('//a[contains(@class,"v18-guide-card")]')
+    expected_posts={x['url']:x['category'] for x in entries if x['kind']=='post'}
+    assert len(cards)==len(expected_posts)
+    assert {a.get('href') for a in cards}==set(expected_posts)
+    for a in cards:
+        cat=expected_posts[a.get('href')]
+        assert a.get('data-cat')==cat
+        body=a.xpath('./span[@class="v18-guide-body"]')[0]
+        label=body.xpath('./span[contains(concat(" ",normalize-space(@class)," ")," v21-guide-label ")]')
+        assert len(label)==1 and body[0] is label[0] and body[1].tag=='strong',a.get('href')
+        assert label[0].get('class').split()==['tag','v21-guide-label',cat]
+        assert label[0].text_content()==CATS[cat]
+    home_version=hashlib.sha256((out/'assets/home-v21.css').read_bytes()).hexdigest()[:12]
+    assert '/assets/home-v21.css?v='+home_version in home.xpath('//link[@rel="stylesheet"]/@href')
+    assert len(home.xpath('//span[contains(concat(" ",normalize-space(@class)," ")," v21-guide-label ")]'))==len(cards)
     assert {a.get('href') for a in home.xpath('//a[contains(@class,"v18-tool-card")]')}=={x['url'] for x in entries if x['kind']=='tool'}
     all_tools=LH.parse(str(out/'category/tools.html'))
     grouped=all_tools.xpath('//section[contains(@class,"kkul-tool-group")]//a[contains(@class,"v18-tool-card")]')
@@ -208,6 +223,7 @@ def validate(root,out,entries,relations):
     cat_urls=set()
     for p in (out/'category').glob('*.html'):
         d=LH.parse(str(p));cards=d.xpath('//a[contains(@class,"v18-guide-card")]')
+        assert not d.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," v21-guide-label ")]'),p
         if not p.name.startswith('tools'):
             assert len(cards)<=6,p
             cat_urls.update(a.get('href') for a in cards)
@@ -268,6 +284,13 @@ def main():
     # Existing V44 category renderer retains exactly the existing visual style, and adds page 2+ as required.
     subprocess.run([sys.executable,str(out/'build-categories.py')],check=True)
     (out/'build-categories.py').unlink()
+    # Version the updated home stylesheet by its bytes; category pages retain
+    # their own stylesheet reference and layout.
+    home_version=hashlib.sha256((out/'assets/home-v21.css').read_bytes()).hexdigest()[:12]
+    p=out/'index.html'
+    src,n=re.subn(r'(/assets/home-v21\.css)(?:\?v=[^"]*)?(?=")',lambda m:m[1]+'?v='+home_version,p.read_text(),count=1)
+    require(n==1,'Homepage stylesheet reference missing')
+    p.write_text(src)
     shutil.rmtree(out/'content')
     relations={x['url']:add_related(out/x['url'].lstrip('/'),x,entries) for x in entries}
     sitemap(out,entries)

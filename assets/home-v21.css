@@ -123,3 +123,16 @@ body.v21-home{background:#fff;color:#25354a}
 .v21-home #block-calculators .v21-tools-all:hover{color:#2563EB;text-decoration:underline;text-underline-offset:3px}
 .v21-home #block-calculators .v21-tools-all:focus-visible{outline:2px solid #427BAF;outline-offset:3px;border-radius:4px}
 @media(max-width:760px){.v21-home #block-calculators .v21-tools-all{font-size:13px;min-height:32px}}
+
+
+/* V68 — category label above each article title on the homepage only. */
+.v21-home:not(.v26-category) .v18-main:not(.is-catview) #block-guides .v18-guide-card{align-items:flex-start}
+.v21-home:not(.v26-category) #block-guides .v21-guide-label{
+  display:block;align-self:flex-start;flex:0 0 auto;max-width:100%;
+  box-sizing:border-box;margin:0;padding:2px 7px;border-radius:5px;
+  font-size:11px;font-weight:700;line-height:1.35;white-space:nowrap;
+}
+.v21-home .v18-main.is-catview #block-guides .v21-guide-label{display:none}
+@media(max-width:760px){
+  .v21-home:not(.v26-category) #block-guides .v21-guide-label{padding:2px 6px;font-size:11px}
+}

@@ -17,6 +17,8 @@ source=(R/'index.html').read_text(); head=re.search(r'<head>.*?</head>',source,r
 header=re.search(r'<header class="site-header">.*?</header>',source,re.S)[0]
 footer=re.search(r'<footer class="site-footer">.*?</footer>',source,re.S)[0]
 guides=re.findall(r'<a class="v18-guide-card"[^>]*>.*?</a>',source,re.S)
+# Homepage labels are intentionally omitted from the category-specific lists.
+guides=[re.sub(r'<span class="tag v21-guide-label (?:welfare|tax|work|life)">[^<]*</span>\s*','',card,count=1) for card in guides]
 tools=re.findall(r'<a class="v18-tool-card"[^>]*>.*?</a>',source,re.S)
 def attr(a,k):
  m=re.search(r'\b'+re.escape(k)+r'="([^"]*)"',a); return html.unescape(m[1]) if m else ''
