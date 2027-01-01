@@ -369,7 +369,7 @@ body.v26-subpage{--bg:#fff;--ink:#25354a;--sub:#536678;--accent:#427baf;--accent
 .v26-subpage .bs-article .bs-cta--lead,
 .v26-subpage .bs-article .bs-cta--mid{
   display:flex;flex-direction:column;align-items:stretch;gap:12px;
-  padding:18px 20px;border:1px solid #E0E3E7;border-radius:12px;background:#fff;
+  padding:18px 20px;border:1px solid #EDE5D5;border-radius:12px;background:#FFFBF2;
   box-sizing:border-box;min-width:0;
 }
 .v26-subpage .bs-article .bs-cta--lead{margin:0 0 32px}
@@ -409,8 +409,10 @@ body.v26-subpage{--bg:#fff;--ink:#25354a;--sub:#536678;--accent:#427baf;--accent
 
 /* V70 — CTA fallback for future article cards; ordinary links and calculators remain unchanged. */
 .v26-subpage .bs-article .bs-cta:not(.bs-cta--lead):not(.bs-cta--mid){
-  background:#fff;border:1px solid #E0E3E7;box-sizing:border-box;min-width:0;
+  background:#FFFBF2;border:1px solid #EDE5D5;box-sizing:border-box;min-width:0;
+  flex-direction:column;align-items:stretch;
 }
+.v26-subpage .bs-article .bs-cta:not(.bs-cta--lead):not(.bs-cta--mid) p{flex:0 1 auto;min-width:0;text-align:left}
 .v26-subpage .bs-article .bs-cta:not(.bs-cta--lead):not(.bs-cta--mid) .bs-cta-btn{
   background:#E52528;color:#fff;font-size:17px;min-height:52px;max-width:100%;box-sizing:border-box;
   white-space:normal;overflow-wrap:anywhere;word-break:keep-all;text-align:center;
@@ -418,4 +420,39 @@ body.v26-subpage{--bg:#fff;--ink:#25354a;--sub:#536678;--accent:#427baf;--accent
 .v26-subpage .bs-article .bs-cta:not(.bs-cta--lead):not(.bs-cta--mid) .bs-cta-btn:hover{background:#CA2023}
 @media(max-width:720px){
   .v26-subpage .bs-article .bs-cta:not(.bs-cta--lead):not(.bs-cta--mid) .bs-cta-btn{font-size:16px;min-height:50px}
+}
+
+
+/* V71 — responsive intrinsic CTA sizing. The desktop/tablet percentage is
+   a minimum, not a fixed width. Fit long wording on one line when there is
+   room; the card remains the maximum width, with a safe wrap for extreme
+   copy so content can never spill outside the viewport. */
+.v26-subpage .bs-article .bs-cta .bs-cta-btn{
+  align-self:center;
+  box-sizing:border-box;
+  width:max-content;
+  min-width:50%;
+  max-width:100%;
+  margin-inline:auto;
+  white-space:normal;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  text-align:center;
+}
+@media(min-width:721px) and (max-width:1024px){
+  .v26-subpage .bs-article .bs-cta .bs-cta-btn{min-width:70%}
+}
+@media(max-width:720px){
+  .v26-subpage .bs-article .bs-cta .bs-cta-btn{
+    width:100%;min-width:0;max-width:100%;align-self:stretch;
+    white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+  }
+}
+
+/* V72 — selective editorial accent inside CTA explanations only.
+   Do not apply red to buttons, ordinary article prose, summaries or TOCs. */
+.v26-subpage .bs-article .bs-cta p .bs-cta-emphasis{
+  display:inline;
+  color:#C62828;
+  font-weight:700;
 }
