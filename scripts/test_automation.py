@@ -13,7 +13,20 @@ with TemporaryDirectory() as tmp:
     # Read the generated directory rather than assuming a group remains empty forever.
     initial=Path(tmp)/'_initial'
     run([sys.executable,str(root/'scripts/build_site.py'),'--output',str(initial)],check=True,stdout=-1)
-    initial_dir=initial/'category/tools.html'
+    curated=json.loads((root/'content/related-links.json').read_text())['entries']
+    available={ '/'+p.relative_to(root).as_posix() for folder in ('posts','tools') for p in (root/folder).glob('*.html') }
+    for source,picks in curated.items():
+        assert source in available and set(picks)<=available
+        actual=extract(initial/source[1:],'//div[@class="related-cards"]/a/@href')
+        assert actual[:len(picks)]==picks,(source,actual)
+        assert len(actual)<=4 and source not in actual
+    for name in ('heater-electricity-cost','car-tax-annual-prepayment-2027','basic-pension-2027','severance-pay-guide','unemployment-benefit-2027','national-pension-unemployment-credit-2027','health-insurance-after-resignation','health-insurance-dependent-90-days','median-income-2027','housing-benefit-rent-2027','monthly-rent-tax-credit'):
+        page=initial/'posts'/f'{name}.html'
+        assert len(extract(page,'//aside[contains(@class,"bs-cta--lead")]'))==1
+        assert extract(page,'//aside[contains(@class,"bs-cta--lead")]/preceding-sibling::*[1]/@class')==['bs-summary']
+    assert not extract(initial/'posts/modu-card-2027.html','//a[@class="bs-cta-btn" and @href="/posts/child-allowance-2027.html"]')
+    assert not extract(initial/'posts/scaling-insurance-2026.html','//a[@class="bs-cta-btn" and @href="/tools/salary-2027-calc.html"]')
+    initial_dir=initial/'category/tools.html' 
     initial_counts=Counter(extract(initial_dir,'//section[contains(@class,"kkul-tool-group")]//a[@class="v18-tool-card"]/@data-tool-group'))
     config=json.loads((root/'content/tool-groups.json').read_text())
     fixture_group=next((g for g in config['groups'] if not initial_counts[g]),'utilities')
@@ -23,7 +36,7 @@ with TemporaryDirectory() as tmp:
     for i in range(n):
         src=root/'posts/two-part-time-jobs-social-insurance.html';name=f'v45-test-article-{i}.html'
         data=src.read_text().replace(src.name,name)
-        data=data.replace('</head>',f'<meta name="kkul:date" content="2028-01-01T09:0{i}:00+09:00"><meta name="kkul:card-title" content="테스트 알바 4대보험 {i}"><meta name="kkul:category" content="work"><meta name="kkul:keywords" content="알바,4대보험,월급,국민연금,건강보험,고용보험,근로시간"></head>',1)
+        data=data.replace('</head>',f'<meta name="kkul:date" content="2028-01-01T09:0{i}:00+09:00"><meta name="kkul:card-title" content="테스트 알바 4대보험 {i}"><meta name="kkul:category" content="work"><meta name="kkul:keywords" content="알바,4대보험,월급,국민연금,건강보험,고용보험,근로시간"><meta name="kkul:related" content="/posts/two-part-time-jobs-social-insurance.html,/tools/salary-2027-calc.html"></head>',1)
         (root/'posts'/name).write_text(data);urls.append('/posts/'+name)
     src=root/'tools/salary-2027-calc.html';name='v45-test-calculator.html';toolurl='/tools/'+name
     data=src.read_text().replace(src.name,name).replace('</head>','<meta name="kkul:kind" content="tool"><meta name="kkul:category" content="work"><meta name="kkul:card-title" content="테스트 급여 계산기"><meta name="kkul:date" content="2028-01-01"><meta name="kkul:keywords" content="알바,4대보험,월급,국민연금,건강보험,고용보험,근로시간"></head>',1)
@@ -63,7 +76,9 @@ with TemporaryDirectory() as tmp:
         assert extract(directory,f'//nav[contains(@class,"kkul-tool-group-nav")]/a[@href="#tool-group-{g}"]/span[@class="kkul-tool-count"]/text()')==[str(count)]
     for u in urls:
         assert u in extract(home,'//a[@class="v18-guide-card"]/@href')
-        assert len(extract(out/u[1:],'//div[@class="related-cards"]/a')) in (2,4)
+        assert 1<=len(extract(out/u[1:],'//div[@class="related-cards"]/a'))<=4
+        assert extract(out/u[1:],'//div[@class="related-cards"]/a/@href')[:2]==['/posts/two-part-time-jobs-social-insurance.html','/tools/salary-2027-calc.html']
+
     related=extract(out/'posts/two-part-time-jobs-social-insurance.html','//div[@class="related-cards"]/a/@href')
     assert set(related)&set(urls),related
     locs={x.text for x in ET.parse(out/'sitemap.xml').findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}

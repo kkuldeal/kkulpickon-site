@@ -362,3 +362,47 @@ body.v26-subpage{--bg:#fff;--ink:#25354a;--sub:#536678;--accent:#427baf;--accent
   .v26-calc .v18-col.kkul-auto-related .related-head { font-size: 20px; margin-bottom: 15px; }
   .v26-calc .v18-col.kkul-auto-related .related-cards { gap: 12px; }
 }
+
+
+/* V69 — editorial next-action cards, deliberately separate from any future ads. */
+.v26-subpage .bs-article .bs-summary:has(+ .bs-cta--lead){margin-bottom:16px}
+.v26-subpage .bs-article .bs-cta--lead,
+.v26-subpage .bs-article .bs-cta--mid{
+  display:flex;flex-direction:column;align-items:stretch;gap:12px;
+  padding:18px 20px;border:1px solid #d8e7f6;border-radius:12px;background:#f4f8fc;
+  box-sizing:border-box;min-width:0;
+}
+.v26-subpage .bs-article .bs-cta--lead{margin:0 0 32px}
+.v26-subpage .bs-article .bs-cta--mid{margin:24px 0 28px}
+.v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) p{
+  flex:0 1 auto;min-width:0;text-align:left;margin:0;overflow-wrap:anywhere;
+  color:#45586a;font-size:15px;line-height:1.65;
+}
+.v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) p strong{
+  color:#25354a;font-size:17px;line-height:1.5;margin:0 0 4px;
+}
+.v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) .bs-cta-btn{
+  display:flex;justify-content:center;align-items:center;gap:6px;
+  box-sizing:border-box;width:100%;min-width:0;min-height:46px;
+  padding:12px 14px;background:#285b89;color:#fff;border-radius:8px;
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center;line-height:1.45;
+}
+.v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) .bs-cta-btn:hover{background:#204c73}
+.v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) .bs-cta-btn:focus-visible{
+  outline:2px solid #285b89;outline-offset:3px;
+}
+.v26-subpage .bs-article #quick-calc{scroll-margin-top:100px}
+@media(max-width:720px){
+  .v26-subpage .bs-article .bs-summary:has(+ .bs-cta--lead){margin-bottom:14px}
+  .v26-subpage .bs-article .bs-cta--lead{margin-bottom:28px}
+  .v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid){padding:14px;gap:10px}
+  .v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) p{font-size:14.5px}
+  .v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) p strong{font-size:16px}
+  .v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) .bs-cta-btn{font-size:15px;min-height:46px}
+}
+/* One relevant card is better than padding the grid with unrelated ones. */
+@media(min-width:561px){
+  .v26-subpage .related-cards > .related-card:only-child{
+    grid-column:1/-1;display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);align-items:center;
+  }
+}

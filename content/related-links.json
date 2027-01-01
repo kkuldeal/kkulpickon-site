@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "entries": {
+    "/posts/car-tax-annual-prepayment-2027.html": [
+      "/posts/modu-card-2027.html"
+    ],
+    "/posts/heater-electricity-cost.html": [
+      "/tools/heating-electricity-calc.html"
+    ],
+    "/posts/median-income-2027.html": [
+      "/posts/housing-benefit-rent-2027.html",
+      "/posts/basic-pension-2027.html"
+    ],
+    "/posts/housing-benefit-rent-2027.html": [
+      "/posts/median-income-2027.html",
+      "/posts/monthly-rent-tax-credit.html"
+    ],
+    "/posts/monthly-rent-tax-credit.html": [
+      "/posts/housing-benefit-rent-2027.html",
+      "/posts/pension-irp-deadline-2026.html"
+    ],
+    "/posts/national-pension-unemployment-credit-2027.html": [
+      "/posts/unemployment-benefit-2027.html",
+      "/posts/health-insurance-after-resignation.html",
+      "/posts/severance-pay-guide.html",
+      "/tools/severance-pay-calc.html"
+    ],
+    "/posts/unemployment-benefit-2027.html": [
+      "/posts/national-pension-unemployment-credit-2027.html",
+      "/posts/health-insurance-after-resignation.html",
+      "/posts/severance-pay-guide.html",
+      "/tools/severance-pay-calc.html"
+    ],
+    "/posts/health-insurance-after-resignation.html": [
+      "/posts/health-insurance-dependent-90-days.html",
+      "/posts/unemployment-benefit-2027.html",
+      "/posts/national-pension-unemployment-credit-2027.html",
+      "/tools/severance-pay-calc.html"
+    ],
+    "/posts/health-insurance-dependent-90-days.html": [
+      "/posts/health-insurance-after-resignation.html",
+      "/posts/unemployment-benefit-2027.html",
+      "/posts/national-pension-unemployment-credit-2027.html",
+      "/tools/severance-pay-calc.html"
+    ],
+    "/posts/severance-pay-guide.html": [
+      "/tools/severance-pay-calc.html",
+      "/posts/unemployment-benefit-2027.html",
+      "/posts/health-insurance-after-resignation.html",
+      "/posts/national-pension-unemployment-credit-2027.html"
+    ],
+    "/posts/basic-pension-2027.html": [
+      "/tools/basic-pension-calc.html",
+      "/posts/median-income-2027.html"
+    ],
+    "/posts/two-part-time-jobs-social-insurance.html": [
+      "/posts/salary-insurance-2027.html",
+      "/posts/minimum-wage-2027.html",
+      "/tools/salary-2027-calc.html"
+    ],
+    "/posts/freelancer-tax-2027.html": [
+      "/tools/freelancer-calc.html"
+    ],
+    "/posts/minimum-wage-2027.html": [
+      "/tools/minimum-wage-calc.html",
+      "/posts/salary-insurance-2027.html",
+      "/posts/two-part-time-jobs-social-insurance.html"
+    ],
+    "/posts/salary-insurance-2027.html": [
+      "/tools/salary-2027-calc.html",
+      "/posts/two-part-time-jobs-social-insurance.html",
+      "/posts/minimum-wage-2027.html"
+    ],
+    "/posts/modu-card-2027.html": [
+      "/posts/car-tax-annual-prepayment-2027.html"
+    ],
+    "/posts/pension-irp-deadline-2026.html": [
+      "/tools/pension-calc.html",
+      "/posts/monthly-rent-tax-credit.html",
+      "/posts/marriage-tax-2026.html"
+    ],
+    "/posts/scaling-insurance-2026.html": [],
+    "/posts/child-allowance-2027.html": [],
+    "/posts/marriage-tax-2026.html": [
+      "/tools/marriage-calc.html",
+      "/posts/monthly-rent-tax-credit.html",
+      "/posts/pension-irp-deadline-2026.html"
+    ],
+    "/posts/onnuri-2027.html": [
+      "/tools/onnuri-calc.html"
+    ],
+    "/tools/ac-electricity-calc.html": [
+      "/tools/electricity-calc.html"
+    ],
+    "/tools/energy-efficiency-calc.html": [
+      "/tools/appliance-electricity-calc.html"
+    ],
+    "/tools/heating-electricity-calc.html": [
+      "/posts/heater-electricity-cost.html",
+      "/tools/electricity-calc.html"
+    ],
+    "/tools/appliance-electricity-calc.html": [
+      "/posts/heater-electricity-cost.html",
+      "/tools/electricity-calc.html"
+    ],
+    "/tools/electricity-calc.html": [
+      "/posts/heater-electricity-cost.html",
+      "/tools/appliance-electricity-calc.html"
+    ],
+    "/tools/severance-pay-calc.html": [
+      "/posts/severance-pay-guide.html",
+      "/posts/unemployment-benefit-2027.html",
+      "/posts/health-insurance-after-resignation.html",
+      "/posts/national-pension-unemployment-credit-2027.html"
+    ],
+    "/tools/basic-pension-calc.html": [
+      "/posts/basic-pension-2027.html",
+      "/posts/median-income-2027.html"
+    ],
+    "/tools/minimum-wage-calc.html": [
+      "/posts/minimum-wage-2027.html",
+      "/posts/salary-insurance-2027.html",
+      "/posts/two-part-time-jobs-social-insurance.html",
+      "/tools/salary-2027-calc.html"
+    ],
+    "/tools/salary-2027-calc.html": [
+      "/posts/salary-insurance-2027.html",
+      "/posts/two-part-time-jobs-social-insurance.html",
+      "/posts/minimum-wage-2027.html",
+      "/tools/minimum-wage-calc.html"
+    ],
+    "/tools/freelancer-calc.html": [
+      "/posts/freelancer-tax-2027.html"
+    ],
+    "/tools/pension-calc.html": [
+      "/posts/pension-irp-deadline-2026.html",
+      "/posts/monthly-rent-tax-credit.html",
+      "/posts/marriage-tax-2026.html"
+    ],
+    "/tools/onnuri-calc.html": [
+      "/posts/onnuri-2027.html"
+    ],
+    "/tools/marriage-calc.html": [
+      "/posts/marriage-tax-2026.html",
+      "/posts/monthly-rent-tax-credit.html",
+      "/posts/pension-irp-deadline-2026.html"
+    ]
+  }
+}

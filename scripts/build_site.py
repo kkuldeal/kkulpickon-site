@@ -68,7 +68,10 @@ def entry(p,root,overrides,group_config):
     tags=list(dict.fromkeys(x.strip() for x in tags if x.strip()))
     if not tags:tags=[x for x in re.findall(r'[가-힣]{2,}|[A-Za-z]{3,}',title) if x not in ('계산기','얼마','방법','조건','기준','확인')]
     search=norm(' '.join([o.get('search',''),title,summary,' '.join(tags)]))
-    return {'url':url,'kind':kind,'category':cat,'tool_group':tool_group,'date':date,'sort_time':sort_time,'modified':modified,'rank':o.get('rank',-1),'title':title,'link_title':o.get('link_title',title) if not meta(d,'kkul:card-title') else title,'summary':summary,'image':img,'alt':alt,'tags':tags,'search':search,'icon':o.get('icon',DEFAULT_ICON),'related':o.get('related',[])}
+    # New articles can declare specific existing destinations in their own head.
+    raw_related=meta(d,'kkul:related')
+    declared_related=[u.strip() for u in raw_related.split(',') if u.strip()] if raw_related else o.get('related',[])
+    return {'url':url,'kind':kind,'category':cat,'tool_group':tool_group,'date':date,'sort_time':sort_time,'modified':modified,'rank':o.get('rank',-1),'title':title,'link_title':o.get('link_title',title) if not meta(d,'kkul:card-title') else title,'summary':summary,'image':img,'alt':alt,'tags':tags,'search':search,'icon':o.get('icon',DEFAULT_ICON),'related':declared_related}
 def guidesort(x):return (-int(x['date'].replace('-','') or '0'),-int(x['sort_time'] or '0'),x['rank'],x['url'])
 def toolsort(x):return (0 if x['rank']<0 else 1,-int(x['date'].replace('-','') or '0'),x['rank'],x['url'])
 def guide(e):
@@ -82,42 +85,46 @@ def swap_grid(src,cls,items):
     require(n==1,f'Homepage grid not found: {cls}')
     return out
 def tokens(s):return set(re.findall(r'[가-힣]{2,}|[a-zA-Z]{3,}',s.lower()))
+# Topic-specific relations rather than category-wide traffic loops.
+GENERIC_RELATION_TERMS={'환급','혜택','할인','생활비','지원금','가구','복지','연금','보험','절세','등록','세금','소득','소득세','월급','금액','기준','계산','계산기','방법','조건','확인','신청','지원','예상','비교','얼마','수령액','실수령액','정보','지급','2026','2027'}
+def shared_topics(a,b):
+    common=(set(a['tags'])&set(b['tags']))-GENERIC_RELATION_TERMS
+    titles=(tokens(a['title'])&tokens(b['title']))-GENERIC_RELATION_TERMS
+    return common,titles
 def score(a,b):
-    common=set(a['tags'])&set(b['tags'])
-    title_common=tokens(a['title'])&tokens(b['title'])
-    generic={'환급','혜택','할인','생활비','지원금','가구','복지','연금','보험','절세','등록'}
-    return sum(3 if t in generic else 12 for t in common)+2*len(title_common-generic)+(3 if a['category']==b['category'] else 0)
-def related(e,all_entries):
-    options=[x for x in all_entries if x['url']!=e['url'] and x['kind']!='checklist']
-    ordered=sorted(options,key=lambda x:(-score(e,x),guidesort(x)))
-    # Strong matches need shared topic terms. Same category alone is fallback for two.
-    strong=[x for x in ordered if score(e,x)>=12]
-    strong_posts=[x for x in strong if x['kind']=='post']
-    strong_tools=[x for x in strong if x['kind']=='tool']
-    weak_posts=[x for x in ordered if x['kind']=='post' and (x['category']==e['category'] or score(e,x)>=5)]
+    common,titles=shared_topics(a,b)
+    return 12*len(common)+2*len(titles)
+def validate_relation_config(entries,curated):
+    urls={e['url']:e for e in entries if e['kind']!='checklist'}
+    require(not (set(curated)-set(urls)),'Related-links config contains a missing source URL')
+    for source,targets in list(curated.items())+[(e['url'],e['related']) for e in entries if e['related']]:
+        require(isinstance(targets,list) and all(isinstance(u,str) for u in targets),f'{source}: related must be a URL list')
+        require(len(targets)<=4 and len(set(targets))==len(targets),f'{source}: related must have 0–4 distinct URLs')
+        require(source not in targets and set(targets)<=set(urls),f'{source}: related contains missing/self URL')
+        require(sum(urls[u]['kind']=='tool' for u in targets)<=1,f'{source}: use at most one related calculator card')
+def related(e,all_entries,curated):
+    options={x['url']:x for x in all_entries if x['url']!=e['url'] and x['kind']!='checklist'}
     selected=[]
-    def add(x):
-        if x and x not in selected and (x['kind']!='tool' or not any(t['kind']=='tool' for t in selected)):selected.append(x)
-    for url in e['related']:
-        add(next((x for x in options if x['url']==url),None))
-    # Prefer three closely related articles and one calculator; do not fill to four with weak links.
-    if len(strong_posts)>=3 and strong_tools:
-        for x in strong_posts[:3]:add(x)
-        add(strong_tools[0])
-    elif len(strong_posts)>=4:
-        for x in strong_posts[:4]:add(x)
-    else:
-        for x in strong_posts[:1 if strong_tools else 2]:add(x)
-        if strong_tools and (strong_posts or weak_posts) and len(selected)<2:add(strong_tools[0])
-        for x in weak_posts:
-            if len(selected)>=2:break
-            add(x)
-    return selected[:4] if len(selected)>=4 else selected[:2] if len(selected)>=2 else []
+    def add(u):
+        x=options.get(u)
+        if x and len(selected)<4 and x not in selected and (x['kind']!='tool' or not any(t['kind']=='tool' for t in selected)):
+            selected.append(x)
+    # Explicit page metadata takes precedence; otherwise use the reviewed shortlist.
+    for u in e['related'] or curated.get(e['url'],[]):add(u)
+    # A newly authored post can request a reciprocal relation.
+    for x in sorted(options.values(),key=guidesort):
+        if e['url'] in x['related']:add(x['url'])
+    # Old curated pages may gain genuinely relevant new pages, not arbitrary fillers.
+    automatic=[x for x in options.values() if e['url'] not in curated or x['url'] not in curated]
+    for x in sorted(automatic,key=lambda x:(-score(e,x),guidesort(x))):
+        common,titles=shared_topics(e,x)
+        if common or len(titles)>=2:add(x['url'])
+    return selected
 def rc(x):
     cat='tools' if x['kind']!='post' else x['category']
-    return f'<a class="related-card" href="{E(x["url"])}"><div class="rc-thumb"><img src="{E(x["image"])}" alt="{E(x["alt"])}" width="800" height="450" loading="lazy" decoding="async"></div><div class="rc-body"><span class="tag {cat}">{CATS[cat]}</span><h3>{E(x["title"])}</h3><p>{E(x["summary"])}</p></div></a>'
-def add_related(p,e,entries):
-    src=p.read_text(); picks=related(e,entries)
+    return f'<a class="related-card" href="{E(x["url"])}" data-kkul-link-position="related"><div class="rc-thumb"><img src="{E(x["image"])}" alt="{E(x["alt"])}" width="800" height="450" loading="lazy" decoding="async"></div><div class="rc-body"><span class="tag {cat}">{CATS[cat]}</span><h3>{E(x["title"])}</h3><p>{E(x["summary"])}</p></div></a>'
+def add_related(p,e,entries,curated):
+    src=p.read_text(); picks=related(e,entries,curated)
     # A marker makes rebuilding idempotent for calculator pages and newly registered posts.
     block=f'<h2 id="related" class="related-head">함께 보면 좋은 정보</h2>\n<div class="related-cards">\n'+'\n'.join(rc(x) for x in picks)+'\n</div>'
     # Match known exact related-card grid boundaries, never the article body or calculator logic.
@@ -132,7 +139,7 @@ def add_related(p,e,entries):
             back=re.search(r'<a class="back bottom"[^>]*>',src)
             if back:src=src[:back.start()]+marked+'\n'+src[back.start():]
             else:src=src.replace('</article>',marked+'\n</article>',1)
-        else:
+        elif picks:
             # Keep existing calculator inputs, result, pills and help in position; add a separate section before main ends.
             require('</main>' in src,f'{e["url"]}: main closing tag missing')
             src=src.replace('</main>','<section class="v18-col v18-slim tool-sheet kkul-auto-related" aria-label="함께 보면 좋은 정보">\n'+marked+'\n</section>\n</main>',1)
@@ -175,6 +182,16 @@ def refresh_calculator_asset_refs(out):
     for p in out.rglob('*.html'):
         src=p.read_text()
         updated=pattern.sub(lambda m:m[1]+m[2]+'?v='+versions[m[2]]+m[3],src)
+        if updated!=src:p.write_text(updated)
+# Keep the source HTML stable and ensure clients get the changed subpage CSS.
+def article_asset_version(out):
+    return hashlib.sha256((out/'assets/subpages-v26.css').read_bytes()).hexdigest()[:12]
+def refresh_article_asset_refs(out):
+    version=article_asset_version(out)
+    pattern=re.compile(r'(\bhref=")(/assets/subpages-v26\.css)(?:\?v=[^"]*)?(")')
+    for p in out.rglob('*.html'):
+        src=p.read_text()
+        updated=pattern.sub(lambda m:m[1]+m[2]+'?v='+version+m[3],src)
         if updated!=src:p.write_text(updated)
 def validate(root,out,entries,relations):
     urls={x['url'] for x in entries}
@@ -245,11 +262,29 @@ def validate(root,out,entries,relations):
         if p.parent.name in ('posts','tools'):
             cards=d.xpath('//div[@class="related-cards"]/a')
             u='/'+p.relative_to(out).as_posix()
-            assert len(cards) in (0,2,4),(p,len(cards))
+            assert 0<=len(cards)<=4,(p,len(cards))
             assert [x.get('href') for x in cards]==relations[u],p
             assert len(set(relations[u]))==len(cards) and u not in relations[u],p
             assert sum(x.get('href','').startswith('/tools/') for x in cards)<=1,p
             assert first(d,'//link[@rel="canonical"]/@href')==BASE+u,p
+            styles=d.xpath('//link[@rel="stylesheet"]/@href')
+            for style in styles:
+                if style.startswith('/assets/subpages-v26.css'):
+                    assert style=='/assets/subpages-v26.css?v='+article_asset_version(out),p
+            lead=d.xpath('//aside[contains(concat(" ",normalize-space(@class)," ")," bs-cta--lead ")]')
+            assert len(lead)<=1,p
+            if lead:
+                previous=lead[0].getprevious()
+                assert previous is not None and 'bs-summary' in previous.get('class','').split(),p
+            for a in d.xpath('//a[@data-kkul-link-position="article-lead" or @data-kkul-link-position="article-mid"]'):
+                href=a.get('href','')
+                assert norm(a.text_content()) and href,p
+                if href.startswith('#'):
+                    assert d.xpath('//*[@id=$id]',id=unquote(href[1:])),(p,href)
+                    assert a.get('data-google-vignette')=='false'
+                else:
+                    assert href in urls,(p,href)
+            assert len(d.xpath('//a[@data-kkul-link-position="article-lead" or @data-kkul-link-position="article-mid"]'))<=2,p
     # The index is generated from the current catalog on every build. A previously
     # uploaded static index is allowed to change, but all real assets stay intact.
     generated_index=out/'assets/content-index.json'
@@ -272,6 +307,10 @@ def main():
     group_config=json.loads((root/'content/tool-groups.json').read_text())
     entries=[entry(p,root,overrides,group_config) for p in paths if '/'+p.relative_to(root).as_posix() not in RETIRED]
     missing=set(overrides)-{x['url'] for x in entries};require(not missing,f'Previously registered content missing: {missing}')
+    relation_config=json.loads((root/'content/related-links.json').read_text())
+    curated=relation_config['entries']
+    require(relation_config['version']==1 and isinstance(curated,dict),'Invalid related-links config')
+    validate_relation_config(entries,curated)
     posts=sorted([x for x in entries if x['kind']=='post'],key=guidesort)
     tools=sorted([x for x in entries if x['kind']=='tool'],key=toolsort)
     copy_site(root,out)
@@ -292,9 +331,10 @@ def main():
     require(n==1,'Homepage stylesheet reference missing')
     p.write_text(src)
     shutil.rmtree(out/'content')
-    relations={x['url']:add_related(out/x['url'].lstrip('/'),x,entries) for x in entries}
+    relations={x['url']:add_related(out/x['url'].lstrip('/'),x,entries,curated) for x in entries}
     sitemap(out,entries)
     refresh_calculator_asset_refs(out)
+    refresh_article_asset_refs(out)
     validate(root,out,entries,relations)
     report={'posts':len(posts),'calculators':len(tools),'checklists':sum(x['kind']=='checklist' for x in entries),'category_pages':len(list((out/'category').glob('*.html'))),'related':relations}
     print(json.dumps(report,ensure_ascii=False,indent=2))
