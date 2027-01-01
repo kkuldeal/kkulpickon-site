@@ -369,7 +369,7 @@ body.v26-subpage{--bg:#fff;--ink:#25354a;--sub:#536678;--accent:#427baf;--accent
 .v26-subpage .bs-article .bs-cta--lead,
 .v26-subpage .bs-article .bs-cta--mid{
   display:flex;flex-direction:column;align-items:stretch;gap:12px;
-  padding:18px 20px;border:1px solid #d8e7f6;border-radius:12px;background:#f4f8fc;
+  padding:18px 20px;border:1px solid #E0E3E7;border-radius:12px;background:#fff;
   box-sizing:border-box;min-width:0;
 }
 .v26-subpage .bs-article .bs-cta--lead{margin:0 0 32px}
@@ -383,13 +383,13 @@ body.v26-subpage{--bg:#fff;--ink:#25354a;--sub:#536678;--accent:#427baf;--accent
 }
 .v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) .bs-cta-btn{
   display:flex;justify-content:center;align-items:center;gap:6px;
-  box-sizing:border-box;width:100%;min-width:0;min-height:46px;
-  padding:12px 14px;background:#285b89;color:#fff;border-radius:8px;
+  box-sizing:border-box;width:100%;min-width:0;min-height:52px;
+  padding:12px 14px;background:#E52528;color:#fff;border-radius:8px;font-size:17px;font-weight:700;
   white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center;line-height:1.45;
 }
-.v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) .bs-cta-btn:hover{background:#204c73}
+.v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) .bs-cta-btn:hover{background:#CA2023}
 .v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) .bs-cta-btn:focus-visible{
-  outline:2px solid #285b89;outline-offset:3px;
+  outline:2px solid #B91C1C;outline-offset:3px;
 }
 .v26-subpage .bs-article #quick-calc{scroll-margin-top:100px}
 @media(max-width:720px){
@@ -398,11 +398,24 @@ body.v26-subpage{--bg:#fff;--ink:#25354a;--sub:#536678;--accent:#427baf;--accent
   .v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid){padding:14px;gap:10px}
   .v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) p{font-size:14.5px}
   .v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) p strong{font-size:16px}
-  .v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) .bs-cta-btn{font-size:15px;min-height:46px}
+  .v26-subpage .bs-article :is(.bs-cta--lead,.bs-cta--mid) .bs-cta-btn{font-size:16px;min-height:50px}
 }
 /* One relevant card is better than padding the grid with unrelated ones. */
 @media(min-width:561px){
   .v26-subpage .related-cards > .related-card:only-child{
     grid-column:1/-1;display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);align-items:center;
   }
+}
+
+/* V70 — CTA fallback for future article cards; ordinary links and calculators remain unchanged. */
+.v26-subpage .bs-article .bs-cta:not(.bs-cta--lead):not(.bs-cta--mid){
+  background:#fff;border:1px solid #E0E3E7;box-sizing:border-box;min-width:0;
+}
+.v26-subpage .bs-article .bs-cta:not(.bs-cta--lead):not(.bs-cta--mid) .bs-cta-btn{
+  background:#E52528;color:#fff;font-size:17px;min-height:52px;max-width:100%;box-sizing:border-box;
+  white-space:normal;overflow-wrap:anywhere;word-break:keep-all;text-align:center;
+}
+.v26-subpage .bs-article .bs-cta:not(.bs-cta--lead):not(.bs-cta--mid) .bs-cta-btn:hover{background:#CA2023}
+@media(max-width:720px){
+  .v26-subpage .bs-article .bs-cta:not(.bs-cta--lead):not(.bs-cta--mid) .bs-cta-btn{font-size:16px;min-height:50px}
 }

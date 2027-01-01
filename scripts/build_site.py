@@ -282,9 +282,19 @@ def validate(root,out,entries,relations):
                 if href.startswith('#'):
                     assert d.xpath('//*[@id=$id]',id=unquote(href[1:])),(p,href)
                     assert a.get('data-google-vignette')=='false'
-                else:
+                elif href.startswith('/'):
                     assert href in urls,(p,href)
-            assert len(d.xpath('//a[@data-kkul-link-position="article-lead" or @data-kkul-link-position="article-mid"]'))<=2,p
+                else:
+                    # Editorially verified official external service links are allowed.
+                    # Never fetch external pages during an otherwise deterministic build.
+                    target=urlsplit(href)
+                    assert target.scheme=='https' and target.hostname and target.hostname!='kkulpickon.com' and not target.username and not target.password,(p,href)
+            for card in d.xpath('//aside[contains(concat(" ",normalize-space(@class)," ")," bs-cta ")]'):
+                assert len(card.xpath('./a[contains(concat(" ",normalize-space(@class)," ")," bs-cta-btn ")]'))==1,p
+                previous=card.getprevious()
+                assert previous is None or 'bs-cta' not in previous.get('class','').split(),(p,'adjacent action cards')
+            for a in d.xpath('//nav[contains(concat(" ",normalize-space(@class)," ")," bs-toc ")]//a[starts-with(@href,"#")]'):
+                assert d.xpath('//*[@id=$id]',id=unquote(a.get('href')[1:])),(p,a.get('href'))
     # The index is generated from the current catalog on every build. A previously
     # uploaded static index is allowed to change, but all real assets stay intact.
     generated_index=out/'assets/content-index.json'

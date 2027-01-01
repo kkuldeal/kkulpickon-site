@@ -26,6 +26,20 @@ with TemporaryDirectory() as tmp:
         assert extract(page,'//aside[contains(@class,"bs-cta--lead")]/preceding-sibling::*[1]/@class')==['bs-summary']
     assert not extract(initial/'posts/modu-card-2027.html','//a[@class="bs-cta-btn" and @href="/posts/child-allowance-2027.html"]')
     assert not extract(initial/'posts/scaling-insurance-2026.html','//a[@class="bs-cta-btn" and @href="/tools/salary-2027-calc.html"]')
+    # V70: current articles have valid TOCs, concise single CTA buttons and explicit
+    # same-page exclusions. Official outbound CTA URLs are allowed by the builder.
+    for page in sorted((initial/'posts').glob('*.html')):
+        d=html.parse(str(page))
+        assert len(d.xpath('//nav[contains(concat(" ",normalize-space(@class)," ")," bs-toc ")]'))==1,page
+        for a in d.xpath('//a[@class="bs-cta-btn"]'):
+            label=' '.join(a.text_content().split())
+            assert 0<len(label)<=15 and not any(x in label for x in ('→','↗','↓','›')), (page,label)
+            assert a.get('data-kkul-link-position') in ('article-lead','article-mid'),page
+            if a.get('href').startswith('#'):
+                assert a.get('data-google-vignette')=='false',page
+        assert len(d.xpath('//aside[contains(@class,"bs-cta--lead")]'))<=1,page
+    assert extract(initial/'posts/modu-card-2027.html','//a[@class="bs-cta-btn"]/@href')==['https://korea-pass.kr/']
+    assert extract(initial/'posts/scaling-insurance-2026.html','//a[@class="bs-cta-btn"]/@href')==['https://www.nhis.or.kr/static/html/wbma/c/wbmac0218.html']
     initial_dir=initial/'category/tools.html' 
     initial_counts=Counter(extract(initial_dir,'//section[contains(@class,"kkul-tool-group")]//a[@class="v18-tool-card"]/@data-tool-group'))
     config=json.loads((root/'content/tool-groups.json').read_text())
