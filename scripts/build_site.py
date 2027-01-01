@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Build complete static Pages artifact without modifying source content."""
 from pathlib import Path
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, unquote, urljoin
 import argparse, datetime, hashlib, html, json, re, shutil, subprocess, sys, xml.etree.ElementTree as ET
 from lxml import html as LH
 
 BASE='https://kkulpickon.com'
 RETIRED={'/tools/checklist.html'}
-CATS={'welfare':'지원금·복지','tax':'세금·환급','work':'월급·퇴직','life':'생활비·절약','tools':'계산기'}
+CATS={'welfare':'지원금·복지','tax':'세금·환급','work':'월급·퇴직','life':'생활비·절약','tools':'혜택 계산기'}
 E=lambda s:html.escape(str(s),quote=True)
 DEFAULT_ICON='<svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h2m4 0h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
 def norm(s):return ' '.join(str(s or '').split())
@@ -173,12 +173,12 @@ def sitemap(out,entries):
     ET.indent(tree,space='  ');tree.write(p,encoding='utf-8',xml_declaration=True)
 # Version only the shared calculator UI assets, using their actual bytes. This
 # updates generated Pages HTML without changing source-page URLs or the assets.
-CALCULATOR_UI_ASSETS=('/assets/v18.css','/assets/v18.js','/assets/tool-groups.css')
+CALCULATOR_UI_ASSETS=('/assets/v18.css','/assets/v18.js','/assets/tool-groups.css','/assets/site.js')
 def calculator_asset_versions(out):
     return {u:hashlib.sha256((out/u.lstrip('/')).read_bytes()).hexdigest()[:12] for u in CALCULATOR_UI_ASSETS}
 def refresh_calculator_asset_refs(out):
     versions=calculator_asset_versions(out)
-    pattern=re.compile(r'(\b(?:href|src)=")(/assets/(?:v18\.css|v18\.js|tool-groups\.css))(?:\?v=[^"]*)?(")')
+    pattern=re.compile(r'(\b(?:href|src)=")(/assets/(?:v18\.css|v18\.js|tool-groups\.css|site\.js))(?:\?v=[^"]*)?(")')
     for p in out.rglob('*.html'):
         src=p.read_text()
         updated=pattern.sub(lambda m:m[1]+m[2]+'?v='+versions[m[2]]+m[3],src)
@@ -192,6 +192,17 @@ def refresh_article_asset_refs(out):
     for p in out.rglob('*.html'):
         src=p.read_text()
         updated=pattern.sub(lambda m:m[1]+m[2]+'?v='+version+m[3],src)
+        if updated!=src:p.write_text(updated)
+# Keep the shared category label consistent even in legacy source pages.
+# Do not alter article bodies, individual tool titles, internal URLs or dates.
+def sync_calculator_category_label(out):
+    menu=re.compile(r'(<a\b[^>]*\bhref="/category/tools\.html"[^>]*>)계산기(</a>)')
+    crumb=re.compile(r'("name"\s*:\s*")계산기("\s*,\s*"item"\s*:\s*"https://kkulpickon\.com/category/tools\.html")')
+    for p in out.rglob('*.html'):
+        src=p.read_text()
+        updated=menu.sub(lambda m:m[1]+CATS['tools']+m[2],src)
+        updated=crumb.sub(lambda m:m[1]+CATS['tools']+m[2],updated)
+        updated=updated.replace('<span class="tag tools">계산기</span>','<span class="tag tools">'+CATS['tools']+'</span>')
         if updated!=src:p.write_text(updated)
 def validate(root,out,entries,relations):
     urls={x['url'] for x in entries}
@@ -213,6 +224,18 @@ def validate(root,out,entries,relations):
     assert len(home.xpath('//span[contains(concat(" ",normalize-space(@class)," ")," v21-guide-label ")]'))==len(cards)
     assert {a.get('href') for a in home.xpath('//a[contains(@class,"v18-tool-card")]')}=={x['url'] for x in entries if x['kind']=='tool'}
     all_tools=LH.parse(str(out/'category/tools.html'))
+    assert node_text(all_tools,'//h1')=='생활경제 혜택 계산기'
+    assert node_text(all_tools,'//title')=='생활경제 혜택 계산기 | 꿀픽온'
+    assert meta(all_tools,'og:title')==node_text(all_tools,'//title')
+    assert meta(all_tools,'twitter:title')==node_text(all_tools,'//title')
+    assert node_text(all_tools,'//nav[@class="v26-category-crumb"]/span[@aria-current="page"]')==CATS['tools']
+    assert node_text(home,'//*[@id="calc-title"]')=='알아두면 유용한 계산기'
+    for page in out.rglob('*.html'):
+        page_doc=LH.parse(str(page))
+        for link in page_doc.xpath('//a[@href="/category/tools.html" and @data-tab="tools"]'):
+            assert norm(link.text_content())==CATS['tools'],page
+        for label in page_doc.xpath('//span[@class="tag tools"]'):
+            assert norm(label.text_content())==CATS['tools'],page
     grouped=all_tools.xpath('//section[contains(@class,"kkul-tool-group")]//a[contains(@class,"v18-tool-card")]')
     expected={e['url']:e['tool_group'] for e in entries if e['kind']=='tool'}
     assert len(grouped)==len(expected)
@@ -274,8 +297,30 @@ def validate(root,out,entries,relations):
             lead=d.xpath('//aside[contains(concat(" ",normalize-space(@class)," ")," bs-cta--lead ")]')
             assert len(lead)<=1,p
             if lead:
-                previous=lead[0].getprevious()
-                assert previous is not None and 'bs-summary' in previous.get('class','').split(),p
+                previous=lead[0].xpath('preceding-sibling::*[1]')
+                expected_previous='bs-summary' if p.parent.name=='posts' else 'v18-calc-head'
+                assert len(previous)==1 and expected_previous in previous[0].get('class','').split(),p
+            if p.parent.name=='tools':
+                guidance=d.xpath('//aside[contains(concat(" ",normalize-space(@class)," ")," kkul-calc-cta ")]')
+                assert len(guidance)<=1,(p,'duplicate calculator guidance')
+                assert not d.xpath('//a[contains(concat(" ",normalize-space(@class)," ")," v18-detail-link ")]'),(p,'legacy calculator button')
+                for card in guidance:
+                    btn=card.xpath('./a[@class="bs-cta-btn"]')
+                    assert len(btn)==1 and len(card.xpath('./p/span[@class="bs-cta-emphasis"]'))==1,p
+                    btn=btn[0];label=norm(btn.text_content());href=btn.get('href','')
+                    assert 8<=len(label)<=15 and not any(x in label for x in ('→','↗','↓','›')), (p,label)
+                    if 'bs-cta--lead' in card.get('class','').split():
+                        assert btn.get('data-kkul-link-position')=='calculator-lead',p
+                        following=card.xpath('following-sibling::*[1]')
+                        assert len(following)==1 and 'v18-input-card' in following[0].get('class','').split(),p
+                    else:
+                        assert btn.get('data-kkul-link-position')=='calculator-result',p
+                        assert 'calc-result-card' in card.getparent().get('class','').split(),p
+                    if href.startswith('#'):
+                        assert d.xpath('//*[@id=$id]',id=unquote(href[1:])),(p,href)
+                        assert btn.get('data-google-vignette')=='false',p
+                    else:
+                        assert local(urljoin(BASE+u,href)) in urls,(p,href)
             for a in d.xpath('//a[@data-kkul-link-position="article-lead" or @data-kkul-link-position="article-mid"]'):
                 href=a.get('href','')
                 assert norm(a.text_content()) and href,p
@@ -343,6 +388,7 @@ def main():
     shutil.rmtree(out/'content')
     relations={x['url']:add_related(out/x['url'].lstrip('/'),x,entries,curated) for x in entries}
     sitemap(out,entries)
+    sync_calculator_category_label(out)
     refresh_calculator_asset_refs(out)
     refresh_article_asset_refs(out)
     validate(root,out,entries,relations)

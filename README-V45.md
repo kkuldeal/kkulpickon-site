@@ -92,3 +92,10 @@
 - 신규 글 발행 시 이 공통 지침을 기본으로 적용한다. 기존 페이지 일괄 리디자인·전면 재작성·실제 내용이 바뀌지 않은 수정일 갱신은 하지 않는다. 사용자가 별도 요청하지 않는 한 운영 사이트 직접 수정·배포는 하지 않는다.
 
 공식 가이드 참고: Google 검색 센터(https://developers.google.com/search/docs/fundamentals/creating-helpful-content?hl=ko), Google 제목 링크(https://developers.google.com/search/docs/appearance/title-link), Google 스니펫(https://developers.google.com/search/docs/appearance/snippet), 네이버 서치어드바이저 콘텐츠 작성(https://searchadvisor.naver.com/guide/content-basic), 네이버 콘텐츠 마크업(https://searchadvisor.naver.com/guide/markup-content).
+
+## V76 혜택 계산기 명칭 및 안내 버튼
+- 카테고리 메뉴·현재 위치·관련 정보의 계산기 카테고리 라벨은 ‘혜택 계산기’, 전체 계산기 페이지 H1·SEO title의 기본 제목은 ‘생활경제 혜택 계산기’로 사용합니다. 메인 추천 영역은 ‘알아두면 유용한 계산기’를 유지하고 개별 도구 제목, 카테고리 키(tools), 기존 URL 및 canonical은 그대로 유지합니다. 빌드 시 레거시 메뉴/라벨도 자동으로 통일하며 생성된 카테고리 파일은 별도 업로드하지 않습니다.
+- 계산기에 독자에게 필요한 기준 안내 링크가 있다면 글과 동일한 웜 아이보리 카드·레드 버튼을 적용합니다. bs-cta / bs-cta--lead 또는 bs-cta--mid / kkul-calc-cta 및 bs-cta-btn을 사용합니다. 설명은 간결하게 쓰고 필요 핵심 구절 하나만 bs-cta-emphasis로 강조합니다. 버튼은 8~15자 내외 행동형 문구로 작성하며 화살표를 넣지 않습니다.
+- 입력 전에 자격·제외·적용 조건을 알아야 하는 경우에만 제목 바로 아래와 입력 사이에 하나의 CTA를 배치합니다. 금액·비용을 먼저 계산하는 편이 자연스러우면 결과 아래에 둡니다. 동일 기준 링크를 상하단 중복 배치하지 않고 입력·계산 결과·기존 도움말·관련 정보의 기능은 유지합니다.
+- 버튼은 PC(1025px 이상) 최소 50% 중앙 정렬·17px·52px 이상, 태블릿(721~1024px) 최소 70%, 모바일(720px 이하) 100%·16px·50px 이상으로 표시합니다. 최대 너비는 카드 내 100%, 문구 길이에 따라 자연스러운 확장과 안전한 줄바꿈을 허용하고 키보드 포커스를 유지합니다. 같은 페이지 기준 안내에는 data-google-vignette="false", 위치 표시는 calculator-lead 또는 calculator-result를 사용합니다.
+- 주 기능인 입력·선택·계산 버튼의 디자인과 기존 계산 로직은 임의로 변경하지 않습니다. 신규 계산기 제작 시에도 동일 배치·반응형 정책을 적용합니다.

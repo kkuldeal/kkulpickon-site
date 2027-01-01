@@ -35,7 +35,7 @@
     var pageNav = $('guide-pagination');
     var PAGE_SIZE = 6;
     var tabs = $all('.tabs .tab, .mobile-menu .m-tab');
-    var CAT_NAME = { welfare: '지원금·복지', tax: '세금·환급', work: '월급·퇴직', life: '생활비·절약', tools: '계산기' };
+    var CAT_NAME = { welfare: '지원금·복지', tax: '세금·환급', work: '월급·퇴직', life: '생활비·절약', tools: '혜택 계산기' };
     var catView = null;
 
     /* 홈 대표 계산기: 고정 4개 + 한국 시간 기준 시즌별 4개.
@@ -275,7 +275,7 @@
         if (blockCalcs) blockCalcs.hidden = false;
         if (blockGuides) blockGuides.hidden = true;
         if (pageNav) pageNav.hidden = true;
-        if (calcTitle) calcTitle.textContent = '계산기';
+        if (calcTitle) calcTitle.textContent = '생활경제 혜택 계산기';
         if (guideTitle) guideTitle.textContent = name;
 
         return;

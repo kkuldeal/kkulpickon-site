@@ -11,7 +11,7 @@ CATS={
 'tax':('세금·환급','연말정산과 세액공제, 원천징수·세금 환급의 조건과 계산 기준을 살펴보세요.'),
 'work':('월급·퇴직','최저임금, 월급 실수령액, 4대보험과 퇴직금의 계산 기준을 확인하세요.'),
 'life':('생활비·절약','교통비 환급, 상품권, 건강보험 등 일상 지출을 줄일 수 있는 정보를 모았습니다.'),
-'tools':('계산기','지원금, 세금, 급여, 생활비 등 필요한 계산기를 분야별로 찾아보세요.')
+'tools':('혜택 계산기','지원금, 세금, 급여, 생활비 등 필요한 계산기를 분야별로 찾아보세요.')
 }
 source=(R/'index.html').read_text(); head=re.search(r'<head>.*?</head>',source,re.S)[0]
 header=re.search(r'<header class="site-header">.*?</header>',source,re.S)[0]
@@ -33,7 +33,7 @@ def active_header(cat):
  return re.sub(r'<a class="(?:m-)?tab(?: active)?"[^>]*>',edit,header)
 def path(cat,page):return '/category/'+cat+('' if page==1 else '-'+str(page))+'.html'
 def category_head(cat,page,entries):
- title,desc=CATS[cat]; url=BASE+path(cat,page); name=title+(' · '+str(page)+'페이지' if page>1 else '')+' | 꿀픽온'
+ title,desc=CATS[cat]; page_title='생활경제 혜택 계산기' if cat=='tools' else title; url=BASE+path(cat,page); name=page_title+(' · '+str(page)+'페이지' if page>1 else '')+' | 꿀픽온'
  h=re.sub(r'(/assets/home-v21\.css)(?:\?v=\d+)?(?=")',r'\1?v=39',head)
  h=re.sub(r'<title>.*?</title>','<title>'+html.escape(name)+'</title>',h,flags=re.S)
  h=re.sub(r'(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*(">)',lambda m:m[1]+html.escape(desc,quote=True)+m[2],h)
@@ -41,7 +41,7 @@ def category_head(cat,page,entries):
  h=re.sub(r'(<link rel="canonical" href=")[^"]*(">)',lambda m:m[1]+url+m[2],h)
  h=re.sub(r'(<meta property="og:url" content=")[^"]*(">)',lambda m:m[1]+url+m[2],h)
  h=re.sub(r'<script type="application/ld\+json">.*?</script>','',h,flags=re.S)
- data={'@context':'https://schema.org','@graph':[{'@type':'CollectionPage','name':title,'url':url,'description':desc,'inLanguage':'ko-KR','isPartOf':{'@type':'WebSite','name':'꿀픽온','url':BASE+'/'},'mainEntity':{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'url':BASE+attr(card,'href')} for i,card in enumerate(entries)]}},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'꿀픽온','item':BASE+'/'},{'@type':'ListItem','position':2,'name':title,'item':BASE+path(cat,1)}]+([{'@type':'ListItem','position':3,'name':str(page)+'페이지','item':url}] if page>1 else [])}]}
+ data={'@context':'https://schema.org','@graph':[{'@type':'CollectionPage','name':page_title,'url':url,'description':desc,'inLanguage':'ko-KR','isPartOf':{'@type':'WebSite','name':'꿀픽온','url':BASE+'/'},'mainEntity':{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'url':BASE+attr(card,'href')} for i,card in enumerate(entries)]}},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'꿀픽온','item':BASE+'/'},{'@type':'ListItem','position':2,'name':title,'item':BASE+path(cat,1)}]+([{'@type':'ListItem','position':3,'name':str(page)+'페이지','item':url}] if page>1 else [])}]}
  h=h.replace('</head>','<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False)+'</script>\n</head>')
  if cat=='tools':h=h.replace('</head>','<link rel="stylesheet" href="/assets/tool-groups.css?v=47">\n</head>')
  return h
@@ -57,6 +57,7 @@ for old in dest.glob('*.html'):
  if re.fullmatch(r'(welfare|tax|work|life|tools)(-\d+)?\.html',old.name):old.unlink()
 paths=[]
 for cat,(title,desc) in CATS.items():
+ page_title='생활경제 혜택 계산기' if cat=='tools' else title
  matching=[a for a in guides if attr(a,'data-cat')==cat]
  related=[a for a in tools if cat in attr(a,'data-cats').split()]
  count=1 if cat=='tools' else max(1,math.ceil(len(matching)/6))
@@ -85,7 +86,7 @@ for cat,(title,desc) in CATS.items():
    extra='<section class="v18-block" aria-labelledby="category-guide-title"><h2 class="v18-sec-title" id="category-guide-title">생활경제 가이드</h2><div class="v18-guide-grid">'+''.join(cards)+'</div>'+pagination(cat,page,count)+'</section>'
    if related:extra+='<section class="v18-block" aria-labelledby="category-calc-title"><h2 class="v18-sec-title" id="category-calc-title">관련 계산기</h2><div class="v18-tool-grid">'+''.join(related)+'</div></section>'
   crumb=f'<nav class="v26-category-crumb" aria-label="현재 위치"><a href="/">홈</a> <span aria-hidden="true">›</span> '+(f'<a href="{path(cat,1)}">{title}</a> <span aria-hidden="true">›</span> <span aria-current="page">{page}페이지</span>' if page>1 else f'<span aria-current="page">{title}</span>')+'</nav>'
-  content='<!DOCTYPE html>\n<html lang="ko">\n'+category_head(cat,page,entries)+'\n<body class="v18-home v21-home v26-category">\n<a class="skip" href="#main">본문으로 바로가기</a>\n'+active_header(cat)+'\n<div class="mobile-backdrop" id="mobile-backdrop" hidden></div>\n<main id="main" class="wrap v18-main">'+crumb+'<header class="v26-category-head" data-category-theme="'+cat+'"><h1>'+title+'</h1><p>'+desc+'</p></header>'+extra+'</main>\n'+footer+'\n</body>\n</html>\n'
+  content='<!DOCTYPE html>\n<html lang="ko">\n'+category_head(cat,page,entries)+'\n<body class="v18-home v21-home v26-category">\n<a class="skip" href="#main">본문으로 바로가기</a>\n'+active_header(cat)+'\n<div class="mobile-backdrop" id="mobile-backdrop" hidden></div>\n<main id="main" class="wrap v18-main">'+crumb+'<header class="v26-category-head" data-category-theme="'+cat+'"><h1>'+page_title+'</h1><p>'+desc+'</p></header>'+extra+'</main>\n'+footer+'\n</body>\n</html>\n'
   (R/url.lstrip('/')).write_text(content)
 # Update category URLs in sitemap without fabricating updated article facts.
 p=R/'sitemap.xml';ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns);tree=ET.parse(p);root=tree.getroot()

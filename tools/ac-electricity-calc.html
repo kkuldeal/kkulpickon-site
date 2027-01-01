@@ -58,7 +58,7 @@
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "에어컨 전기요금 계산기", "description": "에어컨 소비전력, 평균 가동률, 하루 사용시간과 사용일수로 월 전력량 및 전기요금 참고액을 계산하고 100% 운전과 비교하세요.", "url": "https://kkulpickon.com/tools/ac-electricity-calc.html", "image": "https://kkulpickon.com/images/tool-ac-electricity-calc-thumb.webp", "inLanguage": "ko-KR", "isPartOf": {"@type": "WebSite", "name": "꿀픽온", "url": "https://kkulpickon.com/"}, "applicationCategory": "FinanceApplication", "operatingSystem": "All", "browserRequirements": "Requires JavaScript", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "인버터 에어컨은 항상 55%로 계산하면 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아닙니다. 실내외 온도와 설정 온도, 제품 효율에 따라 평균 소비전력이 달라집니다. 55%는 비교 예시입니다."}}, {"@type": "Question", "name": "냉방능력 6000W를 넣어도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아닙니다. 냉방능력과 소비전력은 다른 값입니다. 소비전력 또는 실제 측정한 평균 전력을 입력하세요."}}, {"@type": "Question", "name": "실제 청구액과 같은 금액인가요?", "acceptedAnswer": {"@type": "Answer", "text": "아닙니다. 주택용 저압 각 단계의 단가를 입력한 전력량 전체에 적용한 참고 금액입니다. 가구 전체 사용량, 누진 구간 변화와 기본요금은 별도 전기요금 계산기에서 확인하세요."}}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://kkulpickon.com/"}, {"@type": "ListItem", "position": 2, "name": "계산기", "item": "https://kkulpickon.com/category/tools.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://kkulpickon.com/"}, {"@type": "ListItem", "position": 2, "name": "혜택 계산기", "item": "https://kkulpickon.com/category/tools.html"}]}</script>
 <link rel="stylesheet" href="/assets/energy-tools.css?v=1">
 </head>
 <body class="v18-calcpage v26-subpage v26-calc">
@@ -80,7 +80,7 @@
       <a class="tab" href="/category/tax.html" data-tab="tax">세금·환급</a>
       <a class="tab" href="/category/work.html" data-tab="work">월급·퇴직</a>
       <a class="tab" href="/category/life.html" data-tab="life">생활비·절약</a>
-      <a class="tab active" href="/category/tools.html" data-tab="tools" aria-current="page">계산기</a>
+      <a class="tab active" href="/category/tools.html" data-tab="tools" aria-current="page">혜택 계산기</a>
     </div>
   </nav>
   <div class="mobile-menu" id="mobile-menu" hidden>
@@ -90,7 +90,7 @@
       <a class="m-tab" href="/category/tax.html" data-tab="tax">세금·환급</a>
       <a class="m-tab" href="/category/work.html" data-tab="work">월급·퇴직</a>
       <a class="m-tab" href="/category/life.html" data-tab="life">생활비·절약</a>
-      <a class="m-tab active" href="/category/tools.html" data-tab="tools" aria-current="page">계산기</a>
+      <a class="m-tab active" href="/category/tools.html" data-tab="tools" aria-current="page">혜택 계산기</a>
     </nav>
   </div>
 </header>
@@ -99,7 +99,7 @@
 
 <main id="main" class="wrap">
   <div class="v18-col v18-slim">
-    <nav class="v18-crumb" aria-label="현재 위치"><a href="/">홈</a><span class="v18-crumb-sep" aria-hidden="true">›</span><a href="/category/tools.html">계산기</a></nav>
+    <nav class="v18-crumb" aria-label="현재 위치"><a href="/">홈</a><span class="v18-crumb-sep" aria-hidden="true">›</span><a href="/category/tools.html">혜택 계산기</a></nav>
     <header class="v18-calc-head"><h1>에어컨 전기요금 계산기</h1><p class="v18-calc-sub">소비전력 · 평균 가동률 · 사용시간 비교</p></header>
     <section class="calc-card v18-input-card energy-input" id="energy-input" data-energy-tool="ac" aria-labelledby="input-title">
       <h2 class="calc-card-title" id="input-title">에어컨 사용 조건</h2>
@@ -111,7 +111,10 @@
       <h2 class="calc-card-title" id="result-title">에어컨 월 예상 전기세</h2>
       <div id="energy-result" class="calc-result v18-out" aria-live="polite"><p>입력한 조건을 계산하고 있어요.</p></div>
       <p class="el-input-note">주택용 저압 1·2·3단계 단가를 각각 전체 입력 사용량에 적용한 비교용 추정액입니다. 기본요금, 누진 구간 이동, 고압 계약, 할인, 슈퍼유저 요금은 반영하지 않으며 실제 추가 청구액이 아닙니다.</p>
-      <a class="v18-detail-link" href="#el-criteria">기준 자세히 보기 →</a>
+      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 기준 안내">
+        <p>예상 전기요금의 <span class="bs-cta-emphasis">평균 가동률과 단가 계산 방식</span>을 확인해 보세요.</p>
+        <a class="bs-cta-btn" href="#el-criteria" data-kkul-link-position="calculator-result" data-google-vignette="false">에어컨 계산 기준 보기</a>
+      </aside>
     </section>
     <section class="calc-card calc-prose"><h2 class="calc-card-title">계산 결과 해설</h2><p id="energy-explain"></p></section>
     <section class="calc-card"><h2 class="calc-card-title">함께 쓰면 좋은 도구</h2><div class="v18-chip-links"><a class="v18-pill" data-tool-group="utilities" href="/tools/appliance-electricity-calc.html">가전제품 전기세 계산기</a><a class="v18-pill" data-tool-group="utilities" href="/tools/heating-electricity-calc.html">겨울 난방기기 전기요금 계산기</a><a class="v18-pill" data-tool-group="utilities" href="/tools/energy-efficiency-calc.html">에너지효율등급 전기요금 계산기</a><a class="v18-pill" data-tool-group="utilities" href="/tools/electricity-calc.html">전기요금 계산기</a></div></section>

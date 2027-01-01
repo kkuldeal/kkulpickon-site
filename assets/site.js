@@ -9,7 +9,7 @@
     tax: ['세금·환급', '세금과 공제, 환급 기준을 확인하세요.'],
     work: ['월급·퇴직', '월급, 4대보험과 퇴직금 계산 기준을 확인하세요.'],
     life: ['생활비·절약', '바뀌는 할인·환급 혜택과 일상에서 바로 써먹는 절약 팁을 담았어요.'],
-    tools: ['계산기', '내 금액만 넣으면 유불리를 바로 비교해 드려요.']
+    tools: ['혜택 계산기', '내 금액만 넣으면 유불리를 바로 비교해 드려요.']
   };
   var ONNURI_PLACES = {
     market: { label: '전통시장', refund: 0.05, refundText: '5%' },
@@ -902,7 +902,7 @@
     var loadMoreBtn = $('load-more');
     var PAGE_SIZE = 6;
     var SECTION_LIMIT = { welfare: 3, tax: 3, work: 3, life: 3, tools: 4 };
-    var CAT_TITLE = { welfare: '지원금·복지', tax: '세금·환급', work: '월급·퇴직', life: '생활비·절약', tools: '계산기' };
+    var CAT_TITLE = { welfare: '지원금·복지', tax: '세금·환급', work: '월급·퇴직', life: '생활비·절약', tools: '혜택 계산기' };
 
     var entries = [];
     catGrids.forEach(function (g) {

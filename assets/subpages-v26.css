@@ -456,3 +456,42 @@ body.v26-subpage{--bg:#fff;--ink:#25354a;--sub:#536678;--accent:#427baf;--accent
   color:#C62828;
   font-weight:700;
 }
+
+
+/* V76 — calculator guidance uses the article CTA palette and responsive
+   intrinsic sizing. Calculator inputs, presets and action controls retain
+   their existing design and behaviour. */
+.v26-calc .v18-slim .kkul-calc-cta{
+  display:flex;flex-direction:column;align-items:stretch;gap:12px;
+  padding:18px 20px;border:1px solid #EDE5D5;border-radius:12px;background:#FFFBF2;
+  box-sizing:border-box;min-width:0;
+}
+.v26-calc .v18-slim .v18-calc-head:has(+ .kkul-calc-cta){margin-bottom:14px}
+.v26-calc .v18-slim .kkul-calc-cta.bs-cta--lead{margin:0 0 18px}
+.v26-calc .v18-slim .kkul-calc-cta.bs-cta--mid{margin:18px 0 0}
+.v26-calc .v18-slim .kkul-calc-cta p{
+  flex:0 1 auto;min-width:0;margin:0;text-align:left;overflow-wrap:anywhere;
+  color:#45586a;font-size:15px;line-height:1.65;
+}
+.v26-calc .v18-slim .kkul-calc-cta p .bs-cta-emphasis{display:inline;color:#C62828;font-weight:700}
+.v26-calc .v18-slim .kkul-calc-cta .bs-cta-btn{
+  display:flex;justify-content:center;align-items:center;align-self:center;
+  box-sizing:border-box;width:max-content;min-width:50%;max-width:100%;min-height:52px;
+  margin-inline:auto;padding:12px 14px;border:0;background:#E52528;color:#fff;
+  border-radius:8px;font-size:17px;font-weight:700;text-decoration:none;
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center;line-height:1.45;
+}
+.v26-calc .v18-slim .kkul-calc-cta .bs-cta-btn:hover{background:#CA2023;color:#fff}
+.v26-calc .v18-slim .kkul-calc-cta .bs-cta-btn:focus-visible{outline:2px solid #B91C1C;outline-offset:3px}
+@media(min-width:721px) and (max-width:1024px){
+  .v26-calc .v18-slim .kkul-calc-cta .bs-cta-btn{min-width:70%}
+}
+@media(max-width:720px){
+  .v26-calc .v18-slim .v18-calc-head:has(+ .kkul-calc-cta){margin-bottom:12px}
+  .v26-calc .v18-slim .kkul-calc-cta{padding:14px;gap:10px}
+  .v26-calc .v18-slim .kkul-calc-cta.bs-cta--lead{margin-bottom:14px}
+  .v26-calc .v18-slim .kkul-calc-cta p{font-size:14.5px}
+  .v26-calc .v18-slim .kkul-calc-cta .bs-cta-btn{
+    width:100%;min-width:0;max-width:100%;align-self:stretch;font-size:16px;min-height:50px;
+  }
+}
