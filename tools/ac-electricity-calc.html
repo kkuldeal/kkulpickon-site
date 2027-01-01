@@ -41,6 +41,7 @@
 
 <script defer src="/assets/site.js?v=36"></script>
 <script defer src="/assets/calculator-ui.js"></script>
+<script defer src="/assets/calculator-results.js"></script>
 <script defer src="/assets/v18.js"></script>
 <link rel="stylesheet" href="/assets/subpages-v26.css?v=46">
 <meta name="kkul:card-title" content="에어컨 전기요금 계산기">
@@ -109,11 +110,12 @@
     </section>
     <section class="calc-card calc-result-card" aria-labelledby="result-title">
       <h2 class="calc-card-title" id="result-title">에어컨 월 예상 전기세</h2>
-      <div id="energy-result" class="calc-result v18-out" aria-live="polite"><p>입력한 조건을 계산하고 있어요.</p></div>
+      <div id="energy-result" class="calc-result v18-out" aria-live="polite" data-kkul-result-kind="ac-electricity"><p>입력한 조건을 계산하고 있어요.</p></div>
       <p class="el-input-note">주택용 저압 1·2·3단계 단가를 각각 전체 입력 사용량에 적용한 비교용 추정액입니다. 기본요금, 누진 구간 이동, 고압 계약, 할인, 슈퍼유저 요금은 반영하지 않으며 실제 추가 청구액이 아닙니다.</p>
-      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 기준 안내">
-        <p>예상 전기요금의 <span class="bs-cta-emphasis">평균 가동률과 단가 계산 방식</span>을 확인해 보세요.</p>
-        <a class="bs-cta-btn" href="#el-criteria" data-kkul-link-position="calculator-result" data-google-vignette="false">에어컨 계산 기준 보기</a>
+      <p class="el-input-note kkul-calc-criteria-link"><a href="#el-criteria" data-google-vignette="false">계산 기준 자세히 보기</a></p>
+      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 결과 관련 안내">
+        <p>에어컨의 참고 전기세가 실제 고지서에 그대로 더해지는 것은 아니에요. <span class="bs-cta-emphasis">가구 전체 사용량 기준 청구액</span>을 계산해 보세요.</p>
+        <a class="bs-cta-btn" href="/tools/electricity-calc.html" data-kkul-link-position="calculator-result">전체 전기요금 계산하기</a>
       </aside>
     </section>
     <section class="calc-card calc-prose"><h2 class="calc-card-title">계산 결과 해설</h2><p id="energy-explain"></p></section>

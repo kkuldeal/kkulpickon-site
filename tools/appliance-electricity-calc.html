@@ -41,6 +41,7 @@
 
 <script defer src="/assets/site.js?v=36"></script>
 <script defer src="/assets/calculator-ui.js"></script>
+<script defer src="/assets/calculator-results.js"></script>
 <script defer src="/assets/v18.js"></script>
 <link rel="stylesheet" href="/assets/subpages-v26.css?v=46">
 <meta name="kkul:card-title" content="가전제품 전기세 계산기">
@@ -109,14 +110,16 @@
     </section>
     <section class="calc-card calc-result-card" aria-labelledby="result-title">
       <h2 class="calc-card-title" id="result-title">월 예상 사용량과 전기세</h2>
-      <div id="energy-result" class="calc-result v18-out" aria-live="polite"><p>입력한 조건을 계산하고 있어요.</p></div>
+      <div id="energy-result" class="calc-result v18-out" aria-live="polite" data-kkul-result-kind="appliance-electricity"><p>입력한 조건을 계산하고 있어요.</p></div>
       <p class="el-input-note">주택용 저압 1·2·3단계 단가를 각각 전체 입력 사용량에 적용한 비교용 추정액입니다. 기본요금, 누진 구간 이동, 고압 계약, 할인, 슈퍼유저 요금은 반영하지 않으며 실제 추가 청구액이 아닙니다.</p>
-      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 기준 안내">
-        <p>예상 비용의 <span class="bs-cta-emphasis">사용량과 단가 적용 방식</span>을 확인해 실제 고지서와 비교해 보세요.</p>
-        <a class="bs-cta-btn" href="#el-criteria" data-kkul-link-position="calculator-result" data-google-vignette="false">전기요금 기준 확인하기</a>
+      <details id="energy-details" class="kkul-result-details" hidden><summary>제품별 상세 내역 보기</summary><div class="kkul-result-detail-body"><p class="el-input-note">2단계 단가를 가정한 제품별 비교입니다.</p><div class="table-wrap energy-table" tabindex="0" role="region" aria-label="전기요금 비교표"><table><thead><tr><th scope="col">제품</th><th scope="col">월 사용량 (kWh)</th><th scope="col">2단계 비용 (원)</th></tr></thead><tbody id="energy-rows"></tbody></table></div></div></details>
+      <p class="el-input-note kkul-calc-criteria-link"><a href="#el-criteria" data-google-vignette="false">계산 기준 자세히 보기</a></p>
+      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 결과 관련 안내">
+        <p>가전별 참고 비용과 실제 청구액은 다를 수 있습니다. <span class="bs-cta-emphasis">가구 전체 사용량의 누진제 적용 요금</span>도 계산해 보세요.</p>
+        <a class="bs-cta-btn" href="/tools/electricity-calc.html" data-kkul-link-position="calculator-result">전체 전기요금 계산하기</a>
       </aside>
     </section>
-    <section class="calc-card calc-prose"><h2 class="calc-card-title">계산 결과 해설</h2><p id="energy-explain"></p><div id="energy-details" hidden><h3 class="el-section-title">제품별 전력량과 참고 비용</h3><p class="el-input-note">2단계 단가를 가정한 제품별 비교입니다.</p><div class="table-wrap energy-table" tabindex="0" role="region" aria-label="전기요금 비교표"><table><thead><tr><th scope="col">제품</th><th scope="col">월 사용량 (kWh)</th><th scope="col">2단계 비용 (원)</th></tr></thead><tbody id="energy-rows"></tbody></table></div></div></section>
+    <section class="calc-card calc-prose"><h2 class="calc-card-title">계산 결과 해설</h2><p id="energy-explain"></p></section>
     <section class="calc-card"><h2 class="calc-card-title">함께 쓰면 좋은 도구</h2><div class="v18-chip-links"><a class="v18-pill" data-tool-group="utilities" href="/tools/heating-electricity-calc.html">겨울 난방기기 전기요금 계산기</a><a class="v18-pill" data-tool-group="utilities" href="/tools/ac-electricity-calc.html">에어컨 전기요금 계산기</a><a class="v18-pill" data-tool-group="utilities" href="/tools/energy-efficiency-calc.html">에너지효율등급 전기요금 계산기</a><a class="v18-pill" data-tool-group="utilities" href="/tools/electricity-calc.html">전기요금 계산기</a></div></section>
     <section class="calc-card calc-prose" id="el-criteria"><details class="el-sources"><summary><h2 class="calc-card-title">계산 기준 · 공식 자료</h2></summary><ul class="v18-crit-list"><li><strong>월 사용량</strong> 소비전력(W) ÷ 1,000 × 하루 사용시간 × 월 사용일수 × 평균 가동률(해당 시).</li><li><strong>저압 전력량 단가</strong> 1단계 120원, 2단계 214.6원, 3단계 307.3원/kWh.</li><li><strong>부가 요금</strong> 기후환경요금 9원/kWh, 연료비조정단가 +5원/kWh(2027년 1분기), 부가가치세 10%, 기금 2.7%. 비교 금액은 10원 단위 반올림.</li><li>실제 전기요금은 가구 전체 사용량에 누진 구간별로 적용합니다. 이후 요율 변경은 공식 공지에 따릅니다.</li></ul><ul class="v18-src-list"><li><a href="https://cyber.kepco.co.kr/ckepco/front/jsp/CY/E/E/CYEEHP00101.jsp" target="_blank" rel="noopener noreferrer"><span class="v18-src-txt">한국전력 · 주택용 전기요금표</span></a></li><li><a href="https://www.kepco.co.kr/home/media/newsroom/notice/boardView.do?boardMngNo=14&amp;boardNo=2872" target="_blank" rel="noopener noreferrer"><span class="v18-src-txt">한국전력 · 2027년 1분기 연료비조정단가</span></a></li><li><a href="https://kesis.keei.re.kr/boardDownload.es?bid=0019&amp;list_no=2603&amp;seq=1#page=12" target="_blank" rel="noopener noreferrer"><span class="v18-src-txt">에너지경제연구원 · 기후환경요금 및 연료비조정단가</span></a></li><li><a href="https://www.law.go.kr/lsInfoP.do?efYd=20261216&amp;lsiSeq=292641" target="_blank" rel="noopener noreferrer"><span class="v18-src-txt">국가법령정보센터 · 전기사업법 시행령 제36조</span></a></li></ul></details></section>
     <section class="calc-card"><h2 class="calc-card-title">자주 묻는 질문</h2><div class="v18-faq"><details class="v18-faq-item"><summary><span class="v18-faq-q">소비전력은 자동으로 입력되나요?</span></summary><div class="v18-faq-a"><p>제품을 선택하면 대표 예시값이 입력됩니다. 같은 종류라도 모델마다 소비전력이 다르므로 제품 표시 또는 측정값을 확인하세요.</p></div></details><details class="v18-faq-item"><summary><span class="v18-faq-q">온풍기 2000W를 하루 4시간 쓰면 얼마인가요?</span></summary><div class="v18-faq-a"><p>30일 동안 계속 정격출력으로 작동한다면 240kWh입니다. 저압 단계별 참고 금액을 계산해 비교할 수 있습니다.</p></div></details><details class="v18-faq-item"><summary><span class="v18-faq-q">냉장고와 에어컨은 정격출력으로 계속 작동하나요?</span></summary><div class="v18-faq-a"><p>아닙니다. 온도 조절과 압축기 운전으로 평균 소비전력이 달라집니다. 측정한 평균 W를 입력하면 더 현실적입니다.</p></div></details><details class="v18-faq-item"><summary><span class="v18-faq-q">실제 청구액과 같은 금액인가요?</span></summary><div class="v18-faq-a"><p>아닙니다. 주택용 저압 각 단계의 단가를 입력한 전력량 전체에 적용한 참고 금액입니다. 가구 전체 사용량, 누진 구간 변화와 기본요금은 별도 전기요금 계산기에서 확인하세요.</p></div></details></div></section>

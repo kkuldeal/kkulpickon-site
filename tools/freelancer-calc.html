@@ -110,6 +110,7 @@
 </script>
 <script defer src="/assets/site.js?v=36"></script>
 <script defer src="/assets/calculator-ui.js"></script>
+<script defer src="/assets/calculator-results.js"></script>
 <script defer src="/assets/v18.js"></script>
 <link rel="stylesheet" href="/assets/subpages-v26.css?v=46">
 <meta name="kkul:card-title" content="프리랜서 원천징수 계산기">
@@ -162,10 +163,6 @@
       <p class="v18-calc-sub">3.3% → 2.2% · 지급일 기준 · 업종별 제외</p>
     </header>
 
-    <aside class="bs-cta bs-cta--lead kkul-calc-cta" aria-label="계산 기준 안내">
-      <p>원천징수율은 <span class="bs-cta-emphasis">지급일과 업종</span>에 따라 달라질 수 있어요. 내게 적용되는 기준을 먼저 살펴보세요.</p>
-      <a class="bs-cta-btn" href="../posts/freelancer-tax-2027.html" data-kkul-link-position="calculator-lead">업종별 기준 확인하기</a>
-    </aside>
 
     <!-- ▎지급액·업종 입력 (기본 화면에 바로 노출 · 탭 없음) -->
     <section class="calc-card v18-input-card" aria-labelledby="fc2-input-title">
@@ -203,7 +200,11 @@
         <h2 class="calc-card-title" id="fc2-result-title">예상 원천징수 · 실수령액</h2>
         <span class="v18-result-note">2026.12.27 기준</span>
       </div>
-      <div class="calc-result v18-out" id="fc2-out" aria-live="polite"></div>
+      <div class="calc-result v18-out" id="fc2-out" aria-live="polite" data-kkul-result-kind="freelancer"></div>
+      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 결과 관련 안내">
+        <p>실수령액이 늘어도 최종 세금이 줄어드는 것은 아니에요. <span class="bs-cta-emphasis">2.2% 적용 제외 업종과 지급일 기준</span>을 함께 확인해 보세요.</p>
+        <a class="bs-cta-btn" href="../posts/freelancer-tax-2027.html" data-kkul-link-position="calculator-result">내 업종 적용 기준 확인하기</a>
+      </aside>
     </section>
 
     <!-- ▎지급액별 2026 · 2027 비교표 -->

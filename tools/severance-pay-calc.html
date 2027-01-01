@@ -142,6 +142,7 @@
 </script>
 <script defer src="/assets/site.js?v=36"></script>
 <script defer src="/assets/calculator-ui.js"></script>
+<script defer src="/assets/calculator-results.js"></script>
 <script defer src="/assets/v18.js"></script>
 <link rel="stylesheet" href="/assets/subpages-v26.css?v=46">
 <meta name="kkul:card-title" content="퇴직금 실수령액 계산기">
@@ -194,10 +195,6 @@
       <p class="v18-calc-sub">평균임금·통상임금 적용 및 예상 퇴직소득세</p>
     </header>
 
-    <aside class="bs-cta bs-cta--lead kkul-calc-cta" aria-label="계산 기준 안내">
-      <p>근무기간과 근로시간에 따라 <span class="bs-cta-emphasis">퇴직금 지급 대상</span>이 달라질 수 있습니다.</p>
-      <a class="bs-cta-btn" href="../posts/severance-pay-guide.html" data-kkul-link-position="calculator-lead">퇴직금 기준 확인하기</a>
-    </aside>
 
     <!-- ▎재직·급여 입력 (기본 화면에 바로 노출 · 탭 없음) -->
     <section class="calc-card v18-input-card" aria-labelledby="sv-input-title">
@@ -255,7 +252,11 @@
         <h2 class="calc-card-title" id="sv-result-title">예상 실수령액</h2>
         <span class="v18-result-note">2026.12.28 기준</span>
       </div>
-      <div class="calc-result v18-out" id="sv-out" aria-live="polite"></div>
+      <div class="calc-result v18-out" id="sv-out" aria-live="polite" data-kkul-result-kind="severance-pay"></div>
+      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 결과 관련 안내">
+        <p>예상 실수령액과 회사가 정산한 금액이 다르다면 <span class="bs-cta-emphasis">평균임금·통상임금 적용 기준</span>부터 비교해 보세요.</p>
+        <a class="bs-cta-btn" href="../posts/severance-pay-guide.html" data-kkul-link-position="calculator-result">퇴직금 지급기준 확인하기</a>
+      </aside>
     </section>
 
     <!-- ▎퇴직소득세 공제·기본세율 기준표 -->

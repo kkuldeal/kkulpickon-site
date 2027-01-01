@@ -110,6 +110,7 @@
 </script>
 <script defer src="/assets/site.js?v=36"></script>
 <script defer src="/assets/calculator-ui.js"></script>
+<script defer src="/assets/calculator-results.js"></script>
 <script defer src="/assets/v18.js"></script>
 <link rel="stylesheet" href="/assets/subpages-v26.css?v=46">
 <meta name="kkul:card-title" content="최저임금 계산기">
@@ -241,10 +242,10 @@
         <h2 class="calc-card-title" id="mw2-result-title">예상 실수령액</h2>
         <span class="v18-result-note">2026.12.27 기준</span>
       </div>
-      <div class="calc-result v18-out" id="mw2-out" aria-live="polite"></div>
-      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 기준 안내">
-        <p>예상 월급을 실제 급여와 비교할 때는 <span class="bs-cta-emphasis">주휴수당 적용 조건</span>도 살펴보세요.</p>
-        <a class="bs-cta-btn" href="../posts/minimum-wage-2027.html" data-kkul-link-position="calculator-result">주휴수당 기준 확인하기</a>
+      <div class="calc-result v18-out" id="mw2-out" aria-live="polite" data-kkul-result-kind="minimum-wage"></div>
+      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 결과 관련 안내">
+        <p>예상 월급이 급여명세서와 다르다면 <span class="bs-cta-emphasis">주휴수당 적용 조건과 공제 기준</span>을 비교해 보세요.</p>
+        <a class="bs-cta-btn" href="../posts/minimum-wage-2027.html" data-kkul-link-position="calculator-result">주휴수당 적용조건 확인하기</a>
       </aside>
     </section>
 

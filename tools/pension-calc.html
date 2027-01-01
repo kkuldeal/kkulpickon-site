@@ -110,6 +110,7 @@
 </script>
 <script defer src="/assets/site.js?v=36"></script>
 <script defer src="/assets/calculator-ui.js"></script>
+<script defer src="/assets/calculator-results.js"></script>
 <script defer src="/assets/v18.js"></script>
 <link rel="stylesheet" href="/assets/subpages-v26.css?v=46">
 <meta name="kkul:card-title" content="연금저축·IRP 세액공제 계산기">
@@ -205,10 +206,10 @@
         <h2 class="calc-card-title" id="pc2-result-title">예상 세액공제</h2>
         <span class="v18-result-note">2026.12.27 기준</span>
       </div>
-      <div class="calc-result v18-out" id="pc2-out" aria-live="polite"></div>
-      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 기준 안내">
-        <p>예상 공제액을 해석하려면 <span class="bs-cta-emphasis">납입 한도와 공제율</span>도 함께 살펴보세요.</p>
-        <a class="bs-cta-btn" href="../posts/pension-irp-deadline-2026.html" data-kkul-link-position="calculator-result">연금공제 기준 확인하기</a>
+      <div class="calc-result v18-out" id="pc2-out" aria-live="polite" data-kkul-result-kind="pension"></div>
+      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 결과 관련 안내">
+        <p>예상 세액공제액이 그대로 환급되는 것은 아니에요. <span class="bs-cta-emphasis">납입 한도와 실제 공제 가능 조건</span>을 함께 확인해 보세요.</p>
+        <a class="bs-cta-btn" href="../posts/pension-irp-deadline-2026.html" data-kkul-link-position="calculator-result">연금공제 적용조건 확인하기</a>
       </aside>
     </section>
 

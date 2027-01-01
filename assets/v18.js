@@ -275,7 +275,7 @@
         if (blockCalcs) blockCalcs.hidden = false;
         if (blockGuides) blockGuides.hidden = true;
         if (pageNav) pageNav.hidden = true;
-        if (calcTitle) calcTitle.textContent = '생활경제 혜택 계산기';
+        if (calcTitle) calcTitle.textContent = '혜택 계산기';
         if (guideTitle) guideTitle.textContent = name;
 
         return;
@@ -467,6 +467,7 @@
     function renderBp() {
       var st = bpState();
       bpOut.innerHTML = bpHeroHtml(st) + bp2026DlHtml(st) + bp2027DlHtml(st) + bpNoteHtml(st);
+      if (window.KKULResultDetails) window.KKULResultDetails.fold(bpOut);
       var tierRows = $all('tr[data-bp-tier]');
       tierRows.forEach(function (tr) {
         tr.classList.toggle('is-active', !st.r27.unknown && tr.getAttribute('data-bp-tier') === st.tier);
@@ -589,6 +590,7 @@
         receipt('2027년 최저임금 계산 결과', rows) +
         (r.belowMin ? '<p class="v18-out-warn">입력한 시급 ' + comma(r.rate) + '원은 2027년 최저임금 10,700원보다 낮아요.</p>' : '') +
         '<p class="v18-out-note">4대보험·소득세는 예상치예요. 장기요양 0.9994%는 2026.12.22 국무회의 의결값으로 공포 확인이 필요하고, 소득세는 2026년 개정 간이세액표 기준이에요.</p>';
+      if (window.KKULResultDetails) window.KKULResultDetails.fold(mwOut);
     };
 
     [mwRate, mwHours, mwOther, mwFamily, mwKids].forEach(function (el) {
@@ -650,6 +652,7 @@
         receipt('2027년 4대보험 변동 계산 결과', rows) +
         (r.capped ? '<p class="v18-out-warn">국민연금은 기준소득월액 상한 659만 원까지만 부과돼요.</p>' : '') +
         '<p class="v18-out-note">2026.12.27 확인 기준이에요. 장기요양 0.9994%는 2026.12.22 국무회의 의결(2027년 1월분부터) 기준이고, 각 보험료는 10원 미만을 버려 실제 급여명세서와 몇 원 차이가 날 수 있어요.</p>';
+      if (window.KKULResultDetails) window.KKULResultDetails.fold(scOut);
     };
 
     if (scSalary) {
@@ -701,6 +704,7 @@
         receipt('프리랜서 원천징수 계산 결과', rows) +
         (r.excluded ? '<p class="v18-out-warn">' + r.jobLabel + '은 2027년에도 3.3%가 그대로 유지돼요.</p>' : '') +
         '<p class="v18-out-note">2027년 2.2%는 미리 떼는 세금만 줄어드는 거라 5월 종합소득세 총 세액은 그대로예요. 기준은 일한 날이 아니라 지급일이에요.</p>';
+      if (window.KKULResultDetails) window.KKULResultDetails.fold(fcOut);
     };
 
     if (fcAmount) {
@@ -765,6 +769,7 @@
         (r.pensionExcess > 0 ? '<p class="v18-out-warn">연금저축에 600만 원을 넘겨 넣은 ' + KP.formatWon(r.pensionExcess) + '은 세액공제 대상이 아니에요.</p>' : '') +
         (r.irpExcess > 0 ? '<p class="v18-out-warn">IRP·DC 납입액 중 ' + KP.formatWon(r.irpExcess) + '은 합산 한도 900만 원을 넘어 공제에서 빠져요.</p>' : '') +
         '<p class="v18-out-note">세액공제는 결정세액에서 빼는 금액이라 낼 세금이 없으면 효과도 0원이에요. 실제 환급액은 기납부세액에 따라 달라져요.</p>';
+      if (window.KKULResultDetails) window.KKULResultDetails.fold(pcOut);
     };
 
     [pcPension, pcIrp, pcTax].forEach(function (el) {
@@ -813,6 +818,7 @@
         hero(comma(Math.round(r.benefit27 * 10000)), r.placeLabel + ' · 선할인 5% + 환급 ' + r.refundText + ' = ' + totalRate + '%') +
         receipt('디지털 온누리 혜택 계산 결과', rows) +
         '<p class="v18-out-note">2026년 7% 할인은 12월 24일 오후 3시 예산 소진으로 종료됐고, 2027년 1월 1일 이후 구매분부터 환급 대상이에요. 환급률은 2026.12.23 중기부 발표 기준이에요.</p>';
+      if (window.KKULResultDetails) window.KKULResultDetails.fold(oncOut);
     };
 
     if (oncAmount) {
@@ -872,6 +878,7 @@
         receipt('혼인세액공제·혼인지원금 비교 결과', rows) +
         '<p class="v18-out-note">2027년 혼인지원금은 정부안(부부 100만 원)이며 근거 법안(의안 2222265)이 국회 심사 중이라 지급이 확정되지 않았어요. 미확정 지원금을 근거로 신고 시기를 추천하지 않아요.</p>' +
         (tip ? '<p class="v18-out-note">' + tip + '</p>' : '');
+      if (window.KKULResultDetails) window.KKULResultDetails.fold(mvOut);
     };
 
     [mvMe, mvSp, mvMeOther, mvSpOther].forEach(function (el) {
@@ -1039,6 +1046,7 @@
 
       svOut.innerHTML = badgeRow(badge, bcls) + hero(comma(net), meta) +
         receipt('퇴직금·퇴직소득세 계산 결과', rows) + irpHtml + warn + note;
+      if (window.KKULResultDetails) window.KKULResultDetails.fold(svOut);
     };
 
     [svHire, svLeave, svPay, svBonus, svLeavePay, svWeekly, svOrdinary].forEach(function (el) {

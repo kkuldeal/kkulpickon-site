@@ -495,3 +495,37 @@ body.v26-subpage{--bg:#fff;--ink:#25354a;--sub:#536678;--accent:#427baf;--accent
     width:100%;min-width:0;max-width:100%;align-self:stretch;font-size:16px;min-height:50px;
   }
 }
+
+/* V77 — compact calculator results. Essential values and qualifications are
+   always visible; secondary items use an accessible native details element. */
+.v26-calc .v18-slim .kkul-result-details{
+  margin:14px 0 0;min-width:0;box-sizing:border-box;
+  border:1px solid #DCE5ED;border-radius:10px;background:#fff;
+}
+.v26-calc .v18-slim .kkul-result-details>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:50px;padding:10px 14px;color:#30465e;font-size:16px;font-weight:700;
+  line-height:1.45;cursor:pointer;list-style:none;word-break:keep-all;
+}
+.v26-calc .v18-slim .kkul-result-details>summary::-webkit-details-marker{display:none}
+.v26-calc .v18-slim .kkul-result-details>summary::after{
+  content:"+";flex:none;color:#536678;font-size:22px;font-weight:600;line-height:1;
+}
+.v26-calc .v18-slim .kkul-result-details[open]>summary::after{content:"−"}
+.v26-calc .v18-slim .kkul-result-details>summary:hover{background:#F1F5FA;border-radius:9px}
+.v26-calc .v18-slim .kkul-result-details>summary:focus-visible{outline:2px solid #285b89;outline-offset:2px;border-radius:9px}
+.v26-calc .v18-slim .kkul-result-detail-body{
+  display:grid;gap:12px;min-width:0;padding:12px;border-top:1px solid #E3EAF0;
+}
+.v26-calc .v18-slim .kkul-result-details:not([open])>.kkul-result-detail-body{display:none}
+.v26-calc .v18-slim .kkul-result-detail-body .calc-receipt{margin:0;min-width:0}
+.v26-calc .v18-slim .kkul-result-detail-body .v18-rcap{margin:2px 0 0}
+.v26-calc .v18-slim .kkul-calc-criteria-link{margin:10px 0 0}
+.v26-calc .v18-slim .kkul-calc-criteria-link a{color:#285b89;text-decoration:underline;text-underline-offset:3px}
+.v26-calc .v18-slim .kkul-calc-criteria-link a:focus-visible{outline:2px solid #285b89;outline-offset:3px}
+.v26-calc .v18-slim .kkul-calc-cta.bs-cta--mid{margin:16px 0 0}
+@media(max-width:720px){
+  .v26-calc .v18-slim .kkul-result-details>summary{font-size:15.5px;min-height:48px;padding:10px 12px}
+  .v26-calc .v18-slim .kkul-result-detail-body{padding:10px;gap:10px}
+  .v26-calc .v18-slim .kkul-calc-cta.bs-cta--mid{margin-top:14px}
+}

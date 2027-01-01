@@ -110,6 +110,7 @@
 </script>
 <script defer src="/assets/site.js?v=36"></script>
 <script defer src="/assets/calculator-ui.js"></script>
+<script defer src="/assets/calculator-results.js"></script>
 <script defer src="/assets/v18.js"></script>
 <link rel="stylesheet" href="/assets/subpages-v26.css?v=46">
 <meta name="kkul:card-title" content="혼인세액공제 계산기">
@@ -162,10 +163,6 @@
       <p class="v18-calc-sub">2026년 혼인세액공제(확정) vs 2027년 혼인지원금(미확정)</p>
     </header>
 
-    <aside class="bs-cta bs-cta--lead kkul-calc-cta" aria-label="계산 기준 안내">
-      <p>혼인신고 연도에 따라 <span class="bs-cta-emphasis">적용 가능한 공제와 지원 조건</span>이 다릅니다. 확정 여부도 함께 살펴보세요.</p>
-      <a class="bs-cta-btn" href="../posts/marriage-tax-2026.html" data-kkul-link-position="calculator-lead">혼인공제 기준 확인하기</a>
-    </aside>
 
     <!-- ▎예상 산출세액 입력 (기본 화면에 바로 노출 · 탭 없음) -->
     <section class="calc-card v18-input-card" aria-labelledby="mv2-input-title">
@@ -203,7 +200,11 @@
         <h2 class="calc-card-title" id="mv2-result-title">예상 혜택 비교</h2>
         <span class="v18-result-note">2026.12.27 기준</span>
       </div>
-      <div class="calc-result v18-out" id="mv2-out" aria-live="polite"></div>
+      <div class="calc-result v18-out" id="mv2-out" aria-live="polite" data-kkul-result-kind="marriage"></div>
+      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 결과 관련 안내">
+        <p>예상 공제액을 실제로 적용받으려면 <span class="bs-cta-emphasis">혼인신고 연도와 남은 세액에 따른 조건</span>도 알아야 합니다.</p>
+        <a class="bs-cta-btn" href="../posts/marriage-tax-2026.html" data-kkul-link-position="calculator-result">혼인공제 적용조건 확인하기</a>
+      </aside>
     </section>
 
     <!-- ▎혼인세액공제 기준표 -->

@@ -110,6 +110,7 @@
 </script>
 <script defer src="/assets/site.js?v=36"></script>
 <script defer src="/assets/calculator-ui.js"></script>
+<script defer src="/assets/calculator-results.js"></script>
 <script defer src="/assets/v18.js"></script>
 <link rel="stylesheet" href="/assets/subpages-v26.css?v=46">
 <meta name="kkul:card-title" content="디지털 온누리상품권 계산기">
@@ -162,10 +163,6 @@
       <p class="v18-calc-sub">2027년 선할인 5% + 사용처별 환급 비교</p>
     </header>
 
-    <aside class="bs-cta bs-cta--lead kkul-calc-cta" aria-label="계산 기준 안내">
-      <p>상품권 구매 시점과 사용처에 따라 <span class="bs-cta-emphasis">실제 할인·환급 조건</span>이 달라질 수 있어요.</p>
-      <a class="bs-cta-btn" href="../posts/onnuri-2027.html" data-kkul-link-position="calculator-lead">사용처별 혜택 확인하기</a>
-    </aside>
 
     <!-- ▎구매 금액·사용처 입력 (기본 화면에 바로 노출 · 탭 없음) -->
     <section class="calc-card v18-input-card" aria-labelledby="onc-input-title">
@@ -201,7 +198,11 @@
         <h2 class="calc-card-title" id="onc-result-title">예상 혜택</h2>
         <span class="v18-result-note">2026.12.27 기준</span>
       </div>
-      <div class="calc-result v18-out" id="onc-out" aria-live="polite"></div>
+      <div class="calc-result v18-out" id="onc-out" aria-live="polite" data-kkul-result-kind="onnuri"></div>
+      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 결과 관련 안내">
+        <p>계산된 혜택을 실제로 받으려면 <span class="bs-cta-emphasis">구매 시점과 사용처별 환급 조건</span>을 함께 확인해야 해요.</p>
+        <a class="bs-cta-btn" href="../posts/onnuri-2027.html" data-kkul-link-position="calculator-result">온누리 환급조건 확인하기</a>
+      </aside>
     </section>
 
     <!-- ▎사용처별 혜택 비교표 -->

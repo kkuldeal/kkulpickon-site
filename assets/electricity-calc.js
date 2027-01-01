@@ -112,6 +112,7 @@
     const superText=after.superUsage>0?' 여름·겨울 1,000kWh 초과분 '+kwh(after.superUsage)+'에는 슈퍼유저 단가가 적용됩니다.':'';
     $('el-explain').textContent='월 전체 '+kwh(after.usage)+'에 '+(contract==='low'?'주택용 저압':'주택용 고압')+' 및 '+seasonNames[season]+'의 '+after.tier+'단계 기본요금과 구간별 전력량요금을 반영했습니다.'+superText;
     renderTier(after);
+    if(root.KKULResultDetails)root.KKULResultDetails.fold($('el-out'));
   }
   bindInputs(refresh);
   refresh();

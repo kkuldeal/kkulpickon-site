@@ -41,6 +41,7 @@
 
 <script defer src="/assets/site.js?v=36"></script>
 <script defer src="/assets/calculator-ui.js"></script>
+<script defer src="/assets/calculator-results.js"></script>
 <script defer src="/assets/v18.js"></script>
 <link rel="stylesheet" href="/assets/subpages-v26.css?v=46">
 <meta name="kkul:card-title" content="겨울 난방기기 전기요금 계산기">
@@ -109,11 +110,12 @@
     </section>
     <section class="calc-card calc-result-card" aria-labelledby="result-title">
       <h2 class="calc-card-title" id="result-title">기기별 월 전기요금 비교</h2>
-      <div id="energy-result" class="calc-result v18-out" aria-live="polite"><p>입력한 조건을 계산하고 있어요.</p></div><div id="energy-compare"><div class="table-wrap energy-table" role="region" tabindex="0" aria-label="계산 결과 비교표"><table><thead><tr><th scope="col">기기</th><th scope="col">사용량 (kWh)</th><th scope="col">1단계 (원)</th><th scope="col">2단계 (원)</th><th scope="col">3단계 (원)</th></tr></thead><tbody id="energy-compare-rows"></tbody></table></div></div>
+      <div id="energy-result" class="calc-result v18-out" aria-live="polite" data-kkul-result-kind="heating-electricity"><p>입력한 조건을 계산하고 있어요.</p></div><div id="energy-compare"><div class="table-wrap energy-table" role="region" tabindex="0" aria-label="계산 결과 비교표"><table><thead><tr><th scope="col">기기</th><th scope="col">사용량 (kWh)</th><th scope="col">1단계 (원)</th><th scope="col">2단계 (원)</th><th scope="col">3단계 (원)</th></tr></thead><tbody id="energy-compare-rows"></tbody></table></div></div>
       <p class="el-input-note">주택용 저압 1·2·3단계 단가를 각각 전체 입력 사용량에 적용한 비교용 추정액입니다. 기본요금, 누진 구간 이동, 고압 계약, 할인, 슈퍼유저 요금은 반영하지 않으며 실제 추가 청구액이 아닙니다.</p>
-      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 기준 안내">
-        <p>기기별 비용 차이가 생기는 이유를 <span class="bs-cta-emphasis">소비전력·가동시간 계산식</span>에서 확인할 수 있어요.</p>
-        <a class="bs-cta-btn" href="#el-criteria" data-kkul-link-position="calculator-result" data-google-vignette="false">난방기기 계산 기준 보기</a>
+      <p class="el-input-note kkul-calc-criteria-link"><a href="#el-criteria" data-google-vignette="false">계산 기준 자세히 보기</a></p>
+      <aside class="bs-cta bs-cta--mid kkul-calc-cta" aria-label="계산 결과 관련 안내">
+        <p>같은 온풍기라도 소비전력과 사용시간에 따라 비용이 달라져요. <span class="bs-cta-emphasis">실제 사용시간별 추가 전기요금 사례</span>를 비교해 보세요.</p>
+        <a class="bs-cta-btn" href="/posts/heater-electricity-cost.html" data-kkul-link-position="calculator-result">온풍기 전기세 비교하기</a>
       </aside>
     </section>
     <section class="calc-card calc-prose"><h2 class="calc-card-title">계산 결과 해설</h2><p id="energy-explain"></p></section>

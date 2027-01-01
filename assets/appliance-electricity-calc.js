@@ -119,6 +119,7 @@
   function refresh(){
     $('energy-warning').hidden=true;
     ({app,heating,ac,efficiency:eff}[mode])();
+    if(root.KKULResultDetails)root.KKULResultDetails.fold(out);
   }
   input.addEventListener('input',e=>{if(e.target.matches('input[type="number"]'))refresh();});
   input.addEventListener('change',e=>{if(e.target.matches('select')&&e.target.id!=='eff-unit'&&!e.target.matches('.el-device-type'))refresh();});

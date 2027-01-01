@@ -33,7 +33,7 @@ def active_header(cat):
  return re.sub(r'<a class="(?:m-)?tab(?: active)?"[^>]*>',edit,header)
 def path(cat,page):return '/category/'+cat+('' if page==1 else '-'+str(page))+'.html'
 def category_head(cat,page,entries):
- title,desc=CATS[cat]; page_title='생활경제 혜택 계산기' if cat=='tools' else title; url=BASE+path(cat,page); name=page_title+(' · '+str(page)+'페이지' if page>1 else '')+' | 꿀픽온'
+ title,desc=CATS[cat]; page_title=title; url=BASE+path(cat,page); name=page_title+(' · '+str(page)+'페이지' if page>1 else '')+' | 꿀픽온'
  h=re.sub(r'(/assets/home-v21\.css)(?:\?v=\d+)?(?=")',r'\1?v=39',head)
  h=re.sub(r'<title>.*?</title>','<title>'+html.escape(name)+'</title>',h,flags=re.S)
  h=re.sub(r'(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*(">)',lambda m:m[1]+html.escape(desc,quote=True)+m[2],h)
@@ -57,7 +57,7 @@ for old in dest.glob('*.html'):
  if re.fullmatch(r'(welfare|tax|work|life|tools)(-\d+)?\.html',old.name):old.unlink()
 paths=[]
 for cat,(title,desc) in CATS.items():
- page_title='생활경제 혜택 계산기' if cat=='tools' else title
+ page_title=title
  matching=[a for a in guides if attr(a,'data-cat')==cat]
  related=[a for a in tools if cat in attr(a,'data-cats').split()]
  count=1 if cat=='tools' else max(1,math.ceil(len(matching)/6))

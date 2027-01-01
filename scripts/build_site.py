@@ -174,11 +174,12 @@ def sitemap(out,entries):
 # Version only the shared calculator UI assets, using their actual bytes. This
 # updates generated Pages HTML without changing source-page URLs or the assets.
 CALCULATOR_UI_ASSETS=('/assets/v18.css','/assets/v18.js','/assets/tool-groups.css','/assets/site.js')
+CALCULATOR_RESULT_ASSETS=('/assets/calculator-results.js','/assets/electricity-calc.js','/assets/appliance-electricity-calc.js')
 def calculator_asset_versions(out):
-    return {u:hashlib.sha256((out/u.lstrip('/')).read_bytes()).hexdigest()[:12] for u in CALCULATOR_UI_ASSETS}
+    return {u:hashlib.sha256((out/u.lstrip('/')).read_bytes()).hexdigest()[:12] for u in CALCULATOR_UI_ASSETS+CALCULATOR_RESULT_ASSETS}
 def refresh_calculator_asset_refs(out):
     versions=calculator_asset_versions(out)
-    pattern=re.compile(r'(\b(?:href|src)=")(/assets/(?:v18\.css|v18\.js|tool-groups\.css|site\.js))(?:\?v=[^"]*)?(")')
+    pattern=re.compile(r'(\b(?:href|src)=")(/assets/(?:v18\.css|v18\.js|tool-groups\.css|site\.js|calculator-results\.js|electricity-calc\.js|appliance-electricity-calc\.js))(?:\?v=[^"]*)?(")')
     for p in out.rglob('*.html'):
         src=p.read_text()
         updated=pattern.sub(lambda m:m[1]+m[2]+'?v='+versions[m[2]]+m[3],src)
@@ -224,8 +225,8 @@ def validate(root,out,entries,relations):
     assert len(home.xpath('//span[contains(concat(" ",normalize-space(@class)," ")," v21-guide-label ")]'))==len(cards)
     assert {a.get('href') for a in home.xpath('//a[contains(@class,"v18-tool-card")]')}=={x['url'] for x in entries if x['kind']=='tool'}
     all_tools=LH.parse(str(out/'category/tools.html'))
-    assert node_text(all_tools,'//h1')=='생활경제 혜택 계산기'
-    assert node_text(all_tools,'//title')=='생활경제 혜택 계산기 | 꿀픽온'
+    assert node_text(all_tools,'//h1')=='혜택 계산기'
+    assert node_text(all_tools,'//title')=='혜택 계산기 | 꿀픽온'
     assert meta(all_tools,'og:title')==node_text(all_tools,'//title')
     assert meta(all_tools,'twitter:title')==node_text(all_tools,'//title')
     assert node_text(all_tools,'//nav[@class="v26-category-crumb"]/span[@aria-current="page"]')==CATS['tools']
@@ -303,7 +304,16 @@ def validate(root,out,entries,relations):
             if p.parent.name=='tools':
                 guidance=d.xpath('//aside[contains(concat(" ",normalize-space(@class)," ")," kkul-calc-cta ")]')
                 assert len(guidance)<=1,(p,'duplicate calculator guidance')
+                assert not lead,(p,'calculator guidance belongs after its result')
+                for asset in CALCULATOR_RESULT_ASSETS:
+                    refs=[r for r in d.xpath('//script/@src') if r.split('?')[0]==asset]
+                    if refs:assert refs==[asset+'?v='+versions[asset]],(p,asset)
+                if guidance:
+                    assert d.xpath('//*[@data-kkul-result-kind]'),(p,'missing result identity')
+                    assert d.xpath('//script[starts-with(@src,"/assets/calculator-results.js?")]/following-sibling::script[starts-with(@src,"/assets/v18.js?")]'),p
                 assert not d.xpath('//a[contains(concat(" ",normalize-space(@class)," ")," v18-detail-link ")]'),(p,'legacy calculator button')
+                for a in d.xpath('//a[@href="#el-criteria"]'):
+                    assert a.get('data-google-vignette')=='false' and d.xpath('//*[@id="el-criteria"]'),p
                 for card in guidance:
                     btn=card.xpath('./a[@class="bs-cta-btn"]')
                     assert len(btn)==1 and len(card.xpath('./p/span[@class="bs-cta-emphasis"]'))==1,p
