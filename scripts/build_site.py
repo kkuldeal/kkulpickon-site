@@ -363,6 +363,29 @@ def validate(root,out,entries,relations):
         for p in (root/folder).rglob('*'):
             if p.is_file() and p.relative_to(root).as_posix()!='assets/content-index.json':
                 assert p.read_bytes()==(out/p.relative_to(root)).read_bytes(),p
+def sync_adsense_verification(out):
+    """Propagate the homepage's ownership meta only; never insert ad scripts."""
+    tags=LH.parse(str(out/'index.html')).xpath('//head/meta[@name="google-adsense-account"]/@content')
+    if not tags:
+        return
+    require(len(tags)==1 and re.fullmatch(r'ca-pub-[0-9]{16}',tags[0]),
+            'Invalid or duplicate AdSense account verification meta')
+    account=tags[0]
+    ads=out/'ads.txt'
+    expected=f'google.com, {account.removeprefix("ca-")}, DIRECT, f08c47fec0942fa0'
+    require(ads.is_file() and expected in [line.strip() for line in ads.read_text().splitlines()],
+            'ads.txt must include the matching Google publisher ID')
+    for p in sorted(out.rglob('*.html')):
+        values=LH.parse(str(p)).xpath('//head/meta[@name="google-adsense-account"]/@content')
+        if values:
+            require(values==[account],f'{p}: conflicting or duplicate AdSense account meta')
+        else:
+            source=p.read_text()
+            source,n=re.subn(r'(<head(?:\s[^>]*)?>)',lambda m:m[0]+'\n<meta name="google-adsense-account" content="'+account+'">',source,count=1,flags=re.I)
+            require(n==1,f'{p}: missing HTML head')
+            p.write_text(source)
+        require(LH.parse(str(p)).xpath('//head/meta[@name="google-adsense-account"]/@content')==[account],
+                f'{p}: invalid ownership meta')
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);ap.add_argument('--output',type=Path,default=Path('_site'));args=ap.parse_args()
     root=args.root.resolve();out=args.output.resolve()
@@ -401,6 +424,7 @@ def main():
     sync_calculator_category_label(out)
     refresh_calculator_asset_refs(out)
     refresh_article_asset_refs(out)
+    sync_adsense_verification(out)
     validate(root,out,entries,relations)
     report={'posts':len(posts),'calculators':len(tools),'checklists':sum(x['kind']=='checklist' for x in entries),'category_pages':len(list((out/'category').glob('*.html'))),'related':relations}
     print(json.dumps(report,ensure_ascii=False,indent=2))
