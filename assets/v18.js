@@ -589,7 +589,7 @@
       mwOut.innerHTML = badgeRow(badge, bcls) + hero('월 ' + comma(r.net), meta) +
         receipt('2027년 최저임금 계산 결과', rows) +
         (r.belowMin ? '<p class="v18-out-warn">입력한 시급 ' + comma(r.rate) + '원은 2027년 최저임금 10,700원보다 낮아요.</p>' : '') +
-        '<p class="v18-out-note">4대보험·소득세는 예상치예요. 장기요양 0.9994%는 2026.12.22 국무회의 의결값으로 공포 확인이 필요하고, 소득세는 2026년 개정 간이세액표 기준이에요.</p>';
+        '<p class="v18-out-note">4대보험·소득세는 예상치예요. 장기요양 0.9994%는 2026.12.29 공포된 시행령 기준이고, 소득세는 2026년 개정 간이세액표 기준이에요.</p>';
       if (window.KKULResultDetails) window.KKULResultDetails.fold(mwOut);
     };
 
@@ -651,7 +651,7 @@
       scOut.innerHTML = badgeRow(badge, bcls) + hero('월 ' + comma(r.y27.total), '2027년 4대보험 본인 부담 · 월급 ' + KP.formatWon(r.salaryMan)) +
         receipt('2027년 4대보험 변동 계산 결과', rows) +
         (r.capped ? '<p class="v18-out-warn">국민연금은 기준소득월액 상한 659만 원까지만 부과돼요.</p>' : '') +
-        '<p class="v18-out-note">2026.12.27 확인 기준이에요. 장기요양 0.9994%는 2026.12.22 국무회의 의결(2027년 1월분부터) 기준이고, 각 보험료는 10원 미만을 버려 실제 급여명세서와 몇 원 차이가 날 수 있어요.</p>';
+        '<p class="v18-out-note">장기요양 0.9994%는 2026.12.29 공포된 시행령(2027년 1월분부터) 기준이고, 각 보험료는 10원 미만을 버려 실제 급여명세서와 몇 원 차이가 날 수 있어요.</p>';
       if (window.KKULResultDetails) window.KKULResultDetails.fold(scOut);
     };
 
